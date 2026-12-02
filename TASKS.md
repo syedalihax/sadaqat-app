@@ -4,16 +4,16 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 0, task 5
+- Current task: Milestone 1, task 6
 - Known bugs: none
-- Notes for next agent: Tasks 1 through 4 are complete. The owner confirmed a successful live Supabase connection from the Android app. Next, implement the money helper in `core/` with `decimal` and unit tests.
+- Notes for next agent: Tasks 1 through 5 are complete. The money helper uses `decimal`, displays amounts as `Rs.`, and has unit tests for precision, invalid input, rounding, and large values. Next is the login screen, logout, session persistence, and logged-out route protection.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
 - [x] 2. Put `20261201000000_initial_schema.sql` in `supabase/migrations/`. After owner approval, apply it with `supabase db push`. Check in the dashboard that tables, view and RLS exist.
 - [x] 3. Owner steps (not for agents): in Supabase dashboard, disable public signup, create accounts for father, uncle and himself, set his own profile role to 'owner'.
 - [x] 4. Connect the app to Supabase using `--dart-define` (URL and anon key). Add `.env` to `.gitignore`. Show a simple connection check.
-- [ ] 5. Money helper in `core/` using `decimal` (parse, format as PKR) with unit tests.
+- [x] 5. Money helper in `core/` using `decimal` (parse, format as Rs.) with unit tests.
 
 ## Milestone 1: MVP (login, customers, deliveries, account)
 - [ ] 6. Login screen (email + password), logout, keep user logged in, redirect logged-out users to login.

@@ -73,7 +73,7 @@ All users are on Android phones. No public signup: accounts are created by the o
 - Big buttons, simple screens, minimum typing (users are not tech-savvy).
 - All money values must always be correct. No rounding surprises.
 - Nothing is ever lost: deleted records are soft-deleted (hidden, recoverable).
-- Currency: PKR.
+- Currency: PKR, displayed as `Rs.`.
 - Dates shown as DD/MM/YYYY.
 
 ## 7. Open questions (owner must answer before related work starts)
