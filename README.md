@@ -15,3 +15,20 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+## Run with Supabase
+
+Get the project URL and the public `anon` key from the Supabase dashboard. Do
+not use the `service_role` key.
+
+Run the app from PowerShell, replacing the example values:
+
+```powershell
+flutter run `
+  --dart-define=SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co `
+  --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
+```
+
+The connection screen checks the `profiles` endpoint without reading any rows.
+The `.env` file is ignored by Git; the app currently reads its settings from
+`--dart-define`.

@@ -4,9 +4,9 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 0, task 4
+- Current task: Milestone 0, task 4 (live connection verification)
 - Known bugs: none
-- Notes for next agent: Tasks 1, 2, and 3 are complete. Public signup is disabled; the owner reports that all three accounts are created and his profile role is set to 'owner'. Next, connect the app to Supabase without committing secrets.
+- Notes for next agent: Tasks 1, 2, and 3 are complete. Task 4 code is implemented; analyzer, widget tests, and Android debug build pass. The owner still needs to run the app with the project URL and public anon key to verify a live connection. Never commit those values.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
