@@ -4,9 +4,9 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 0, task 1
+- Current task: Milestone 0, task 1 (implementation complete; Android runtime verification pending SDK component download)
 - Known bugs: none
-- Notes for next agent: (write here)
+- Notes for next agent: Flutter 3.50.1 SDK and Android project are set up. Run `flutter analyze` and `flutter test` pass. Android emulator was started, but closing it interrupted final APK launch while SDK components were downloading.
 
 ## Milestone 0: Setup
 - [ ] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
