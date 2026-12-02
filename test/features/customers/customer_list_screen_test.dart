@@ -31,7 +31,13 @@ void main() {
             (ref) async => [firstCustomer, secondCustomer],
           ),
         ],
-        child: MaterialApp(home: CustomerListScreen(onSignOut: () async {})),
+        child: MaterialApp(
+          home: CustomerListScreen(
+            onSignOut: () async {},
+            onAddCustomer: () async => null,
+            onEditCustomer: (_) async => null,
+          ),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -75,7 +81,13 @@ void main() {
         overrides: [
           activeCustomersProvider.overrideWith((ref) => completer.future),
         ],
-        child: MaterialApp(home: CustomerListScreen(onSignOut: () async {})),
+        child: MaterialApp(
+          home: CustomerListScreen(
+            onSignOut: () async {},
+            onAddCustomer: () async => null,
+            onEditCustomer: (_) async => null,
+          ),
+        ),
       ),
     );
     await tester.pump();
@@ -93,12 +105,61 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [activeCustomersProvider.overrideWith((ref) async => [])],
-        child: MaterialApp(home: CustomerListScreen(onSignOut: () async {})),
+        child: MaterialApp(
+          home: CustomerListScreen(
+            onSignOut: () async {},
+            onAddCustomer: () async => null,
+            onEditCustomer: (_) async => null,
+          ),
+        ),
       ),
     );
     await tester.pumpAndSettle();
 
     expect(find.text('No customers yet.'), findsOneWidget);
+  });
+
+  testWidgets('opens add/edit actions and refreshes after saving', (
+    WidgetTester tester,
+  ) async {
+    var loads = 0;
+    var addCalls = 0;
+    CustomerBalance? editedCustomer;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          activeCustomersProvider.overrideWith((ref) async {
+            loads++;
+            return [firstCustomer];
+          }),
+        ],
+        child: MaterialApp(
+          home: CustomerListScreen(
+            onSignOut: () async {},
+            onAddCustomer: () async {
+              addCalls++;
+              return true;
+            },
+            onEditCustomer: (customer) async {
+              editedCustomer = customer;
+              return true;
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Add customer'));
+    await tester.pumpAndSettle();
+    expect(addCalls, 1);
+    expect(loads, 2);
+
+    await tester.tap(find.byTooltip('Edit customer'));
+    await tester.pumpAndSettle();
+    expect(editedCustomer, firstCustomer);
+    expect(loads, 3);
   });
 
   testWidgets('shows an error and retries loading customers', (
@@ -114,7 +175,13 @@ void main() {
             return [firstCustomer];
           }),
         ],
-        child: MaterialApp(home: CustomerListScreen(onSignOut: () async {})),
+        child: MaterialApp(
+          home: CustomerListScreen(
+            onSignOut: () async {},
+            onAddCustomer: () async => null,
+            onEditCustomer: (_) async => null,
+          ),
+        ),
       ),
     );
     await tester.pumpAndSettle();

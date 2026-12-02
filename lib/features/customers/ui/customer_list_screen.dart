@@ -11,9 +11,16 @@ import '../data/customer_balance.dart';
 import '../providers/customer_providers.dart';
 
 class CustomerListScreen extends ConsumerStatefulWidget {
-  const CustomerListScreen({super.key, required this.onSignOut});
+  const CustomerListScreen({
+    super.key,
+    required this.onSignOut,
+    required this.onAddCustomer,
+    required this.onEditCustomer,
+  });
 
   final Future<void> Function() onSignOut;
+  final Future<bool?> Function() onAddCustomer;
+  final Future<bool?> Function(CustomerBalance customer) onEditCustomer;
 
   @override
   ConsumerState<CustomerListScreen> createState() => _CustomerListScreenState();
@@ -85,6 +92,11 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
                 : const Icon(Icons.logout),
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _addCustomer,
+        icon: const Icon(Icons.person_add_alt_1),
+        label: const Text('Add customer'),
       ),
       body: Column(
         children: [
@@ -158,16 +170,34 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
       separatorBuilder: (context, index) => const SizedBox(height: 8),
       itemBuilder: (context, index) {
         final customer = filteredCustomers[index];
-        return _CustomerCard(customer: customer);
+        return _CustomerCard(
+          customer: customer,
+          onEdit: () => _editCustomer(customer),
+        );
       },
     );
+  }
+
+  Future<void> _addCustomer() async {
+    final saved = await widget.onAddCustomer();
+    if (saved == true && mounted) {
+      ref.invalidate(activeCustomersProvider);
+    }
+  }
+
+  Future<void> _editCustomer(CustomerBalance customer) async {
+    final saved = await widget.onEditCustomer(customer);
+    if (saved == true && mounted) {
+      ref.invalidate(activeCustomersProvider);
+    }
   }
 }
 
 class _CustomerCard extends StatelessWidget {
-  const _CustomerCard({required this.customer});
+  const _CustomerCard({required this.customer, required this.onEdit});
 
   final CustomerBalance customer;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -176,14 +206,25 @@ class _CustomerCard extends StatelessWidget {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Text(customer.name, style: theme.textTheme.titleLarge),
-            const SizedBox(height: 6),
-            Text(
-              'Balance: ${formatMoney(customer.balance)}',
-              style: theme.textTheme.titleMedium,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(customer.name, style: theme.textTheme.titleLarge),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Balance: ${formatMoney(customer.balance)}',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: 'Edit customer',
+              onPressed: onEdit,
+              icon: const Icon(Icons.edit_outlined),
             ),
           ],
         ),

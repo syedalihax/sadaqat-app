@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/auth/ui/login_screen.dart';
+import '../features/customers/data/customer_balance.dart';
+import '../features/customers/ui/customer_form_screen.dart';
 import '../features/customers/ui/customer_list_screen.dart';
 
 String? authRedirect({
@@ -39,8 +42,32 @@ class AppRouter {
         ),
         GoRoute(
           path: '/',
-          builder: (context, state) =>
-              CustomerListScreen(onSignOut: client.auth.signOut),
+          builder: (context, state) => CustomerListScreen(
+            onSignOut: client.auth.signOut,
+            onAddCustomer: () => router.push<bool>('/customers/new'),
+            onEditCustomer: (customer) => router.push<bool>(
+              '/customers/${customer.id}/edit',
+              extra: customer,
+            ),
+          ),
+        ),
+        GoRoute(
+          path: '/customers/new',
+          builder: (context, state) => const CustomerFormScreen(),
+        ),
+        GoRoute(
+          path: '/customers/:customerId/edit',
+          redirect: (context, state) =>
+              state.extra is CustomerBalance ? null : '/',
+          builder: (context, state) {
+            final customer = state.extra;
+            if (customer is! CustomerBalance) {
+              return const Scaffold(
+                body: Center(child: Text('Customer not found.')),
+              );
+            }
+            return CustomerFormScreen(customer: customer);
+          },
         ),
       ],
     );

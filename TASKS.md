@@ -4,9 +4,9 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 1, task 7
+- Current task: Milestone 1, task 9
 - Known bugs: none
-- Notes for next agent: Tasks 1 through 7 are complete. The owner verified the customer list on the emulator; it loaded the empty state because there are no active customers yet. Next, add and edit customers.
+- Notes for next agent: Tasks 1 through 8 are complete. The owner verified customer add and edit on the emulator. Before task 9, confirm the unit and rate rules in PRD.md section 7.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
@@ -20,7 +20,7 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
   - Done when: wrong password shows a clear message; logged-out user cannot reach other screens.
 - [x] 7. Customer list with search by name, showing balance from `customer_balances`.
   - Done when: list loads fast, search works, empty state is shown when there are no customers.
-- [ ] 8. Add and edit customer (name required, phone optional).
+- [x] 8. Add and edit customer (name required, phone optional).
 - [ ] 9. Delivery entry screen: customer, date (default today), vehicle, item, quantity, unit, rate. Show the total after saving (from database).
   - Done when: entry takes 30 seconds or less, invalid input is rejected, large and decimal numbers work.
 - [ ] 10. Customer account screen: all deliveries (newest first), total billed, total paid, balance. Soft delete and edit of a delivery.
