@@ -4,14 +4,14 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 0, task 3
+- Current task: Milestone 0, task 4
 - Known bugs: none
-- Notes for next agent: Tasks 1 and 2 are complete. Task 2 was verified in the Supabase dashboard; public signup is disabled, but user accounts and owner role still need setup for task 3.
+- Notes for next agent: Tasks 1, 2, and 3 are complete. Public signup is disabled; the owner reports that all three accounts are created and his profile role is set to 'owner'. Next, connect the app to Supabase without committing secrets.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
 - [x] 2. Put `20261201000000_initial_schema.sql` in `supabase/migrations/`. After owner approval, apply it with `supabase db push`. Check in the dashboard that tables, view and RLS exist.
-- [ ] 3. Owner steps (not for agents): in Supabase dashboard, disable public signup, create accounts for father, uncle and himself, set his own profile role to 'owner'.
+- [x] 3. Owner steps (not for agents): in Supabase dashboard, disable public signup, create accounts for father, uncle and himself, set his own profile role to 'owner'.
 - [ ] 4. Connect the app to Supabase using `--dart-define` (URL and anon key). Add `.env` to `.gitignore`. Show a simple connection check.
 - [ ] 5. Money helper in `core/` using `decimal` (parse, format as PKR) with unit tests.
 
