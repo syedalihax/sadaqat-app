@@ -4,15 +4,15 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 0, task 4 (live connection verification)
+- Current task: Milestone 0, task 5
 - Known bugs: none
-- Notes for next agent: Tasks 1, 2, and 3 are complete. Task 4 code is implemented; analyzer, widget tests, and Android debug build pass. The owner still needs to run the app with the project URL and public anon key to verify a live connection. Never commit those values.
+- Notes for next agent: Tasks 1 through 4 are complete. The owner confirmed a successful live Supabase connection from the Android app. Next, implement the money helper in `core/` with `decimal` and unit tests.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
 - [x] 2. Put `20261201000000_initial_schema.sql` in `supabase/migrations/`. After owner approval, apply it with `supabase db push`. Check in the dashboard that tables, view and RLS exist.
 - [x] 3. Owner steps (not for agents): in Supabase dashboard, disable public signup, create accounts for father, uncle and himself, set his own profile role to 'owner'.
-- [ ] 4. Connect the app to Supabase using `--dart-define` (URL and anon key). Add `.env` to `.gitignore`. Show a simple connection check.
+- [x] 4. Connect the app to Supabase using `--dart-define` (URL and anon key). Add `.env` to `.gitignore`. Show a simple connection check.
 - [ ] 5. Money helper in `core/` using `decimal` (parse, format as PKR) with unit tests.
 
 ## Milestone 1: MVP (login, customers, deliveries, account)
