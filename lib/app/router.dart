@@ -3,9 +3,8 @@ import 'dart:async';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../core/supabase_client.dart';
 import '../features/auth/ui/login_screen.dart';
-import 'connection_screen.dart';
+import '../features/customers/ui/customer_list_screen.dart';
 
 String? authRedirect({
   required bool isAuthenticated,
@@ -40,11 +39,8 @@ class AppRouter {
         ),
         GoRoute(
           path: '/',
-          builder: (context, state) => ConnectionScreen(
-            isConfigured: true,
-            onCheckConnection: checkSupabaseConnection,
-            onSignOut: client.auth.signOut,
-          ),
+          builder: (context, state) =>
+              CustomerListScreen(onSignOut: client.auth.signOut),
         ),
       ],
     );

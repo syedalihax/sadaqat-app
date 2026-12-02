@@ -1,0 +1,219 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show AuthException, AuthRetryableFetchException;
+
+import '../../../core/money.dart';
+import '../data/customer_balance.dart';
+import '../providers/customer_providers.dart';
+
+class CustomerListScreen extends ConsumerStatefulWidget {
+  const CustomerListScreen({super.key, required this.onSignOut});
+
+  final Future<void> Function() onSignOut;
+
+  @override
+  ConsumerState<CustomerListScreen> createState() => _CustomerListScreenState();
+}
+
+class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
+  final _searchController = TextEditingController();
+  String _searchQuery = '';
+  bool _isSigningOut = false;
+  String? _signOutError;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _signOut() async {
+    setState(() {
+      _isSigningOut = true;
+      _signOutError = null;
+    });
+
+    try {
+      await widget.onSignOut();
+    } on AuthRetryableFetchException {
+      _showSignOutError(
+        'No internet connection. Check your internet and try again.',
+      );
+    } on AuthException {
+      _showSignOutError('Could not log out. Please try again.');
+    } on IOException {
+      _showSignOutError(
+        'No internet connection. Check your internet and try again.',
+      );
+    } on TimeoutException {
+      _showSignOutError('Logout took too long. Try again.');
+    } finally {
+      if (mounted) {
+        setState(() => _isSigningOut = false);
+      }
+    }
+  }
+
+  void _showSignOutError(String message) {
+    if (mounted) {
+      setState(() => _signOutError = message);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final customers = ref.watch(activeCustomersProvider);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Customers'),
+        actions: [
+          IconButton(
+            tooltip: 'Log out',
+            onPressed: _isSigningOut ? null : _signOut,
+            icon: _isSigningOut
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.logout),
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: TextField(
+              key: const Key('customerSearchField'),
+              controller: _searchController,
+              onChanged: (value) {
+                setState(() => _searchQuery = value);
+              },
+              decoration: InputDecoration(
+                labelText: 'Search by customer name',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchQuery.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        onPressed: () {
+                          _searchController.clear();
+                          setState(() => _searchQuery = '');
+                        },
+                        icon: const Icon(Icons.clear),
+                      ),
+                border: const OutlineInputBorder(),
+              ),
+            ),
+          ),
+          if (_signOutError != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(
+                _signOutError!,
+                textAlign: TextAlign.center,
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
+            ),
+          Expanded(
+            child: customers.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (error, stackTrace) => _LoadError(
+                onRetry: () => ref.invalidate(activeCustomersProvider),
+              ),
+              data: _buildCustomerList,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCustomerList(List<CustomerBalance> customers) {
+    if (customers.isEmpty) {
+      return const Center(child: Text('No customers yet.'));
+    }
+
+    final query = _searchQuery.trim().toLowerCase();
+    final filteredCustomers = query.isEmpty
+        ? customers
+        : customers
+              .where((customer) => customer.name.toLowerCase().contains(query))
+              .toList(growable: false);
+
+    if (filteredCustomers.isEmpty) {
+      return const Center(child: Text('No matching customers.'));
+    }
+
+    return ListView.separated(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      itemCount: filteredCustomers.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 8),
+      itemBuilder: (context, index) {
+        final customer = filteredCustomers[index];
+        return _CustomerCard(customer: customer);
+      },
+    );
+  }
+}
+
+class _CustomerCard extends StatelessWidget {
+  const _CustomerCard({required this.customer});
+
+  final CustomerBalance customer;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(customer.name, style: theme.textTheme.titleLarge),
+            const SizedBox(height: 6),
+            Text(
+              'Balance: ${formatMoney(customer.balance)}',
+              style: theme.textTheme.titleMedium,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LoadError extends StatelessWidget {
+  const _LoadError({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Could not load customers. Check your internet and try again.',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(onPressed: onRetry, child: const Text('Try again')),
+          ],
+        ),
+      ),
+    );
+  }
+}
