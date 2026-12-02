@@ -4,12 +4,12 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 0, task 1 (implementation complete; Android runtime verification pending SDK component download)
+- Current task: Milestone 0, task 2
 - Known bugs: none
-- Notes for next agent: Flutter 3.50.1 SDK and Android project are set up. Run `flutter analyze` and `flutter test` pass. Android emulator was started, but closing it interrupted final APK launch while SDK components were downloading.
+- Notes for next agent: Milestone 0, task 1 passed `flutter analyze`, `flutter test`, and Android emulator launch verification.
 
 ## Milestone 0: Setup
-- [ ] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
+- [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
 - [ ] 2. Put `20261201000000_initial_schema.sql` in `supabase/migrations/`. After owner approval, apply it with `supabase db push`. Check in the dashboard that tables, view and RLS exist.
 - [ ] 3. Owner steps (not for agents): in Supabase dashboard, disable public signup, create accounts for father, uncle and himself, set his own profile role to 'owner'.
 - [ ] 4. Connect the app to Supabase using `--dart-define` (URL and anon key). Add `.env` to `.gitignore`. Show a simple connection check.
