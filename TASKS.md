@@ -4,9 +4,9 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 1, task 6 (owner verification)
+- Current task: Milestone 1, task 7
 - Known bugs: none
-- Notes for next agent: Tasks 1 through 5 are complete. Task 6 code and tests are ready; analyzer, full test suite, and Android debug build pass. The owner still needs to verify login, wrong-password feedback, logout, and session restoration on the emulator. Never ask for or share passwords.
+- Notes for next agent: Tasks 1 through 6 are complete. The owner verified login, wrong-password feedback, logout, and session persistence on the emulator. Next, build the customer list with search and balances from `customer_balances`.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
@@ -16,7 +16,7 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 - [x] 5. Money helper in `core/` using `decimal` (parse, format as Rs.) with unit tests.
 
 ## Milestone 1: MVP (login, customers, deliveries, account)
-- [ ] 6. Login screen (email + password), logout, keep user logged in, redirect logged-out users to login.
+- [x] 6. Login screen (email + password), logout, keep user logged in, redirect logged-out users to login.
   - Done when: wrong password shows a clear message; logged-out user cannot reach other screens.
 - [ ] 7. Customer list with search by name, showing balance from `customer_balances`.
   - Done when: list loads fast, search works, empty state is shown when there are no customers.
@@ -45,4 +45,4 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 - [ ] 22. Reminders for large unpaid balances.
 
 ## Open questions (owner must answer, see PRD.md section 7)
-- UI language? Exact units? Rate per customer or per item? Bill format? Import old records or start fresh?
+- Exact units? Rate per customer or per item? Bill format? Import old records or start fresh?
