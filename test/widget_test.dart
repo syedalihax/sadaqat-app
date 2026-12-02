@@ -70,4 +70,26 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('logs out from the signed-in home screen', (
+    WidgetTester tester,
+  ) async {
+    var signOutCalled = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ConnectionScreen(
+          isConfigured: true,
+          onCheckConnection: () async {},
+          onSignOut: () async {
+            signOutCalled = true;
+          },
+        ),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('Log out'));
+    await tester.pumpAndSettle();
+
+    expect(signOutCalled, isTrue);
+  });
 }

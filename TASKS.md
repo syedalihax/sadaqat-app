@@ -4,9 +4,9 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 1, task 6
+- Current task: Milestone 1, task 6 (owner verification)
 - Known bugs: none
-- Notes for next agent: Tasks 1 through 5 are complete. The money helper uses `decimal`, displays amounts as `Rs.`, and has unit tests for precision, invalid input, rounding, and large values. Next is the login screen, logout, session persistence, and logged-out route protection.
+- Notes for next agent: Tasks 1 through 5 are complete. Task 6 code and tests are ready; analyzer, full test suite, and Android debug build pass. The owner still needs to verify login, wrong-password feedback, logout, and session restoration on the emulator. Never ask for or share passwords.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.

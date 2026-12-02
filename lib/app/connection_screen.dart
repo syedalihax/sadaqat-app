@@ -2,17 +2,20 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show AuthException, AuthRetryableFetchException, PostgrestException;
 
 class ConnectionScreen extends StatefulWidget {
   const ConnectionScreen({
     super.key,
     required this.isConfigured,
     required this.onCheckConnection,
+    this.onSignOut,
   });
 
   final bool isConfigured;
   final Future<void> Function() onCheckConnection;
+  final Future<void> Function()? onSignOut;
 
   @override
   State<ConnectionScreen> createState() => _ConnectionScreenState();
@@ -20,6 +23,7 @@ class ConnectionScreen extends StatefulWidget {
 
 class _ConnectionScreenState extends State<ConnectionScreen> {
   bool _isChecking = false;
+  bool _isSigningOut = false;
   String? _resultMessage;
 
   Future<void> _checkConnection() async {
@@ -51,6 +55,32 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
     }
   }
 
+  Future<void> _signOut() async {
+    final signOut = widget.onSignOut;
+    if (signOut == null) return;
+
+    setState(() {
+      _isSigningOut = true;
+      _resultMessage = null;
+    });
+
+    try {
+      await signOut();
+    } on AuthRetryableFetchException {
+      _setResult('No internet connection. Check your internet and try again.');
+    } on AuthException {
+      _setResult('Could not log out. Please try again.');
+    } on IOException {
+      _setResult('No internet connection. Check your internet and try again.');
+    } on TimeoutException {
+      _setResult('Logout took too long. Try again.');
+    } finally {
+      if (mounted) {
+        setState(() => _isSigningOut = false);
+      }
+    }
+  }
+
   void _setResult(String message) {
     if (mounted) {
       setState(() => _resultMessage = message);
@@ -62,7 +92,23 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Supabase connection')),
+      appBar: AppBar(
+        title: const Text('Supabase connection'),
+        actions: [
+          if (widget.onSignOut != null)
+            IconButton(
+              tooltip: 'Log out',
+              onPressed: _isChecking || _isSigningOut ? null : _signOut,
+              icon: _isSigningOut
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.logout),
+            ),
+        ],
+      ),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -85,7 +131,7 @@ class _ConnectionScreenState extends State<ConnectionScreen> {
               ],
               const SizedBox(height: 24),
               ElevatedButton.icon(
-                onPressed: !widget.isConfigured || _isChecking
+                onPressed: !widget.isConfigured || _isChecking || _isSigningOut
                     ? null
                     : _checkConnection,
                 icon: _isChecking

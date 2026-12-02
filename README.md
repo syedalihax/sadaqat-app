@@ -32,3 +32,9 @@ flutter run `
 The connection screen checks the `profiles` endpoint without reading any rows.
 The `.env` file is ignored by Git; the app currently reads its settings from
 `--dart-define`.
+
+## Sign in
+
+Use the email and password created for your account in the Supabase dashboard.
+Public signup is disabled. The app keeps the session on the device until you
+log out.

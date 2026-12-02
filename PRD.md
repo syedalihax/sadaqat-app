@@ -75,11 +75,11 @@ All users are on Android phones. No public signup: accounts are created by the o
 - Nothing is ever lost: deleted records are soft-deleted (hidden, recoverable).
 - Currency: PKR, displayed as `Rs.`.
 - Dates shown as DD/MM/YYYY.
+- UI language: English.
 
 ## 7. Open questions (owner must answer before related work starts)
 
-1. UI language: English, Urdu script, or Roman Urdu labels?
-2. Exact list of units used (trolley, redi, zarang, 1000 bricks, piece, full load?) and whether each item has a fixed unit.
-3. Is the rate different for each customer, or per item per day?
-4. What must the bill look like (shop name, phone, logo, serial number)?
-5. Should old register records be imported, or start fresh from a fixed date?
+1. Exact list of units used (trolley, redi, zarang, 1000 bricks, piece, full load?) and whether each item has a fixed unit.
+2. Is the rate different for each customer, or per item per day?
+3. What must the bill look like (shop name, phone, logo, serial number)?
+4. Should old register records be imported, or start fresh from a fixed date?
