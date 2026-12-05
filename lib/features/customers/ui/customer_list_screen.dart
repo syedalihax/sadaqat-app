@@ -16,11 +16,15 @@ class CustomerListScreen extends ConsumerStatefulWidget {
     required this.onSignOut,
     required this.onAddCustomer,
     required this.onEditCustomer,
+    this.onAddDelivery,
+    this.onOpenRateList,
   });
 
   final Future<void> Function() onSignOut;
   final Future<bool?> Function() onAddCustomer;
   final Future<bool?> Function(CustomerBalance customer) onEditCustomer;
+  final Future<void> Function()? onAddDelivery;
+  final Future<void> Function()? onOpenRateList;
 
   @override
   ConsumerState<CustomerListScreen> createState() => _CustomerListScreenState();
@@ -80,6 +84,18 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
       appBar: AppBar(
         title: const Text('Customers'),
         actions: [
+          if (widget.onAddDelivery != null)
+            IconButton(
+              tooltip: 'Add delivery',
+              onPressed: widget.onAddDelivery,
+              icon: const Icon(Icons.local_shipping_outlined),
+            ),
+          if (widget.onOpenRateList != null)
+            IconButton(
+              tooltip: 'Rate list',
+              onPressed: widget.onOpenRateList,
+              icon: const Icon(Icons.price_change_outlined),
+            ),
           IconButton(
             tooltip: 'Log out',
             onPressed: _isSigningOut ? null : _signOut,

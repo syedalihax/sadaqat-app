@@ -2,6 +2,28 @@ import 'package:decimal/decimal.dart';
 
 Decimal parseMoney(Object value) => Decimal.parse(value.toString());
 
+Decimal calculateDeliveryPreview({
+  required int loads,
+  required Decimal quantity,
+  required Decimal rate,
+}) {
+  if (loads < 1) {
+    throw ArgumentError.value(loads, 'loads', 'Loads must be at least one.');
+  }
+  if (quantity <= Decimal.zero) {
+    throw ArgumentError.value(
+      quantity,
+      'quantity',
+      'Quantity must be greater than zero.',
+    );
+  }
+  if (rate < Decimal.zero) {
+    throw ArgumentError.value(rate, 'rate', 'Rate cannot be negative.');
+  }
+
+  return (Decimal.fromInt(loads) * quantity * rate).round(scale: 2);
+}
+
 String formatMoney(Decimal amount) {
   final rounded = amount.round(scale: 2);
   final isNegative = rounded.sign < 0;

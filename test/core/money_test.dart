@@ -32,4 +32,90 @@ void main() {
       expect(formatMoney(Decimal.parse('-0.004')), 'Rs. 0.00');
     });
   });
+
+  group('calculateDeliveryPreview', () {
+    test('handles multiple loads and fractional rates', () {
+      expect(
+        calculateDeliveryPreview(
+          loads: 2,
+          quantity: Decimal.fromInt(4000),
+          rate: Decimal.fromInt(20),
+        ),
+        Decimal.fromInt(160000),
+      );
+      expect(
+        calculateDeliveryPreview(
+          loads: 12,
+          quantity: Decimal.one,
+          rate: Decimal.parse('300.5'),
+        ),
+        Decimal.fromInt(3606),
+      );
+    });
+
+    test('matches the pricing document delivery examples', () {
+      expect(
+        calculateDeliveryPreview(
+          loads: 2,
+          quantity: Decimal.one,
+          rate: Decimal.fromInt(5500),
+        ),
+        Decimal.fromInt(11000),
+      );
+      expect(
+        calculateDeliveryPreview(
+          loads: 1,
+          quantity: Decimal.fromInt(12),
+          rate: Decimal.fromInt(300),
+        ),
+        Decimal.fromInt(3600),
+      );
+      expect(
+        calculateDeliveryPreview(
+          loads: 1,
+          quantity: Decimal.one,
+          rate: Decimal.fromInt(2500),
+        ),
+        Decimal.fromInt(2500),
+      );
+    });
+
+    test('rounds to the database total precision', () {
+      expect(
+        calculateDeliveryPreview(
+          loads: 1,
+          quantity: Decimal.parse('1.25'),
+          rate: Decimal.parse('0.01'),
+        ),
+        Decimal.parse('0.01'),
+      );
+    });
+
+    test('rejects invalid loads, quantity and rate', () {
+      expect(
+        () => calculateDeliveryPreview(
+          loads: 0,
+          quantity: Decimal.one,
+          rate: Decimal.one,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => calculateDeliveryPreview(
+          loads: 1,
+          quantity: Decimal.zero,
+          rate: Decimal.one,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => calculateDeliveryPreview(
+          loads: 1,
+          quantity: Decimal.one,
+          rate: Decimal.parse('-1'),
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
 }

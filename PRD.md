@@ -41,7 +41,7 @@ All users are on Android phones. No public signup: accounts are created by the o
 ### Milestone 1 (MVP: must be in the hands of father and uncle first)
 - Login (email and password, Supabase Auth)
 - Customer list: add, edit, search by name
-- Delivery entry: customer, date (default today), vehicle, item, quantity, unit, rate. Total is calculated automatically.
+- Delivery entry and editable rate list. See `PRICING.md` for the step-by-step flow, units and rate rules.
 - Customer account screen: list of all deliveries, total billed, total paid, balance
 
 ### Milestone 2
@@ -79,7 +79,6 @@ All users are on Android phones. No public signup: accounts are created by the o
 
 ## 7. Open questions (owner must answer before related work starts)
 
-1. Exact list of units used (trolley, redi, zarang, 1000 bricks, piece, full load?) and whether each item has a fixed unit.
-2. Is the rate different for each customer, or per item per day?
-3. What must the bill look like (shop name, phone, logo, serial number)?
-4. Should old register records be imported, or start fresh from a fixed date?
+1. Remaining item and measure questions are listed in `PRICING.md` section 7. Do not guess.
+2. What must the bill look like (shop name, phone, logo, serial number)?
+3. Should old register records be imported, or start fresh from a fixed date?

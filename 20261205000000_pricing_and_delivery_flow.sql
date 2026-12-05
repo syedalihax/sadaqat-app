@@ -143,7 +143,8 @@ create policy brick_marks_select on public.brick_marks
 -- Any logged-in user may add a custom mark while entering a delivery
 create policy brick_marks_insert on public.brick_marks
   for insert to authenticated with check (true);
-create policy brick_marks_update on public.brick_marks
-  for update to authenticated using (true) with check (true);
+create policy brick_marks_update_owner on public.brick_marks
+  for update to authenticated
+  using (public.is_owner()) with check (public.is_owner());
 create policy brick_marks_delete_owner on public.brick_marks
   for delete to authenticated using (public.is_owner());

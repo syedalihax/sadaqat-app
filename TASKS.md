@@ -4,9 +4,9 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 1, task 9
+- Current task: Milestone 1, task 9d (on-device verification)
 - Known bugs: none
-- Notes for next agent: Tasks 1 through 8 are complete. The owner verified customer add and edit on the emulator. Before task 9, confirm the unit and rate rules in PRD.md section 7.
+- Notes for next agent: Tasks 1 through 8 are complete. Pricing rules are in PRICING.md. Tasks 9a through 9c and automated example tests are done. An Android emulator is available, but the authenticated app runtime is not configured for this session; use a test account on the emulator before marking task 9 complete.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
@@ -21,8 +21,11 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 - [x] 7. Customer list with search by name, showing balance from `customer_balances`.
   - Done when: list loads fast, search works, empty state is shown when there are no customers.
 - [x] 8. Add and edit customer (name required, phone optional).
-- [ ] 9. Delivery entry screen: customer, date (default today), vehicle, item, quantity, unit, rate. Show the total after saving (from database).
-  - Done when: entry takes 30 seconds or less, invalid input is rejected, large and decimal numbers work.
+- [x] 9a. Add and apply pricing/delivery migration; update DATABASE.md.
+- [x] 9b. Build the step-by-step delivery entry flow from PRICING.md, including customer search/add, delivery details, and database-returned total.
+- [x] 9c. Build the owner-editable Rate List; staff can view but cannot edit rates or marks.
+- [ ] 9d. Verify examples on an Android emulator or phone: 2 x 4000 bricks x 20 = 160,000; 2 loads of single-tractor ret = 11,000; 12 redi zarang = 3,600; kachra double tractor = 2,500. Automated tests cover the calculations; manual device verification remains.
+  - Done when: entry takes 30 seconds or less, invalid input is rejected, large and decimal numbers work, and the feature is used on Android.
 - [ ] 10. Customer account screen: all deliveries (newest first), total billed, total paid, balance. Soft delete and edit of a delivery.
   - Done when: balance matches a manual calculation for at least 3 test customers.
 - [ ] 11. Test with the owner's family on a real Android phone. Collect feedback and fix bugs before moving on.
@@ -44,5 +47,5 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 - [ ] 21. Import of old register data (format decided with owner).
 - [ ] 22. Reminders for large unpaid balances.
 
-## Open questions (owner must answer, see PRD.md section 7)
-- Exact units? Rate per customer or per item? Bill format? Import old records or start fresh?
+## Open questions (owner must answer, see PRD.md section 7 and PRICING.md section 7)
+- Remaining pricing details, bill format, and whether to import old records or start fresh.

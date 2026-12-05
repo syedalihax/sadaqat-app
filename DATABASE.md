@@ -1,6 +1,8 @@
 # DATABASE
 
-Database: Supabase PostgreSQL. The full SQL is in `supabase/migrations/20261201000000_initial_schema.sql`.
+Database: Supabase PostgreSQL. Schema changes are tracked in `supabase/migrations/`.
+The initial schema is in `20261201000000_initial_schema.sql`; pricing and delivery
+flow changes are in `20261205000000_pricing_and_delivery_flow.sql`.
 
 ## Rules for changing the database
 
@@ -25,13 +27,26 @@ One row per login user (created automatically when a user is created in Supabase
 - Starter rows: Tractor 1, Tractor 2, Dumper
 
 ### items
-- `id`, `name` (unique), `default_unit`, `default_rate`, `is_active`, `created_at`
+- `id`, `name` (unique), `default_unit`, `default_rate`, `kind` ('product' or 'service'), `is_active`, `created_at`
 - Starter rows: Ret (Sand), Int (Bricks), Bajri (Gravel)
+
+### item_prices
+Current pre-fill rates for each item and measure. Editing a rate affects new
+deliveries only; the used rate is stored on the delivery.
+- `id`, `item_id`, `unit`, `rate`, `redi_per_unit`, `asks_quantity`, `sort_order`, `is_active`, `created_at`, `updated_at`
+- Owner-only insert/update/delete; logged-in users can read active and inactive rows.
+- Seeded measures and rates are documented in `PRICING.md`.
+
+### brick_marks
+Factory marks shown during brick delivery entry.
+- `id`, `name` (unique, uppercase and trimmed), `is_active`, `created_at`
+- Logged-in users can read and add marks. Only the owner can edit or hard-delete them.
 
 ### deliveries (one row = one load delivered)
 - `id`, `delivery_date`, `customer_id`, `vehicle_id`, `item_id`
-- `quantity` (> 0), `unit` (text, e.g. trolley), `rate` (>= 0)
-- `total` = round(quantity * rate, 2), calculated by the database (generated column). Never calculate or write it from the app.
+- `loads` (integer > 0), `quantity` (> 0), `unit` (measure), `rate` (>= 0)
+- `mark` (brick factory mark), `variant` (brick quality or bajri size)
+- `total` = round(loads * quantity * rate, 2), calculated by the database (generated column). Never write it from the app.
 - `notes`, `deleted_at` (soft delete), `created_by`, `created_at`, `updated_at`
 
 ### payments (money received)
@@ -54,6 +69,7 @@ customers 1---* deliveries *---1 items
                 vehicles
 
 customers 1---* payments
+items 1---* item_prices
 ```
 
 ## Row Level Security summary
@@ -61,6 +77,8 @@ customers 1---* payments
 | Table | Read | Insert | Update | Delete (hard) |
 |---|---|---|---|---|
 | customers, vehicles, items, deliveries, payments | logged-in users | logged-in users | logged-in users | owner only |
+| item_prices | logged-in users | owner only | owner only | owner only |
+| brick_marks | logged-in users | logged-in users | owner only | owner only |
 | profiles | logged-in users | automatic (trigger) | owner only | n/a |
 
 Logged-out users (anon) can access nothing.
