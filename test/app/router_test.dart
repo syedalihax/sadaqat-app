@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sadaqat_app/app/router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -38,5 +39,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Log in'), findsOneWidget);
+  });
+
+  testWidgets('new customer route opens the customer form', (
+    WidgetTester tester,
+  ) async {
+    final client = SupabaseClient(
+      'https://example.supabase.co',
+      'public-test-key',
+    );
+    final appRouter = AppRouter(client, isAuthenticated: () => true);
+    addTearDown(() {
+      appRouter.dispose();
+      client.auth.stopAutoRefresh();
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp.router(routerConfig: appRouter.router)),
+    );
+    await tester.pump();
+    appRouter.router.push<bool>('/customers/new');
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Add customer'), findsOneWidget);
   });
 }

@@ -25,11 +25,12 @@ String? authRedirect({
 }
 
 class AppRouter {
-  AppRouter(SupabaseClient client) {
+  AppRouter(SupabaseClient client, {bool Function()? isAuthenticated}) {
     router = GoRouter(
       initialLocation: '/login',
       redirect: (context, state) => authRedirect(
-        isAuthenticated: client.auth.currentSession != null,
+        isAuthenticated:
+            isAuthenticated?.call() ?? client.auth.currentSession != null,
         location: state.matchedLocation,
       ),
       routes: [
@@ -60,6 +61,10 @@ class AppRouter {
           ),
         ),
         GoRoute(
+          path: '/customers/new',
+          builder: (context, state) => const CustomerFormScreen(),
+        ),
+        GoRoute(
           path: '/customers/:customerId',
           redirect: (context, state) {
             final customer = state.extra;
@@ -87,10 +92,6 @@ class AppRouter {
               ),
             );
           },
-        ),
-        GoRoute(
-          path: '/customers/new',
-          builder: (context, state) => const CustomerFormScreen(),
         ),
         GoRoute(
           path: '/deliveries/new',

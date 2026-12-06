@@ -5,8 +5,8 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 
 ## Current status
 - Current task: Milestone 1, task 10 (customer account screen)
-- Known bugs: Emulator sometimes renders partial/garbled text on the account screen or customer list after navigation; scrolling makes it readable. Needs physical-device retest.
-- Notes for next agent: Tasks 1 through 9d are complete. Pricing rules are in PRICING.md. Delivery examples and invalid/decimal input were verified on Android. Customer search refreshes when keyboard visibility changes, with a regression test. The emulator uses the linked production Supabase project; keep it read-only. Task 10 has been checked on one populated and one empty account without writes; its three-customer balance verification needs separate test data or owner approval.
+- Known bugs: Emulator sometimes renders partial/garbled text on the account screen or customer list after navigation or launch; scrolling makes it readable. Needs physical-device retest.
+- Notes for next agent: Tasks 1 through 9d are complete. Pricing rules are in PRICING.md. Delivery examples and invalid/decimal input were verified on Android. Customer search refreshes when keyboard visibility changes, with a regression test. The owner confirmed the linked project has no real data and approved clearly named test records that will remain there; none have been created yet. Task 10's three-customer balance verification is still pending.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
@@ -27,8 +27,10 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 - [x] 9d. Verify examples on an Android emulator or phone: 2 x 4000 bricks x 20 = 160,000; 2 loads of single-tractor ret = 11,000; 12 redi zarang = 3,600; kachra double tractor = 2,500. Automated tests cover the calculations; manual device verification remains.
   - Done when: entry takes 30 seconds or less, invalid input is rejected, large and decimal numbers work, and the feature is used on Android.
 - [ ] 10. Customer account screen: all deliveries (newest first), total billed, total paid, balance. Soft delete and edit of a delivery.
-  - Account screen, database-sourced totals, delivery edit, and owner-only soft delete implemented. Manual balance checks for 3 test customers still need approved test data; production records remain read-only.
-  - Read-only emulator checks: one populated account and one empty account; edit form and delete confirmation opened, then canceled without saving. Partial text appeared after navigation and cleared after scrolling; retest on a physical Android device.
+  - Account screen, database-sourced totals, delivery edit, and owner-only soft delete implemented. Manual balance checks for 3 test customers remain; owner approved QA rows on the linked project.
+  - Read-only emulator checks: one populated account and one empty account; edit form and delete confirmation opened, then canceled without saving. The owner later approved QA records on the linked project; none have been saved yet.
+  - Fixed `/customers/new` matching the dynamic customer route; the router regression test confirms the form opens. Rebuilt the emulator app; no customer or delivery was saved during this run.
+  - Partial text appeared on first frame and after navigation, then cleared after scrolling; retest on a physical Android device.
   - The owner-only soft-delete migration has not been applied to production.
   - Done when: balance matches a manual calculation for at least 3 test customers.
 - [ ] 11. Test with the owner's family on a real Android phone. Collect feedback and fix bugs before moving on.
