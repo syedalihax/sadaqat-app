@@ -4,7 +4,9 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sadaqat_app/features/customers/data/customer_account.dart';
 import 'package:sadaqat_app/features/customers/data/customer_balance.dart';
+import 'package:sadaqat_app/features/customers/providers/customer_account_providers.dart';
 import 'package:sadaqat_app/features/customers/providers/customer_providers.dart';
 import 'package:sadaqat_app/features/deliveries/data/delivery_catalog.dart';
 import 'package:sadaqat_app/features/deliveries/data/delivery_repository.dart';
@@ -13,6 +15,71 @@ import 'package:sadaqat_app/features/deliveries/ui/delivery_entry_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
+  testWidgets('refreshes a cached customer account after saving a delivery', (
+    WidgetTester tester,
+  ) async {
+    final repository = _FakeDeliveryRepository();
+    var accountFetches = 0;
+    final container = ProviderContainer(
+      overrides: [
+        deliveryRepositoryProvider.overrideWithValue(repository),
+        deliveryCatalogProvider.overrideWith((ref) async => _catalog),
+        activeCustomersProvider.overrideWith((ref) async => [_customer]),
+        customerAccountProvider(_customer.id).overrideWith((ref) async {
+          accountFetches++;
+          return CustomerAccount(
+            customerId: _customer.id,
+            name: _customer.name,
+            totalBilled: Decimal.zero,
+            totalPaid: Decimal.zero,
+            balance: Decimal.zero,
+            deliveries: const [],
+          );
+        }),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(customerAccountProvider(_customer.id).future);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: DeliveryEntryScreen(onAddCustomer: () async => null),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(accountFetches, 1);
+
+    await tester.enterText(find.byKey(const Key('deliveryLoadsField')), '1');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('deliveryItemField')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kachra (service)').last);
+    await tester.pumpAndSettle();
+    await _chooseDropdownValue(
+      tester,
+      const Key('deliveryMeasureField'),
+      'double tractor',
+    );
+    await _scrollTo(
+      tester,
+      find.byKey(const Key('selectDeliveryCustomerButton')),
+    );
+    await tester.tap(find.byKey(const Key('selectDeliveryCustomerButton')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Ali Traders').last);
+    await tester.pumpAndSettle();
+    await _scrollTo(tester, find.byKey(const Key('saveDeliveryButton')));
+    await tester.tap(find.byKey(const Key('saveDeliveryButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Total from database: Rs. 2,500.00'), findsOneWidget);
+    await container.read(customerAccountProvider(_customer.id).future);
+    expect(accountFetches, 2);
+  });
+
   testWidgets('saves two loads of 4000 bricks and shows database total', (
     WidgetTester tester,
   ) async {

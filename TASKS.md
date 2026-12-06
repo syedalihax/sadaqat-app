@@ -5,8 +5,8 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 
 ## Current status
 - Current task: Milestone 1, task 10 (customer account screen)
-- Known bugs: Emulator sometimes renders partial/garbled text on the account screen or customer list after navigation or launch; scrolling makes it readable. Needs physical-device retest.
-- Notes for next agent: Tasks 1 through 9d are complete. Pricing rules are in PRICING.md. Delivery examples and invalid/decimal input were verified on Android. Customer search refreshes when keyboard visibility changes, with a regression test. The owner confirmed the linked project has no real data and approved clearly named test records that will remain there. Two QA customer records have been added; Task 10's three-customer balance verification is still pending.
+- Known bugs: Emulator sometimes renders partial/garbled text on the account screen or customer list after navigation or launch; scrolling makes it readable. Needs physical-device retest. Customer account totals now show a loading state during refresh instead of briefly displaying cached totals.
+- Notes for next agent: Tasks 1 through 9d are complete. Pricing rules are in PRICING.md. Delivery examples and invalid/decimal input were verified on Android. Customer search refreshes when keyboard visibility changes, with a regression test. The owner confirmed the linked project has no real data and approved clearly named test records that will remain there. Two QA customer records are present. Task 10's three-customer balance verification passed in the browser preview; edit/soft-delete and physical Android checks remain.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
@@ -28,9 +28,13 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
   - Done when: entry takes 30 seconds or less, invalid input is rejected, large and decimal numbers work, and the feature is used on Android.
 - [ ] 10. Customer account screen: all deliveries (newest first), total billed, total paid, balance. Soft delete and edit of a delivery.
   - Account screen, database-sourced totals, delivery edit, and owner-only soft delete implemented. Manual balance checks for 3 test customers remain; owner approved QA rows on the linked project.
-  - Emulator account checks: one populated and one empty account; edit form and delete confirmation opened, then canceled without saving. The owner approved QA records to remain on the linked project; two test customers were added. No test delivery was confirmed saved.
+  - Web preview checks against the linked project: `Syed haji` showed Rs. 5,000 billed, Rs. 0 paid, Rs. 5,000 balance, matching one Rs. 5,000 delivery; `QA single` showed Rs. 10,000 billed/balance, matching four Rs. 2,500 deliveries; `qA empty` showed zero totals and no deliveries.
+  - Added two approved QA deliveries to `QA single` (Kachra, double tractor, one load, Rs. 2,500 each, dated 04/12/2026 and 03/12/2026) to verify refreshed totals and newest-first ordering. QA rows are to remain on the linked project.
+  - Found that cached account totals remained visible while the invalidated provider fetched fresh data. The account now shows a loading state during refresh; widget regression tests cover hiding old totals until fresh data arrives.
+  - Edit form and remove confirmation opened; edit was canceled and removal was canceled. No delivery was edited or deleted. The owner-only soft-delete migration remains unapplied to the linked project, so actual deletion was not tested.
+  - Three-customer balance verification is complete, but keep this task open until edit/soft-delete behavior can be fully verified without removing the owner's QA data; physical Android retest is also outstanding.
   - Fixed `/customers/new` matching the dynamic customer route; the router regression test confirms the form opens. Rebuilt the emulator app.
-  - The emulator was no longer connected when resuming the test. The three-customer balance verification is incomplete; do not mark this task done.
+  - The emulator was no longer connected when resuming the test; Chrome web preview was used instead. Physical Android verification remains outstanding.
   - Partial text appeared on first frame and after navigation, then cleared after scrolling; retest on a physical Android device.
   - The owner-only soft-delete migration has not been applied to production.
   - Done when: balance matches a manual calculation for at least 3 test customers.

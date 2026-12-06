@@ -46,6 +46,7 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
       appBar: AppBar(title: Text(widget.customer.name)),
       body: account.when(
         loading: () => const Center(child: CircularProgressIndicator()),
+        skipLoadingOnRefresh: false,
         error: (error, stackTrace) => _loadError(),
         data: (value) => role.when(
           loading: () => const Center(child: CircularProgressIndicator()),

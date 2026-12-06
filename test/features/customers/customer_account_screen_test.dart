@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +14,59 @@ import 'package:sadaqat_app/features/deliveries/providers/delivery_providers.dar
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
+  testWidgets('hides old totals while refreshing the account', (
+    WidgetTester tester,
+  ) async {
+    final refreshedAccount = Completer<CustomerAccount>();
+    var fetchCount = 0;
+    final container = ProviderContainer(
+      overrides: [
+        customerAccountProvider(_customer.id).overrideWith((ref) async {
+          fetchCount++;
+          if (fetchCount == 1) return _account();
+          return refreshedAccount.future;
+        }),
+        currentUserRoleProvider.overrideWith((ref) async => 'owner'),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(customerAccountProvider(_customer.id).future);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: CustomerAccountScreen(
+            customer: _customer,
+            onEditDelivery: (customer, delivery) async => null,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Rs. 160,000.00'), findsOneWidget);
+
+    container.invalidate(customerAccountProvider(_customer.id));
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.text('Rs. 160,000.00'), findsNothing);
+
+    refreshedAccount.complete(
+      CustomerAccount(
+        customerId: _customer.id,
+        name: _customer.name,
+        totalBilled: Decimal.parse('162500.00'),
+        totalPaid: Decimal.parse('100000.00'),
+        balance: Decimal.parse('62500.00'),
+        deliveries: _account().deliveries,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Rs. 162,500.00'), findsOneWidget);
+  });
+
   testWidgets('shows database totals and newest delivery first', (
     WidgetTester tester,
   ) async {

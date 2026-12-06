@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
 
 import '../../../core/money.dart';
 import '../../customers/data/customer_balance.dart';
+import '../../customers/providers/customer_account_providers.dart';
 import '../../customers/providers/customer_providers.dart';
 import '../data/delivery_catalog.dart';
 import '../providers/delivery_providers.dart';
@@ -900,6 +901,7 @@ class _DeliveryEntryScreenState extends ConsumerState<DeliveryEntryScreen> {
             notes: _notesController.text,
           );
       ref.invalidate(activeCustomersProvider);
+      ref.invalidate(customerAccountProvider(customer.id));
       if (!mounted) return;
       setState(() => _isSaving = false);
       await showDialog<void>(
