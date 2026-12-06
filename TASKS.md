@@ -6,7 +6,7 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 ## Current status
 - Current task: Milestone 1, task 9d (on-device verification)
 - Known bugs: none
-- Notes for next agent: Tasks 1 through 8 are complete. Pricing rules are in PRICING.md. Tasks 9a through 9c and automated example tests are done. An Android emulator is available, but the authenticated app runtime is not configured for this session; use a test account on the emulator before marking task 9 complete.
+- Notes for next agent: Tasks 1 through 8 are complete. Pricing rules are in PRICING.md. Tasks 9a through 9c and automated example tests are done. Customer search now refreshes from the text field when keyboard visibility changes, with a regression test. The emulator can connect through the linked Supabase CLI project, which is production; keep device tests read-only unless the owner approves test records.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.

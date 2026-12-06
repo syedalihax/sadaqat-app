@@ -119,6 +119,43 @@ void main() {
     expect(find.text('No customers yet.'), findsOneWidget);
   });
 
+  testWidgets('refreshes search results when the keyboard is dismissed', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          activeCustomersProvider.overrideWith(
+            (ref) async => [firstCustomer, secondCustomer],
+          ),
+        ],
+        child: MaterialApp(
+          home: CustomerListScreen(
+            onSignOut: () async {},
+            onAddCustomer: () async => null,
+            onEditCustomer: (_) async => null,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final searchField = find.byKey(const Key('customerSearchField'));
+    await tester.enterText(searchField, 'not found');
+    await tester.pump();
+    expect(find.text('No matching customers.'), findsOneWidget);
+
+    tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+    await tester.pumpAndSettle();
+    tester.widget<TextField>(searchField).controller!.clear();
+    await tester.pump();
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ali Traders'), findsOneWidget);
+    expect(find.text('Bismillah Building'), findsOneWidget);
+  });
+
   testWidgets('opens add/edit actions and refreshes after saving', (
     WidgetTester tester,
   ) async {

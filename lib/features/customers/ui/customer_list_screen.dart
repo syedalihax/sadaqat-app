@@ -32,7 +32,6 @@ class CustomerListScreen extends ConsumerStatefulWidget {
 
 class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
   final _searchController = TextEditingController();
-  String _searchQuery = '';
   bool _isSigningOut = false;
   String? _signOutError;
 
@@ -79,6 +78,7 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final customers = ref.watch(activeCustomersProvider);
+    final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -121,19 +121,17 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
             child: TextField(
               key: const Key('customerSearchField'),
               controller: _searchController,
-              onChanged: (value) {
-                setState(() => _searchQuery = value);
-              },
+              onChanged: (_) => setState(() {}),
               decoration: InputDecoration(
                 labelText: 'Search by customer name',
                 prefixIcon: const Icon(Icons.search),
-                suffixIcon: _searchQuery.isEmpty
+                suffixIcon: _searchController.text.isEmpty
                     ? null
                     : IconButton(
                         tooltip: 'Clear search',
                         onPressed: () {
                           _searchController.clear();
-                          setState(() => _searchQuery = '');
+                          setState(() {});
                         },
                         icon: const Icon(Icons.clear),
                       ),
@@ -151,12 +149,15 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
               ),
             ),
           Expanded(
-            child: customers.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (error, stackTrace) => _LoadError(
-                onRetry: () => ref.invalidate(activeCustomersProvider),
+            child: KeyedSubtree(
+              key: ValueKey(keyboardVisible),
+              child: customers.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (error, stackTrace) => _LoadError(
+                  onRetry: () => ref.invalidate(activeCustomersProvider),
+                ),
+                data: _buildCustomerList,
               ),
-              data: _buildCustomerList,
             ),
           ),
         ],
@@ -169,7 +170,7 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
       return const Center(child: Text('No customers yet.'));
     }
 
-    final query = _searchQuery.trim().toLowerCase();
+    final query = _searchController.text.trim().toLowerCase();
     final filteredCustomers = query.isEmpty
         ? customers
         : customers
