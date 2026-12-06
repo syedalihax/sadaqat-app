@@ -4,9 +4,9 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 1, task 9d (on-device verification)
+- Current task: Milestone 1, task 10 (customer account screen)
 - Known bugs: none
-- Notes for next agent: Tasks 1 through 8 are complete. Pricing rules are in PRICING.md. Tasks 9a through 9c and automated example tests are done. Customer search now refreshes from the text field when keyboard visibility changes, with a regression test. The emulator can connect through the linked Supabase CLI project, which is production; keep device tests read-only unless the owner approves test records.
+- Notes for next agent: Tasks 1 through 9d are complete. Pricing rules are in PRICING.md. Delivery examples and invalid/decimal input were verified on Android. Customer search refreshes when keyboard visibility changes, with a regression test. The emulator uses the linked production Supabase project; keep it read-only. Task 10's three-customer balance verification needs separate test data or owner approval.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
@@ -24,7 +24,7 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 - [x] 9a. Add and apply pricing/delivery migration; update DATABASE.md.
 - [x] 9b. Build the step-by-step delivery entry flow from PRICING.md, including customer search/add, delivery details, and database-returned total.
 - [x] 9c. Build the owner-editable Rate List; staff can view but cannot edit rates or marks.
-- [ ] 9d. Verify examples on an Android emulator or phone: 2 x 4000 bricks x 20 = 160,000; 2 loads of single-tractor ret = 11,000; 12 redi zarang = 3,600; kachra double tractor = 2,500. Automated tests cover the calculations; manual device verification remains.
+- [x] 9d. Verify examples on an Android emulator or phone: 2 x 4000 bricks x 20 = 160,000; 2 loads of single-tractor ret = 11,000; 12 redi zarang = 3,600; kachra double tractor = 2,500. Automated tests cover the calculations; manual device verification remains.
   - Done when: entry takes 30 seconds or less, invalid input is rejected, large and decimal numbers work, and the feature is used on Android.
 - [ ] 10. Customer account screen: all deliveries (newest first), total billed, total paid, balance. Soft delete and edit of a delivery.
   - Done when: balance matches a manual calculation for at least 3 test customers.
