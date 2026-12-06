@@ -5,8 +5,8 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 
 ## Current status
 - Current task: Milestone 1, task 10 (customer account screen)
-- Known bugs: none
-- Notes for next agent: Tasks 1 through 9d are complete. Pricing rules are in PRICING.md. Delivery examples and invalid/decimal input were verified on Android. Customer search refreshes when keyboard visibility changes, with a regression test. The emulator uses the linked production Supabase project; keep it read-only. Task 10's three-customer balance verification needs separate test data or owner approval.
+- Known bugs: Emulator sometimes renders partial/garbled text on the account screen or customer list after navigation; scrolling makes it readable. Needs physical-device retest.
+- Notes for next agent: Tasks 1 through 9d are complete. Pricing rules are in PRICING.md. Delivery examples and invalid/decimal input were verified on Android. Customer search refreshes when keyboard visibility changes, with a regression test. The emulator uses the linked production Supabase project; keep it read-only. Task 10 has been checked on one populated and one empty account without writes; its three-customer balance verification needs separate test data or owner approval.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
@@ -28,7 +28,8 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
   - Done when: entry takes 30 seconds or less, invalid input is rejected, large and decimal numbers work, and the feature is used on Android.
 - [ ] 10. Customer account screen: all deliveries (newest first), total billed, total paid, balance. Soft delete and edit of a delivery.
   - Account screen, database-sourced totals, delivery edit, and owner-only soft delete implemented. Manual balance checks for 3 test customers still need approved test data; production records remain read-only.
-  - Emulator sometimes shows partial text on the first frame until the screen is scrolled; retest on a physical Android device.
+  - Read-only emulator checks: one populated account and one empty account; edit form and delete confirmation opened, then canceled without saving. Partial text appeared after navigation and cleared after scrolling; retest on a physical Android device.
+  - The owner-only soft-delete migration has not been applied to production.
   - Done when: balance matches a manual calculation for at least 3 test customers.
 - [ ] 11. Test with the owner's family on a real Android phone. Collect feedback and fix bugs before moving on.
 
