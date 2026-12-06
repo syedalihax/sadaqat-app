@@ -6,8 +6,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/auth/ui/login_screen.dart';
 import '../features/customers/data/customer_balance.dart';
+import '../features/customers/ui/customer_account_screen.dart';
 import '../features/customers/ui/customer_form_screen.dart';
 import '../features/customers/ui/customer_list_screen.dart';
+import '../features/deliveries/ui/delivery_edit_screen.dart';
 import '../features/deliveries/ui/delivery_entry_screen.dart';
 import '../features/deliveries/ui/rate_list_screen.dart';
 
@@ -53,7 +55,38 @@ class AppRouter {
               '/customers/${customer.id}/edit',
               extra: customer,
             ),
+            onOpenAccount: (customer) =>
+                router.push<void>('/customers/${customer.id}', extra: customer),
           ),
+        ),
+        GoRoute(
+          path: '/customers/:customerId',
+          redirect: (context, state) {
+            final customer = state.extra;
+            if (customer is CustomerBalance &&
+                customer.id == state.pathParameters['customerId']) {
+              return null;
+            }
+            return '/';
+          },
+          builder: (context, state) {
+            final customer = state.extra;
+            if (customer is! CustomerBalance) {
+              return const Scaffold(
+                body: Center(child: Text('Customer not found.')),
+              );
+            }
+            return CustomerAccountScreen(
+              customer: customer,
+              onEditDelivery: (customer, delivery) => router.push<bool>(
+                '/customers/${customer.id}/deliveries/${delivery.id}/edit',
+                extra: DeliveryEditArguments(
+                  customer: customer,
+                  delivery: delivery,
+                ),
+              ),
+            );
+          },
         ),
         GoRoute(
           path: '/customers/new',
@@ -81,6 +114,30 @@ class AppRouter {
               );
             }
             return CustomerFormScreen(customer: customer);
+          },
+        ),
+        GoRoute(
+          path: '/customers/:customerId/deliveries/:deliveryId/edit',
+          redirect: (context, state) {
+            final arguments = state.extra;
+            if (arguments is DeliveryEditArguments &&
+                arguments.customer.id == state.pathParameters['customerId'] &&
+                arguments.delivery.id == state.pathParameters['deliveryId']) {
+              return null;
+            }
+            return '/';
+          },
+          builder: (context, state) {
+            final arguments = state.extra;
+            if (arguments is! DeliveryEditArguments) {
+              return const Scaffold(
+                body: Center(child: Text('Delivery not found.')),
+              );
+            }
+            return DeliveryEditScreen(
+              customer: arguments.customer,
+              delivery: arguments.delivery,
+            );
           },
         ),
       ],

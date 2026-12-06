@@ -1,0 +1,331 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:decimal/decimal.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show AuthRetryableFetchException, PostgrestException;
+
+import '../../../core/money.dart';
+import '../../deliveries/providers/delivery_providers.dart';
+import '../data/customer_account.dart';
+import '../data/customer_balance.dart';
+import '../providers/customer_account_providers.dart';
+import '../providers/customer_providers.dart';
+
+class CustomerAccountScreen extends ConsumerStatefulWidget {
+  const CustomerAccountScreen({
+    super.key,
+    required this.customer,
+    required this.onEditDelivery,
+  });
+
+  final CustomerBalance customer;
+  final Future<bool?> Function(
+    CustomerBalance customer,
+    CustomerAccountDelivery delivery,
+  )
+  onEditDelivery;
+
+  @override
+  ConsumerState<CustomerAccountScreen> createState() =>
+      _CustomerAccountScreenState();
+}
+
+class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
+  bool _isDeleting = false;
+  String? _deleteError;
+
+  @override
+  Widget build(BuildContext context) {
+    final account = ref.watch(customerAccountProvider(widget.customer.id));
+    final role = ref.watch(currentUserRoleProvider);
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.customer.name)),
+      body: account.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stackTrace) => _loadError(),
+        data: (value) => role.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, stackTrace) => _loadError(),
+          data: (userRole) =>
+              _buildAccount(value, isOwner: userRole == 'owner'),
+        ),
+      ),
+    );
+  }
+
+  Widget _loadError() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Could not load this customer account. Check your internet and try again.',
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () {
+                ref.invalidate(customerAccountProvider(widget.customer.id));
+                ref.invalidate(currentUserRoleProvider);
+              },
+              child: const Text('Try again'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAccount(CustomerAccount account, {required bool isOwner}) {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _AccountTotal(
+                    label: 'Total billed',
+                    amount: account.totalBilled,
+                  ),
+                  const SizedBox(height: 12),
+                  _AccountTotal(label: 'Total paid', amount: account.totalPaid),
+                  const Divider(height: 24),
+                  _AccountTotal(
+                    label: 'Balance',
+                    amount: account.balance,
+                    emphasized: true,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'Deliveries',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
+        ),
+        if (_deleteError != null) ...[
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                _deleteError!,
+                key: const Key('deleteDeliveryError'),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+          ),
+        ],
+        if (account.deliveries.isEmpty)
+          const Expanded(
+            child: Center(child: Text('No deliveries for this customer yet.')),
+          )
+        else
+          Expanded(
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              itemCount: account.deliveries.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 8),
+              itemBuilder: (context, index) {
+                final delivery = account.deliveries[index];
+                return _DeliveryCard(
+                  delivery: delivery,
+                  isOwner: isOwner,
+                  isBusy: _isDeleting,
+                  onEdit: () => _editDelivery(delivery),
+                  onDelete: () => _deleteDelivery(delivery),
+                );
+              },
+            ),
+          ),
+      ],
+    );
+  }
+
+  Future<void> _editDelivery(CustomerAccountDelivery delivery) async {
+    final updated = await widget.onEditDelivery(widget.customer, delivery);
+    if (updated == true && mounted) {
+      ref.invalidate(customerAccountProvider(widget.customer.id));
+      ref.invalidate(activeCustomersProvider);
+    }
+  }
+
+  Future<void> _deleteDelivery(CustomerAccountDelivery delivery) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remove this delivery?'),
+        content: const Text(
+          'It will no longer appear in this account. The owner can restore it.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            key: const Key('confirmDeleteDeliveryButton'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Remove'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() {
+      _isDeleting = true;
+      _deleteError = null;
+    });
+    try {
+      await ref
+          .read(deliveryRepositoryProvider)
+          .softDeleteDelivery(delivery.id);
+      ref.invalidate(customerAccountProvider(widget.customer.id));
+      ref.invalidate(activeCustomersProvider);
+    } on AuthRetryableFetchException {
+      _showDeleteError('No internet connection. Try again.');
+    } on SocketException {
+      _showDeleteError('No internet connection. Try again.');
+    } on TimeoutException {
+      _showDeleteError('Removing the delivery took too long. Try again.');
+    } on PostgrestException {
+      _showDeleteError(
+        'Could not remove delivery. Check your internet and try again.',
+      );
+    } finally {
+      if (mounted) setState(() => _isDeleting = false);
+    }
+  }
+
+  void _showDeleteError(String message) {
+    if (mounted) setState(() => _deleteError = message);
+  }
+}
+
+class _AccountTotal extends StatelessWidget {
+  const _AccountTotal({
+    required this.label,
+    required this.amount,
+    this.emphasized = false,
+  });
+
+  final String label;
+  final Decimal amount;
+  final bool emphasized;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = emphasized
+        ? Theme.of(context).textTheme.titleLarge
+        : Theme.of(context).textTheme.titleMedium;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label, style: style),
+        Text(
+          formatMoney(amount),
+          key: Key('account${label.replaceAll(' ', '')}'),
+          style: style,
+        ),
+      ],
+    );
+  }
+}
+
+class _DeliveryCard extends StatelessWidget {
+  const _DeliveryCard({
+    required this.delivery,
+    required this.isOwner,
+    required this.isBusy,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final CustomerAccountDelivery delivery;
+  final bool isOwner;
+  final bool isBusy;
+  final VoidCallback onEdit;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final details = <String>[
+      '${delivery.loads} loads',
+      '${delivery.quantity} ${delivery.unit}',
+      'Rate ${formatMoney(delivery.rate)}',
+      if (delivery.mark != null) 'Mark ${delivery.mark}',
+      if (delivery.variant != null) delivery.variant!,
+      if (delivery.vehicleName != null) delivery.vehicleName!,
+    ];
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    delivery.itemName,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                Text(DateFormat('dd/MM/yyyy').format(delivery.deliveryDate)),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(details.join(' • ')),
+            if (delivery.notes != null) ...[
+              const SizedBox(height: 4),
+              Text(delivery.notes!),
+            ],
+            const SizedBox(height: 6),
+            Text(
+              'Total: ${formatMoney(delivery.total)}',
+              style: theme.textTheme.titleMedium,
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                IconButton(
+                  key: Key('editDelivery${delivery.id}'),
+                  tooltip: 'Edit delivery',
+                  onPressed: isBusy ? null : onEdit,
+                  icon: const Icon(Icons.edit_outlined),
+                ),
+                if (isOwner)
+                  IconButton(
+                    key: Key('deleteDelivery${delivery.id}'),
+                    tooltip: 'Remove delivery',
+                    onPressed: isBusy ? null : onDelete,
+                    icon: const Icon(Icons.delete_outline),
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,169 @@
+import 'package:decimal/decimal.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:sadaqat_app/features/customers/data/customer_account.dart';
+import 'package:sadaqat_app/features/customers/data/customer_account_repository.dart';
+import 'package:sadaqat_app/features/customers/data/customer_balance.dart';
+import 'package:sadaqat_app/features/customers/providers/customer_account_providers.dart';
+import 'package:sadaqat_app/features/customers/ui/customer_account_screen.dart';
+import 'package:sadaqat_app/features/deliveries/data/delivery_repository.dart';
+import 'package:sadaqat_app/features/deliveries/providers/delivery_providers.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+void main() {
+  testWidgets('shows database totals and newest delivery first', (
+    WidgetTester tester,
+  ) async {
+    final account = _account();
+    await _openAccount(tester, account: account);
+
+    expect(find.byKey(const Key('accountTotalbilled')), findsOneWidget);
+    expect(find.byKey(const Key('accountTotalpaid')), findsOneWidget);
+    expect(find.byKey(const Key('accountBalance')), findsOneWidget);
+    final newerY = tester.getTopLeft(find.text('Brick')).dy;
+    final olderY = tester.getTopLeft(find.text('Ret')).dy;
+    expect(newerY, lessThan(olderY));
+  });
+
+  testWidgets('only owner sees the delivery soft-delete action', (
+    WidgetTester tester,
+  ) async {
+    await _openAccount(tester, account: _account(), role: 'staff');
+
+    expect(find.byKey(const Key('deleteDeliverynewer')), findsNothing);
+    expect(find.byKey(const Key('editDeliverynewer')), findsOneWidget);
+  });
+
+  testWidgets('shows zero totals and an empty delivery state', (
+    WidgetTester tester,
+  ) async {
+    final account = CustomerAccount(
+      customerId: _customer.id,
+      name: _customer.name,
+      totalBilled: Decimal.zero,
+      totalPaid: Decimal.zero,
+      balance: Decimal.zero,
+      deliveries: const [],
+    );
+    await _openAccount(tester, account: account);
+
+    expect(find.text('No deliveries for this customer yet.'), findsOneWidget);
+    expect(find.text('Rs. 0.00'), findsNWidgets(3));
+  });
+
+  testWidgets('owner confirms a soft delete before calling repository', (
+    WidgetTester tester,
+  ) async {
+    final repository = _FakeDeliveryRepository();
+    await _openAccount(
+      tester,
+      account: _account(),
+      role: 'owner',
+      deliveryRepository: repository,
+    );
+
+    await tester.tap(find.byKey(const Key('deleteDeliverynewer')));
+    await tester.pumpAndSettle();
+    expect(find.text('Remove this delivery?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('confirmDeleteDeliveryButton')));
+    await tester.pumpAndSettle();
+
+    expect(repository.deletedId, 'newer');
+  });
+}
+
+Future<void> _openAccount(
+  WidgetTester tester, {
+  required CustomerAccount account,
+  String role = 'owner',
+  _FakeDeliveryRepository? deliveryRepository,
+}) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        customerAccountRepositoryProvider.overrideWithValue(
+          _FakeCustomerAccountRepository(account),
+        ),
+        deliveryRepositoryProvider.overrideWithValue(
+          deliveryRepository ?? _FakeDeliveryRepository(),
+        ),
+        currentUserRoleProvider.overrideWith((ref) async => role),
+      ],
+      child: MaterialApp(
+        home: CustomerAccountScreen(
+          customer: _customer,
+          onEditDelivery: (customer, delivery) async => null,
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+CustomerAccount _account() => CustomerAccount(
+  customerId: _customer.id,
+  name: _customer.name,
+  totalBilled: Decimal.parse('160000.00'),
+  totalPaid: Decimal.parse('100000.00'),
+  balance: Decimal.parse('60000.00'),
+  deliveries: [
+    CustomerAccountDelivery(
+      id: 'newer',
+      deliveryDate: DateTime(2026, 12, 6),
+      itemId: 'item-brick',
+      itemName: 'Brick',
+      loads: 2,
+      quantity: Decimal.fromInt(4000),
+      unit: 'brick',
+      rate: Decimal.fromInt(20),
+      total: Decimal.parse('160000.00'),
+    ),
+    CustomerAccountDelivery(
+      id: 'older',
+      deliveryDate: DateTime(2026, 12, 5),
+      itemId: 'item-ret',
+      itemName: 'Ret',
+      loads: 1,
+      quantity: Decimal.fromInt(1),
+      unit: 'zarang',
+      rate: Decimal.fromInt(300),
+      total: Decimal.fromInt(300),
+    ),
+  ],
+);
+
+final _customer = CustomerBalance(
+  id: 'customer-1',
+  name: 'Ali Traders',
+  balance: Decimal.parse('60000.00'),
+);
+
+class _FakeCustomerAccountRepository extends CustomerAccountRepository {
+  _FakeCustomerAccountRepository(this.account) : super(_createClient());
+
+  final CustomerAccount account;
+
+  @override
+  Future<CustomerAccount> fetchAccount(String customerId) async => account;
+}
+
+class _FakeDeliveryRepository extends DeliveryRepository {
+  _FakeDeliveryRepository() : super(_createClient());
+
+  String? deletedId;
+
+  @override
+  Future<void> softDeleteDelivery(String id) async {
+    deletedId = id;
+  }
+}
+
+SupabaseClient _createClient() {
+  final client = SupabaseClient(
+    'https://example.supabase.co',
+    'public-test-key',
+  );
+  client.auth.stopAutoRefresh();
+  return client;
+}

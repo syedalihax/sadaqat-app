@@ -101,10 +101,7 @@ class DeliveryRepository {
       'rate': rate.toString(),
       'customer_id': customerId,
       'item_id': itemId,
-      'delivery_date':
-          '${deliveryDate.year.toString().padLeft(4, '0')}-'
-          '${deliveryDate.month.toString().padLeft(2, '0')}-'
-          '${deliveryDate.day.toString().padLeft(2, '0')}',
+      'delivery_date': _dateOnly(deliveryDate),
       'vehicle_id': vehicleId,
       'mark': mark,
       'variant': variant,
@@ -122,6 +119,56 @@ class DeliveryRepository {
       );
     }
     return Decimal.parse(total.toString());
+  }
+
+  Future<Decimal> updateDelivery({
+    required String id,
+    required int loads,
+    required Decimal quantity,
+    required String unit,
+    required Decimal rate,
+    required String customerId,
+    required String itemId,
+    required DateTime deliveryDate,
+    String? vehicleId,
+    String? mark,
+    String? variant,
+    String? notes,
+  }) async {
+    final row = await _client
+        .from('deliveries')
+        .update({
+          'loads': loads,
+          'quantity': quantity.toString(),
+          'unit': unit.trim(),
+          'rate': rate.toString(),
+          'customer_id': customerId,
+          'item_id': itemId,
+          'delivery_date': _dateOnly(deliveryDate),
+          'vehicle_id': vehicleId,
+          'mark': _optionalText(mark),
+          'variant': _optionalText(variant),
+          'notes': _optionalText(notes),
+        })
+        .eq('id', id)
+        .select('total')
+        .single();
+    final total = row['total'];
+    if (total == null) {
+      throw const FormatException(
+        'Database did not return the updated delivery total.',
+      );
+    }
+    return Decimal.parse(total.toString());
+  }
+
+  Future<void> softDeleteDelivery(String id) async {
+    await _client
+        .from('deliveries')
+        .update({'deleted_at': DateTime.now().toIso8601String()})
+        .eq('id', id)
+        .select('id')
+        .single();
   }
 
   Future<void> saveCustomBrickMark(String name) async {
@@ -191,4 +238,9 @@ class DeliveryRepository {
     final text = value?.trim();
     return text == null || text.isEmpty ? null : text;
   }
+
+  String _dateOnly(DateTime value) =>
+      '${value.year.toString().padLeft(4, '0')}-'
+      '${value.month.toString().padLeft(2, '0')}-'
+      '${value.day.toString().padLeft(2, '0')}';
 }

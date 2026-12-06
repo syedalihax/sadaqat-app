@@ -18,6 +18,7 @@ class CustomerListScreen extends ConsumerStatefulWidget {
     required this.onEditCustomer,
     this.onAddDelivery,
     this.onOpenRateList,
+    this.onOpenAccount,
   });
 
   final Future<void> Function() onSignOut;
@@ -25,6 +26,7 @@ class CustomerListScreen extends ConsumerStatefulWidget {
   final Future<bool?> Function(CustomerBalance customer) onEditCustomer;
   final Future<void> Function()? onAddDelivery;
   final Future<void> Function()? onOpenRateList;
+  final Future<void> Function(CustomerBalance customer)? onOpenAccount;
 
   @override
   ConsumerState<CustomerListScreen> createState() => _CustomerListScreenState();
@@ -189,6 +191,9 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
         final customer = filteredCustomers[index];
         return _CustomerCard(
           customer: customer,
+          onOpenAccount: widget.onOpenAccount == null
+              ? null
+              : () => _openAccount(customer),
           onEdit: () => _editCustomer(customer),
         );
       },
@@ -208,42 +213,54 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
       ref.invalidate(activeCustomersProvider);
     }
   }
+
+  Future<void> _openAccount(CustomerBalance customer) async {
+    await widget.onOpenAccount?.call(customer);
+  }
 }
 
 class _CustomerCard extends StatelessWidget {
-  const _CustomerCard({required this.customer, required this.onEdit});
+  const _CustomerCard({
+    required this.customer,
+    required this.onEdit,
+    required this.onOpenAccount,
+  });
 
   final CustomerBalance customer;
   final VoidCallback onEdit;
+  final VoidCallback? onOpenAccount;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(customer.name, style: theme.textTheme.titleLarge),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Balance: ${formatMoney(customer.balance)}',
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ],
+      child: InkWell(
+        onTap: onOpenAccount,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(customer.name, style: theme.textTheme.titleLarge),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Balance: ${formatMoney(customer.balance)}',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            IconButton(
-              tooltip: 'Edit customer',
-              onPressed: onEdit,
-              icon: const Icon(Icons.edit_outlined),
-            ),
-          ],
+              IconButton(
+                tooltip: 'Edit customer',
+                onPressed: onEdit,
+                icon: const Icon(Icons.edit_outlined),
+              ),
+            ],
+          ),
         ),
       ),
     );

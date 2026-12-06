@@ -27,6 +27,8 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 - [x] 9d. Verify examples on an Android emulator or phone: 2 x 4000 bricks x 20 = 160,000; 2 loads of single-tractor ret = 11,000; 12 redi zarang = 3,600; kachra double tractor = 2,500. Automated tests cover the calculations; manual device verification remains.
   - Done when: entry takes 30 seconds or less, invalid input is rejected, large and decimal numbers work, and the feature is used on Android.
 - [ ] 10. Customer account screen: all deliveries (newest first), total billed, total paid, balance. Soft delete and edit of a delivery.
+  - Account screen, database-sourced totals, delivery edit, and owner-only soft delete implemented. Manual balance checks for 3 test customers still need approved test data; production records remain read-only.
+  - Emulator sometimes shows partial text on the first frame until the screen is scrolled; retest on a physical Android device.
   - Done when: balance matches a manual calculation for at least 3 test customers.
 - [ ] 11. Test with the owner's family on a real Android phone. Collect feedback and fix bugs before moving on.
 

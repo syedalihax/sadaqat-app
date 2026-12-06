@@ -83,6 +83,7 @@ items 1---* item_prices
 
 Logged-out users (anon) can access nothing.
 In the app, "delete" on a delivery or payment means setting `deleted_at = now()` (soft delete). Hard delete is not used by the app.
+Delivery soft-delete and restore are owner-only; migration `20261206000000_owner_only_delivery_soft_delete.sql` enforces this rule.
 
 ## Example queries (Supabase Flutter)
 
