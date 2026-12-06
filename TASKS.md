@@ -5,7 +5,7 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 
 ## Current status
 - Current task: Milestone 1, task 10 (customer account screen)
-- Known bugs: Emulator sometimes renders partial/garbled text on the account screen or customer list after navigation or launch; scrolling makes it readable. Needs physical-device retest. Customer account totals now show a loading state during refresh instead of briefly displaying cached totals.
+- Known bugs: Android emulator sometimes renders the customer screen as a large gray/blank area; needs physical-device retest. Customer account totals now show a loading state during refresh instead of briefly displaying cached totals.
 - Notes for next agent: Tasks 1 through 9d are complete. Pricing rules are in PRICING.md. Delivery examples and invalid/decimal input were verified on Android. Customer search refreshes when keyboard visibility changes, with a regression test. The owner confirmed the linked project has no real data and approved clearly named test records that will remain there. Two QA customer records are present. Task 10's three-customer balance verification passed in the browser preview; edit/soft-delete and physical Android checks remain.
 
 ## Milestone 0: Setup
@@ -36,6 +36,7 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
   - Fixed `/customers/new` matching the dynamic customer route; the router regression test confirms the form opens. Rebuilt the emulator app.
   - The emulator was no longer connected when resuming the test; Chrome web preview was used instead. Physical Android verification remains outstanding.
   - Partial text appeared on first frame and after navigation, then cleared after scrolling; retest on a physical Android device.
+  - Latest emulator attempt: `Medium_Phone_API_37.0` came online and the app launched, but the customer screen showed a large gray/blank area; tapping Add customer did not navigate. No account flow was verified on this emulator run.
   - The owner-only soft-delete migration has not been applied to production.
   - Done when: balance matches a manual calculation for at least 3 test customers.
 - [ ] 11. Test with the owner's family on a real Android phone. Collect feedback and fix bugs before moving on.
