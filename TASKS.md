@@ -4,7 +4,7 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 2, task 15 (share the bill PDF on WhatsApp)
+- Current task: Milestone 2, task 16 (real-user test with the family)
 - Known bugs: Android emulator sometimes renders the customer screen as a large gray/blank area. The owner reports the app works correctly on the connected CPH2127 Android phone. Customer account totals show a loading state during refresh instead of briefly displaying cached totals.
 - Notes for next agent: Task 11 family testing was deferred by the owner until app features are complete; it remains open, not done. Task 12 is complete. A single approved QA payment of Rs. 1.50 remains on QA single in the linked project; its displayed balance is now Rs. 9,998.50.
 
@@ -59,8 +59,12 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
   - Added the approved `pdf` and `printing` packages. The PDF includes the shop heading and contacts, customer and date range, delivery rows, and database-provided billed, paid, and balance totals.
   - Verified on the Android emulator for all dates, 03/12–06/12 (four deliveries), and the empty 10/12–11/12 range. The zero-value empty bill rendered correctly; the Android print preview opened and was cancelled without saving.
   - PDF tests cover normal and empty bills, a very large total, and missing bill details. `flutter analyze`, all 67 tests, and `flutter build apk --debug` pass.
-- [ ] 15. Share the bill PDF on WhatsApp (share sheet).
+- [x] 15. Share the bill PDF on WhatsApp (share sheet).
+  - Added a share-sheet button that sends the generated bill PDF with its customer-specific filename and PDF MIME type.
+  - Automated tests verify the shared PDF payload and an error message when sharing fails. The earlier phone APK lacked the required Supabase build-time settings; rebuilt with the linked project's public key and bill settings, and documented the required APK build flags in README.md.
+  - Installed the configured debug APK on the owner's CPH2127. Owner confirmed the app works on the phone.
 - [ ] 16. Real-user test with the family. Fix bugs.
+  - Family testing remains deferred until the app features are complete, per the owner's earlier instruction; return to this at task 20.
 
 ## Milestone 3: Reports, backup, offline
 - [ ] 17. Daily summary and vehicle/driver report.
