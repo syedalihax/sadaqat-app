@@ -2,11 +2,14 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthException, AuthRetryableFetchException;
 
 import '../../../core/money.dart';
+import '../../offline_queue/providers/pending_entry_providers.dart';
+import '../providers/customer_account_providers.dart';
 import '../data/customer_balance.dart';
 import '../providers/customer_providers.dart';
 
@@ -36,15 +39,83 @@ class CustomerListScreen extends ConsumerStatefulWidget {
   ConsumerState<CustomerListScreen> createState() => _CustomerListScreenState();
 }
 
-class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
+class _CustomerListScreenState extends ConsumerState<CustomerListScreen>
+    with WidgetsBindingObserver {
   final _searchController = TextEditingController();
   bool _isSigningOut = false;
+  bool _isSyncingQueue = false;
+  int _pendingEntryCount = 0;
+  String? _pendingEntryMessage;
   String? _signOutError;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_syncPendingEntries());
+    });
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _searchController.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(_syncPendingEntries());
+    }
+  }
+
+  Future<void> _syncPendingEntries() async {
+    if (_isSyncingQueue) return;
+    setState(() => _isSyncingQueue = true);
+    try {
+      final result = await ref
+          .read(pendingEntrySyncServiceProvider)
+          .syncPending();
+      if (!mounted) return;
+      setState(() {
+        _pendingEntryCount = result.pendingCount;
+        _pendingEntryMessage = result.message;
+      });
+      ref.invalidate(pendingEntryCountProvider);
+      if (result.syncedCount > 0) {
+        ref.invalidate(activeCustomersProvider);
+        ref.invalidate(customerAccountProvider);
+        ref.invalidate(customerAccountDateRangeProvider);
+      }
+      if (result.syncedCount > 0 && result.pendingCount == 0) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              '${result.syncedCount} saved '
+              '${result.syncedCount == 1 ? 'entry' : 'entries'} synced.',
+            ),
+          ),
+        );
+      }
+    } on PlatformException {
+      if (mounted) {
+        setState(() {
+          _pendingEntryMessage =
+              'Could not read saved entries. They are kept on this phone.';
+        });
+      }
+    } on FormatException {
+      if (mounted) {
+        setState(() {
+          _pendingEntryMessage =
+              'Saved entries have an invalid format. Contact the app owner.';
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _isSyncingQueue = false);
+    }
   }
 
   Future<void> _signOut() async {
@@ -84,6 +155,13 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final customers = ref.watch(activeCustomersProvider);
+    final pendingEntryCount = ref
+        .watch(pendingEntryCountProvider)
+        .when(
+          data: (count) => count,
+          loading: () => _pendingEntryCount,
+          error: (error, stackTrace) => _pendingEntryCount,
+        );
     final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return Scaffold(
@@ -166,6 +244,44 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
                 _signOutError!,
                 textAlign: TextAlign.center,
                 style: TextStyle(color: theme.colorScheme.error),
+              ),
+            ),
+          if (pendingEntryCount > 0 || _pendingEntryMessage != null)
+            Card(
+              key: const Key('pendingEntryBanner'),
+              margin: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (pendingEntryCount > 0)
+                            Text(
+                              '$pendingEntryCount saved '
+                              '${pendingEntryCount == 1 ? 'entry' : 'entries'} '
+                              'waiting to sync.',
+                            ),
+                          if (_pendingEntryMessage != null)
+                            Text(_pendingEntryMessage!),
+                        ],
+                      ),
+                    ),
+                    TextButton(
+                      key: const Key('syncPendingEntriesButton'),
+                      onPressed: _isSyncingQueue ? null : _syncPendingEntries,
+                      child: _isSyncingQueue
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('Sync now'),
+                    ),
+                  ],
+                ),
               ),
             ),
           Expanded(

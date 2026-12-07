@@ -9,7 +9,10 @@ import 'package:sadaqat_app/features/payments/data/customer_payment.dart';
 import 'package:sadaqat_app/features/payments/data/payment_repository.dart';
 import 'package:sadaqat_app/features/payments/providers/payment_providers.dart';
 import 'package:sadaqat_app/features/payments/ui/payment_entry_screen.dart';
+import 'package:sadaqat_app/features/offline_queue/providers/pending_entry_providers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../offline_queue/fake_pending_entry_storage.dart';
 
 void main() {
   test(
@@ -141,10 +144,51 @@ void main() {
   testWidgets('keeps entered payment details after an offline failure', (
     WidgetTester tester,
   ) async {
+    final storage = FakePendingEntryStorage();
     final repository = _FakePaymentRepository()..failOffline = true;
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [paymentRepositoryProvider.overrideWithValue(repository)],
+        overrides: [
+          paymentRepositoryProvider.overrideWithValue(repository),
+          pendingEntryStorageProvider.overrideWithValue(storage),
+          pendingEntryUserIdProvider.overrideWithValue('user-1'),
+        ],
+        child: MaterialApp(home: PaymentEntryScreen(customer: _customer)),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(const Key('paymentAmountField')), '2500');
+    await tester.tap(find.byKey(const Key('savePaymentButton')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Payment saved on this phone'), findsOneWidget);
+    expect(storage.entries, hasLength(1));
+    expect(storage.entries.single.type.name, 'payment');
+    expect(storage.entries.single.payload['id'], repository.savedId);
+    expect(
+      tester
+          .widget<TextFormField>(find.byKey(const Key('paymentAmountField')))
+          .controller!
+          .text,
+      '2500',
+    );
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('shows an error and keeps the form if offline storage fails', (
+    WidgetTester tester,
+  ) async {
+    final storage = FakePendingEntryStorage()..failToAdd = true;
+    final repository = _FakePaymentRepository()..failOffline = true;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          paymentRepositoryProvider.overrideWithValue(repository),
+          pendingEntryStorageProvider.overrideWithValue(storage),
+          pendingEntryUserIdProvider.overrideWithValue('user-1'),
+        ],
         child: MaterialApp(home: PaymentEntryScreen(customer: _customer)),
       ),
     );
@@ -155,9 +199,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('No internet connection. Your details are still here.'),
+      find.text('Could not save an offline copy. Your details are still here.'),
       findsOneWidget,
     );
+    expect(storage.entries, isEmpty);
     expect(
       tester
           .widget<TextFormField>(find.byKey(const Key('paymentAmountField')))
@@ -183,15 +228,18 @@ class _FakePaymentRepository extends PaymentRepository {
   String? savedMethod;
   String? savedNotes;
   bool failOffline = false;
+  String? savedId;
 
   @override
   Future<void> savePayment({
+    String? id,
     required String customerId,
     required DateTime paymentDate,
     required Decimal amount,
     required String method,
     String? notes,
   }) async {
+    savedId = id;
     if (failOffline) throw const SocketException('offline');
     savedCustomerId = customerId;
     savedDate = paymentDate;

@@ -3,12 +3,16 @@ import 'dart:io';
 
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthRetryableFetchException, PostgrestException;
 
+import '../../../core/uuid.dart';
 import '../../customers/data/customer_balance.dart';
+import '../../offline_queue/data/pending_entry.dart';
+import '../../offline_queue/providers/pending_entry_providers.dart';
 import '../providers/payment_providers.dart';
 
 class PaymentEntryScreen extends ConsumerStatefulWidget {
@@ -137,32 +141,95 @@ class _PaymentEntryScreenState extends ConsumerState<PaymentEntryScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
 
+    final id = newUuidV4();
+    final repository = ref.read(paymentRepositoryProvider);
+    final amount = Decimal.parse(_amountController.text.trim());
+    final method = _methodController.text.trim();
+    final payload = repository.buildPaymentPayload(
+      id: id,
+      customerId: widget.customer.id,
+      paymentDate: _paymentDate,
+      amount: amount,
+      method: method,
+      notes: _notesController.text,
+    );
+
     setState(() {
       _isSaving = true;
       _errorMessage = null;
     });
     try {
-      await ref
-          .read(paymentRepositoryProvider)
-          .savePayment(
-            customerId: widget.customer.id,
-            paymentDate: _paymentDate,
-            amount: Decimal.parse(_amountController.text.trim()),
-            method: _methodController.text,
-            notes: _notesController.text,
-          );
+      await repository.savePayment(
+        id: id,
+        customerId: widget.customer.id,
+        paymentDate: _paymentDate,
+        amount: amount,
+        method: method,
+        notes: _notesController.text,
+      );
       if (mounted) Navigator.of(context).pop(true);
     } on AuthRetryableFetchException {
-      _showError('No internet connection. Your details are still here.');
+      await _savePaymentOffline(id, payload);
     } on SocketException {
-      _showError('No internet connection. Your details are still here.');
+      await _savePaymentOffline(id, payload);
     } on TimeoutException {
-      _showError('Saving took too long. Your details are still here.');
+      await _savePaymentOffline(id, payload);
     } on PostgrestException {
       _showError('Could not save payment. Check the details and try again.');
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
+  }
+
+  Future<void> _savePaymentOffline(
+    String id,
+    Map<String, Object?> payload,
+  ) async {
+    final createdBy = ref.read(pendingEntryUserIdProvider);
+    if (createdBy == null) {
+      _showError('Sign in again before saving this entry offline.');
+      return;
+    }
+
+    try {
+      await ref
+          .read(pendingEntryStorageProvider)
+          .add(
+            PendingEntry(
+              id: id,
+              type: PendingEntryType.payment,
+              createdBy: createdBy,
+              queuedAt: DateTime.now().toUtc(),
+              payload: Map<String, dynamic>.from(payload),
+            ),
+          );
+      ref.invalidate(pendingEntryCountProvider);
+    } on PlatformException {
+      _showError(
+        'Could not save an offline copy. Your details are still here.',
+      );
+      return;
+    }
+
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Payment saved on this phone'),
+        content: const Text(
+          'It will sync when internet is back. The account balance will update '
+          'after syncing.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Done'),
+          ),
+        ],
+      ),
+    );
+    if (mounted) Navigator.of(context).pop(false);
   }
 
   void _showError(String message) {

@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/uuid.dart';
 import 'delivery_catalog.dart';
 
 class DeliveryRepository {
@@ -82,6 +83,7 @@ class DeliveryRepository {
   }
 
   Future<Decimal> saveDelivery({
+    String? id,
     required int loads,
     required Decimal quantity,
     required String unit,
@@ -94,19 +96,20 @@ class DeliveryRepository {
     String? variant,
     String? notes,
   }) async {
-    final values = <String, Object?>{
-      'loads': loads,
-      'quantity': quantity.toString(),
-      'unit': unit,
-      'rate': rate.toString(),
-      'customer_id': customerId,
-      'item_id': itemId,
-      'delivery_date': _dateOnly(deliveryDate),
-      'vehicle_id': vehicleId,
-      'mark': mark,
-      'variant': variant,
-      'notes': _optionalText(notes),
-    };
+    final values = buildDeliveryPayload(
+      id: id ?? newUuidV4(),
+      loads: loads,
+      quantity: quantity,
+      unit: unit,
+      rate: rate,
+      customerId: customerId,
+      itemId: itemId,
+      deliveryDate: deliveryDate,
+      vehicleId: vehicleId,
+      mark: mark,
+      variant: variant,
+      notes: notes,
+    );
     final row = await _client
         .from('deliveries')
         .insert(values)
@@ -120,6 +123,34 @@ class DeliveryRepository {
     }
     return Decimal.parse(total.toString());
   }
+
+  Map<String, Object?> buildDeliveryPayload({
+    required String id,
+    required int loads,
+    required Decimal quantity,
+    required String unit,
+    required Decimal rate,
+    required String customerId,
+    required String itemId,
+    required DateTime deliveryDate,
+    String? vehicleId,
+    String? mark,
+    String? variant,
+    String? notes,
+  }) => {
+    'id': id,
+    'loads': loads,
+    'quantity': quantity.toString(),
+    'unit': unit,
+    'rate': rate.toString(),
+    'customer_id': customerId,
+    'item_id': itemId,
+    'delivery_date': _dateOnly(deliveryDate),
+    'vehicle_id': vehicleId,
+    'mark': mark,
+    'variant': variant,
+    'notes': _optionalText(notes),
+  };
 
   Future<Decimal> updateDelivery({
     required String id,

@@ -6,7 +6,11 @@ import 'package:sadaqat_app/app/router.dart';
 import 'package:sadaqat_app/features/bills/ui/customer_bill_preview_screen.dart';
 import 'package:sadaqat_app/features/customers/data/customer_account.dart';
 import 'package:sadaqat_app/features/customers/data/customer_balance.dart';
+import 'package:sadaqat_app/features/offline_queue/data/pending_entry_sync_service.dart';
+import 'package:sadaqat_app/features/offline_queue/providers/pending_entry_providers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../features/offline_queue/fake_pending_entry_storage.dart';
 
 void main() {
   test('redirects logged-out users away from protected routes', () {
@@ -59,7 +63,7 @@ void main() {
     });
 
     await tester.pumpWidget(
-      ProviderScope(child: MaterialApp.router(routerConfig: appRouter.router)),
+      _withPendingQueue(MaterialApp.router(routerConfig: appRouter.router)),
     );
     await tester.pump();
     appRouter.router.push<bool>('/customers/new');
@@ -83,7 +87,7 @@ void main() {
     });
 
     await tester.pumpWidget(
-      ProviderScope(child: MaterialApp.router(routerConfig: appRouter.router)),
+      _withPendingQueue(MaterialApp.router(routerConfig: appRouter.router)),
     );
     appRouter.router.push<bool>(
       '/customers/customer-1/payments/new',
@@ -113,7 +117,7 @@ void main() {
     });
 
     await tester.pumpWidget(
-      ProviderScope(child: MaterialApp.router(routerConfig: appRouter.router)),
+      _withPendingQueue(MaterialApp.router(routerConfig: appRouter.router)),
     );
     appRouter.router.push<void>(
       '/customers/customer-1/bill',
@@ -140,3 +144,18 @@ void main() {
     );
   });
 }
+
+Widget _withPendingQueue(Widget child) => ProviderScope(
+  overrides: [
+    pendingEntrySyncServiceProvider.overrideWithValue(
+      PendingEntrySyncService(
+        storage: FakePendingEntryStorage(),
+        currentUserId: () => null,
+        syncDelivery: (_) async {},
+        syncPayment: (_) async {},
+      ),
+    ),
+    pendingEntryCountProvider.overrideWith((ref) async => 0),
+  ],
+  child: child,
+);

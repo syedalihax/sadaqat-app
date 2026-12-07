@@ -1,12 +1,15 @@
 import 'package:decimal/decimal.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/uuid.dart';
+
 class PaymentRepository {
   const PaymentRepository(this._client);
 
   final SupabaseClient _client;
 
   Future<void> savePayment({
+    String? id,
     required String customerId,
     required DateTime paymentDate,
     required Decimal amount,
@@ -31,14 +34,35 @@ class PaymentRepository {
       );
     }
 
-    await _client.from('payments').insert({
-      'customer_id': customerId,
-      'payment_date': _dateOnly(paymentDate),
-      'amount': amount.toString(),
-      'method': normalizedMethod,
-      'notes': _optionalText(notes),
-    });
+    await _client
+        .from('payments')
+        .insert(
+          buildPaymentPayload(
+            id: id ?? newUuidV4(),
+            customerId: customerId,
+            paymentDate: paymentDate,
+            amount: amount,
+            method: normalizedMethod,
+            notes: notes,
+          ),
+        );
   }
+
+  Map<String, Object?> buildPaymentPayload({
+    required String id,
+    required String customerId,
+    required DateTime paymentDate,
+    required Decimal amount,
+    required String method,
+    String? notes,
+  }) => {
+    'id': id,
+    'customer_id': customerId,
+    'payment_date': _dateOnly(paymentDate),
+    'amount': amount.toString(),
+    'method': method.trim(),
+    'notes': _optionalText(notes),
+  };
 
   String _dateOnly(DateTime value) =>
       '${value.year.toString().padLeft(4, '0')}-'

@@ -8,8 +8,25 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sadaqat_app/features/customers/data/customer_balance.dart';
 import 'package:sadaqat_app/features/customers/providers/customer_providers.dart';
 import 'package:sadaqat_app/features/customers/ui/customer_list_screen.dart';
+import 'package:sadaqat_app/features/offline_queue/data/pending_entry.dart';
+import 'package:sadaqat_app/features/offline_queue/data/pending_entry_sync_service.dart';
+import 'package:sadaqat_app/features/offline_queue/providers/pending_entry_providers.dart';
+
+import '../offline_queue/fake_pending_entry_storage.dart';
 
 void main() {
+  final pendingQueueOverride = pendingEntrySyncServiceProvider
+      .overrideWithValue(
+        PendingEntrySyncService(
+          storage: FakePendingEntryStorage(),
+          currentUserId: () => null,
+          syncDelivery: (_) async {},
+          syncPayment: (_) async {},
+        ),
+      );
+  final pendingEntryCountOverride = pendingEntryCountProvider.overrideWith(
+    (ref) async => 0,
+  );
   final firstCustomer = CustomerBalance(
     id: 'customer-1',
     name: 'Ali Traders',
@@ -30,6 +47,8 @@ void main() {
           activeCustomersProvider.overrideWith(
             (ref) async => [firstCustomer, secondCustomer],
           ),
+          pendingQueueOverride,
+          pendingEntryCountOverride,
         ],
         child: MaterialApp(
           home: CustomerListScreen(
@@ -78,7 +97,11 @@ void main() {
     var reportsOpened = false;
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [activeCustomersProvider.overrideWith((ref) async => [])],
+        overrides: [
+          activeCustomersProvider.overrideWith((ref) async => []),
+          pendingQueueOverride,
+          pendingEntryCountOverride,
+        ],
         child: MaterialApp(
           home: CustomerListScreen(
             onSignOut: () async {},
@@ -105,7 +128,11 @@ void main() {
     var backupOpened = false;
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [activeCustomersProvider.overrideWith((ref) async => [])],
+        overrides: [
+          activeCustomersProvider.overrideWith((ref) async => []),
+          pendingQueueOverride,
+          pendingEntryCountOverride,
+        ],
         child: MaterialApp(
           home: CustomerListScreen(
             onSignOut: () async {},
@@ -134,6 +161,8 @@ void main() {
       ProviderScope(
         overrides: [
           activeCustomersProvider.overrideWith((ref) => completer.future),
+          pendingQueueOverride,
+          pendingEntryCountOverride,
         ],
         child: MaterialApp(
           home: CustomerListScreen(
@@ -158,7 +187,11 @@ void main() {
   ) async {
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [activeCustomersProvider.overrideWith((ref) async => [])],
+        overrides: [
+          activeCustomersProvider.overrideWith((ref) async => []),
+          pendingQueueOverride,
+          pendingEntryCountOverride,
+        ],
         child: MaterialApp(
           home: CustomerListScreen(
             onSignOut: () async {},
@@ -173,6 +206,64 @@ void main() {
     expect(find.text('No customers yet.'), findsOneWidget);
   });
 
+  testWidgets('shows queued entries and lets the user retry syncing', (
+    WidgetTester tester,
+  ) async {
+    final storage = FakePendingEntryStorage()
+      ..entries.add(
+        PendingEntry(
+          id: 'delivery-1',
+          type: PendingEntryType.delivery,
+          createdBy: 'user-1',
+          queuedAt: DateTime.utc(2026, 12, 12),
+          payload: {'id': 'delivery-1'},
+        ),
+      );
+    var attempts = 0;
+    final syncService = PendingEntrySyncService(
+      storage: storage,
+      currentUserId: () => 'user-1',
+      syncDelivery: (_) async {
+        attempts++;
+        if (attempts == 1) throw TimeoutException('offline');
+      },
+      syncPayment: (_) async {},
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          activeCustomersProvider.overrideWith((ref) async => []),
+          pendingEntrySyncServiceProvider.overrideWithValue(syncService),
+          pendingEntryCountProvider.overrideWith(
+            (ref) async => storage.entries.length,
+          ),
+        ],
+        child: MaterialApp(
+          home: CustomerListScreen(
+            onSignOut: () async {},
+            onAddCustomer: () async => null,
+            onEditCustomer: (_) async => null,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 saved entry waiting to sync.'), findsOneWidget);
+    expect(
+      find.text('No internet connection. Your entries are still saved here.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byKey(const Key('syncPendingEntriesButton')));
+    await tester.pumpAndSettle();
+
+    expect(storage.entries, isEmpty);
+    expect(find.byKey(const Key('pendingEntryBanner')), findsNothing);
+    expect(find.text('1 saved entry synced.'), findsOneWidget);
+  });
+
   testWidgets('refreshes search results when the keyboard is dismissed', (
     WidgetTester tester,
   ) async {
@@ -182,6 +273,8 @@ void main() {
           activeCustomersProvider.overrideWith(
             (ref) async => [firstCustomer, secondCustomer],
           ),
+          pendingQueueOverride,
+          pendingEntryCountOverride,
         ],
         child: MaterialApp(
           home: CustomerListScreen(
@@ -224,6 +317,8 @@ void main() {
             loads++;
             return [firstCustomer];
           }),
+          pendingQueueOverride,
+          pendingEntryCountOverride,
         ],
         child: MaterialApp(
           home: CustomerListScreen(
@@ -265,6 +360,8 @@ void main() {
             if (attempts == 1) throw const SocketException('offline');
             return [firstCustomer];
           }),
+          pendingQueueOverride,
+          pendingEntryCountOverride,
         ],
         child: MaterialApp(
           home: CustomerListScreen(

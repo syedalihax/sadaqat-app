@@ -79,6 +79,9 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
   - `flutter analyze` is clean, all 88 Flutter tests pass, and the configured debug APK builds successfully.
   - Used the export on the Android emulator; it prepared and displayed all 8 files in the share sheet. Dismissed the sheet without sending or saving the data.
 - [ ] 19. Offline queue for new deliveries and payments (simple; ask the owner before adding anything complex).
+  - Implemented phone-private persistence for delivery and payment entries, stable UUIDs for idempotent retries, same-account-only sync, pending-count/manual retry, and automatic retries on app resume.
+  - Added tests for queue serialization, stable-ID retry, account mismatch, server rejection, offline delivery/payment entry, storage failure, and manual retry. `flutter analyze` is clean; the full Flutter test suite passes; the configured debug APK builds and installs on the emulator.
+  - Emulator manual testing is still blocked: the customer screen fails to load data and the delivery screen remains loading. No cloud records were changed. Verify offline entry and later sync on a working emulator or phone before marking this task done.
 - [ ] 20. Real-user test and bug fixes.
 
 ## Milestone 4: Optional

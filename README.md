@@ -68,3 +68,15 @@ include login credentials or the derived `customer_balances` view.
 
 The files contain private customer and business information. Choose a trusted
 place in Android's share sheet and keep the backup secure.
+
+## Offline deliveries and payments
+
+When a delivery or payment cannot reach Supabase because the connection is
+temporarily unavailable, the app saves it in its private storage on the phone.
+It is not in the online account yet, and customer balances update only after it
+syncs. Open the customer list while online, or reopen the app, and choose
+**Sync now** if entries are still waiting.
+
+Pending entries sync only when the same account that saved them is signed in.
+Do not uninstall the app or clear its data before the entries sync; phone-only
+entries are not included in the CSV backup.

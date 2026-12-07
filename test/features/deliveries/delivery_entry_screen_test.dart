@@ -12,7 +12,10 @@ import 'package:sadaqat_app/features/deliveries/data/delivery_catalog.dart';
 import 'package:sadaqat_app/features/deliveries/data/delivery_repository.dart';
 import 'package:sadaqat_app/features/deliveries/providers/delivery_providers.dart';
 import 'package:sadaqat_app/features/deliveries/ui/delivery_entry_screen.dart';
+import 'package:sadaqat_app/features/offline_queue/providers/pending_entry_providers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../offline_queue/fake_pending_entry_storage.dart';
 
 void main() {
   testWidgets('refreshes a cached customer account after saving a delivery', (
@@ -225,10 +228,11 @@ void main() {
   testWidgets('keeps entered details when saving fails offline', (
     WidgetTester tester,
   ) async {
+    final storage = FakePendingEntryStorage();
     final repository = _FakeDeliveryRepository(
       onSave: (_) => throw const SocketException('offline'),
     );
-    await _openDeliveryEntry(tester, repository);
+    await _openDeliveryEntry(tester, repository, storage: storage);
     await tester.enterText(find.byKey(const Key('deliveryLoadsField')), '1');
     await tester.pump();
     await tester.tap(find.byKey(const Key('deliveryItemField')));
@@ -252,14 +256,13 @@ void main() {
     await tester.tap(find.byKey(const Key('saveDeliveryButton')));
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('No internet connection. Your details are still here.'),
-      findsOneWidget,
-    );
-    await tester.tap(find.byKey(const Key('saveDeliveryButton')));
+    expect(find.text('Delivery saved on this phone'), findsOneWidget);
+    expect(storage.entries, hasLength(1));
+    expect(storage.entries.single.type.name, 'delivery');
+    expect(storage.entries.single.payload['id'], repository.savedId);
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
-    expect(repository.saveAttempts, 2);
-    expect(repository.savedUnit, 'double tractor');
+    expect(repository.saveAttempts, 1);
   });
 
   testWidgets('customer picker finds a name with a one-letter typo', (
@@ -441,6 +444,7 @@ Future<void> _openDeliveryEntry(
   DeliveryRepository repository, {
   List<CustomerBalance>? customers,
   DeliveryCatalog? catalog,
+  FakePendingEntryStorage? storage,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -452,6 +456,10 @@ Future<void> _openDeliveryEntry(
         activeCustomersProvider.overrideWith(
           (ref) async => customers ?? [_customer],
         ),
+        pendingEntryStorageProvider.overrideWithValue(
+          storage ?? FakePendingEntryStorage(),
+        ),
+        pendingEntryUserIdProvider.overrideWithValue('user-1'),
       ],
       child: MaterialApp(
         home: DeliveryEntryScreen(onAddCustomer: () async => null),
@@ -542,6 +550,7 @@ class _FakeDeliveryRepository extends DeliveryRepository {
   final Future<void> Function(Decimal total)? onSave;
   int? savedLoads;
   int saveAttempts = 0;
+  String? savedId;
   Decimal? savedQuantity;
   String? savedUnit;
   String? savedMark;
@@ -556,6 +565,7 @@ class _FakeDeliveryRepository extends DeliveryRepository {
 
   @override
   Future<Decimal> saveDelivery({
+    String? id,
     required int loads,
     required Decimal quantity,
     required String unit,
@@ -569,6 +579,7 @@ class _FakeDeliveryRepository extends DeliveryRepository {
     String? notes,
   }) async {
     saveAttempts++;
+    savedId = id;
     savedLoads = loads;
     savedQuantity = quantity;
     savedUnit = unit;

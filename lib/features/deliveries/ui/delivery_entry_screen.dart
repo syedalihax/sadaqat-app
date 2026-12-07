@@ -3,15 +3,19 @@ import 'dart:io';
 
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthRetryableFetchException, PostgrestException;
 
 import '../../../core/money.dart';
+import '../../../core/uuid.dart';
 import '../../customers/data/customer_balance.dart';
 import '../../customers/providers/customer_account_providers.dart';
 import '../../customers/providers/customer_providers.dart';
+import '../../offline_queue/data/pending_entry.dart';
+import '../../offline_queue/providers/pending_entry_providers.dart';
 import '../data/delivery_catalog.dart';
 import '../providers/delivery_providers.dart';
 
@@ -869,37 +873,52 @@ class _DeliveryEntryScreenState extends ConsumerState<DeliveryEntryScreen> {
       return;
     }
 
+    final mark = _isBrick
+        ? _mark == _otherMark
+              ? _customMarkController.text.trim().toUpperCase()
+              : _mark
+        : null;
+    final entryId = newUuidV4();
+    final repository = ref.read(deliveryRepositoryProvider);
+    final payload = repository.buildDeliveryPayload(
+      id: entryId,
+      loads: loads,
+      quantity: quantity,
+      unit: price.unit,
+      rate: rate,
+      customerId: customer.id,
+      itemId: item.id,
+      deliveryDate: _deliveryDate,
+      vehicleId: _vehicleId,
+      mark: mark,
+      variant: _variant,
+      notes: _notesController.text,
+    );
+
     setState(() {
       _isSaving = true;
       _errorMessage = null;
     });
 
     try {
-      String? mark;
-      if (_isBrick) {
-        mark = _mark == _otherMark
-            ? _customMarkController.text.trim().toUpperCase()
-            : _mark;
-        if (_mark == _otherMark) {
-          await ref.read(deliveryRepositoryProvider).saveCustomBrickMark(mark!);
-          ref.invalidate(deliveryCatalogProvider);
-        }
+      if (_isBrick && _mark == _otherMark) {
+        await repository.saveCustomBrickMark(mark!);
+        ref.invalidate(deliveryCatalogProvider);
       }
-      final total = await ref
-          .read(deliveryRepositoryProvider)
-          .saveDelivery(
-            loads: loads,
-            quantity: quantity,
-            unit: price.unit,
-            rate: rate,
-            customerId: customer.id,
-            itemId: item.id,
-            deliveryDate: _deliveryDate,
-            vehicleId: _vehicleId,
-            mark: mark,
-            variant: _variant,
-            notes: _notesController.text,
-          );
+      final total = await repository.saveDelivery(
+        id: entryId,
+        loads: loads,
+        quantity: quantity,
+        unit: price.unit,
+        rate: rate,
+        customerId: customer.id,
+        itemId: item.id,
+        deliveryDate: _deliveryDate,
+        vehicleId: _vehicleId,
+        mark: mark,
+        variant: _variant,
+        notes: _notesController.text,
+      );
       ref.invalidate(activeCustomersProvider);
       ref.invalidate(customerAccountProvider(customer.id));
       if (!mounted) return;
@@ -919,11 +938,11 @@ class _DeliveryEntryScreenState extends ConsumerState<DeliveryEntryScreen> {
       );
       if (mounted) _resetForm();
     } on AuthRetryableFetchException {
-      _showError('No internet connection. Your details are still here.');
+      await _saveDeliveryOffline(entryId, payload);
     } on SocketException {
-      _showError('No internet connection. Your details are still here.');
+      await _saveDeliveryOffline(entryId, payload);
     } on TimeoutException {
-      _showError('Saving took too long. Your details are still here.');
+      await _saveDeliveryOffline(entryId, payload);
     } on PostgrestException {
       _showError('Could not save delivery. Check the details and try again.');
     } on FormatException {
@@ -931,6 +950,57 @@ class _DeliveryEntryScreenState extends ConsumerState<DeliveryEntryScreen> {
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
+  }
+
+  Future<void> _saveDeliveryOffline(
+    String id,
+    Map<String, Object?> payload,
+  ) async {
+    final createdBy = ref.read(pendingEntryUserIdProvider);
+    if (createdBy == null) {
+      _showError('Sign in again before saving this entry offline.');
+      return;
+    }
+
+    try {
+      await ref
+          .read(pendingEntryStorageProvider)
+          .add(
+            PendingEntry(
+              id: id,
+              type: PendingEntryType.delivery,
+              createdBy: createdBy,
+              queuedAt: DateTime.now().toUtc(),
+              payload: Map<String, dynamic>.from(payload),
+            ),
+          );
+      ref.invalidate(pendingEntryCountProvider);
+    } on PlatformException {
+      _showError(
+        'Could not save an offline copy. Your details are still here.',
+      );
+      return;
+    }
+
+    if (!mounted) return;
+    setState(() => _isSaving = false);
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delivery saved on this phone'),
+        content: const Text(
+          'It will sync when internet is back. If the server already received '
+          'it, the same delivery will not be added twice.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Done'),
+          ),
+        ],
+      ),
+    );
+    if (mounted) _resetForm();
   }
 
   void _resetForm() {
