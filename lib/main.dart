@@ -48,6 +48,7 @@ class _MyAppState extends State<MyApp> {
       return MaterialApp(
         title: 'Hisaab Kitab',
         theme: theme,
+        debugShowCheckedModeBanner: false,
         home: ConnectionScreen(
           isConfigured: false,
           onCheckConnection: checkSupabaseConnection,
@@ -58,6 +59,7 @@ class _MyAppState extends State<MyApp> {
     return MaterialApp.router(
       title: 'Hisaab Kitab',
       theme: theme,
+      debugShowCheckedModeBanner: false,
       routerConfig: router.router,
     );
   }

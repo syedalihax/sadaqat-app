@@ -39,6 +39,8 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
   - Latest emulator attempt: `Medium_Phone_API_37.0` came online and the app launched, but the customer screen showed a large gray/blank area; tapping Add customer did not navigate. No account flow was verified on this emulator run.
   - The owner-only soft-delete migration has not been applied to production.
   - Done when: balance matches a manual calculation for at least 3 test customers.
+  - Current phone check: installed and launched the debug build on CPH2127 (Android 12); disabled Flutter's DEBUG ribbon in both app entry points. The phone display is not exposed as a computer-use window, so the owner should follow the on-device checklist below.
+  - Phone checklist: confirm no DEBUG ribbon; log in; verify Syed haji Rs. 5,000 billed / Rs. 0 paid / Rs. 5,000 balance; verify QA single Rs. 10,000 / Rs. 0 / Rs. 10,000 with four Rs. 2,500 deliveries dated 06/12, 05/12, 04/12, 03/12/2026 newest first; verify qA empty has Rs. 0 totals and no deliveries; open and cancel a QA delivery edit; open and cancel the remove prompt without confirming Remove; revisit accounts and check totals remain fresh.
 - [ ] 11. Test with the owner's family on a real Android phone. Collect feedback and fix bugs before moving on.
 
 ## Milestone 2: Payments and bills
