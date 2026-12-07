@@ -48,7 +48,12 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
   - With owner approval, saved a Rs. 1.50 Cash payment dated 07/12/2026 with note `QA payment test` to `QA single`. Account showed billed Rs. 10,000, paid Rs. 1.50, balance Rs. 9,998.50; customer list reflected the same updated balance.
   - Reloaded the app and reopened the account; the saved payment, notes, paid total and balance persisted.
   - `flutter analyze`, full `flutter test` suite (60 tests), and `flutter build apk --debug` pass. Manual payment was tested in the Chrome preview, not on the phone.
-- [ ] 13. Filter customer account by date range.
+- [x] 13. Filter customer account by date range.
+  - Added inclusive date filters for deliveries and payments; billed, paid, and balance totals come from a security-invoker database RPC.
+  - Added a test verifying the selected bounds reach the repository. `flutter analyze`, all 61 `flutter test` cases, and `flutter build apk --debug` pass.
+  - With owner approval, applied both pending migrations (including the earlier owner-only delivery soft-delete rule) to the linked project and verified migration history and RPC execution grants.
+  - Tested on the Android emulator: 03/12–06/12 showed Rs. 10,000 billed and the four in-range deliveries; 07/12 showed the Rs. 1.50 payment only; 10/12–11/12 showed zero totals and empty lists; Clear restored all-time totals (Rs. 10,000 billed, Rs. 1.50 paid, Rs. 9,998.50 balance). Read-only database sums matched.
+  - Emulator still shows intermittent text-rendering artifacts around the filter and totals; the date selection, results, and reset worked. The previously reported emulator rendering issue remains known.
 - [ ] 14. Bill PDF for a customer (date range): shop name, customer, rows, total, paid, balance.
 - [ ] 15. Share the bill PDF on WhatsApp (share sheet).
 - [ ] 16. Real-user test with the family. Fix bugs.

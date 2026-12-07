@@ -2,7 +2,10 @@
 
 Database: Supabase PostgreSQL. Schema changes are tracked in `supabase/migrations/`.
 The initial schema is in `20261201000000_initial_schema.sql`; pricing and delivery
-flow changes are in `20261205000000_pricing_and_delivery_flow.sql`.
+flow changes are in `20261205000000_pricing_and_delivery_flow.sql`. Owner-only
+delivery soft-delete enforcement is in
+`20261206000000_owner_only_delivery_soft_delete.sql`; customer account date-range
+totals are defined in `20261207000000_customer_account_date_range_totals.sql`.
 
 ## Rules for changing the database
 
@@ -58,6 +61,12 @@ Factory marks shown during brick delivery entry.
 ### customer_balances
 Per customer: `customer_id`, `name`, `phone`, `is_active`, `total_billed`, `total_paid`, `balance` (= total_billed - total_paid).
 Rows with `deleted_at` set are ignored. Use this view for the customer list and account screens. Do not recompute balances in Dart.
+
+For account date filters, RPC `customer_account_totals_for_date_range(customer_id,
+start_date, end_date)` returns database-calculated billed, paid, and balance
+totals for the inclusive dates. It runs as the signed-in user and remains
+subject to table RLS. The matching deliveries and payments are filtered by their
+own dates in the app's repository.
 
 ## Relationships
 

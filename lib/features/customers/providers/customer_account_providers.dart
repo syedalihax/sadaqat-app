@@ -16,3 +16,17 @@ final customerAccountProvider = FutureProvider.family<CustomerAccount, String>((
 ) {
   return ref.watch(customerAccountRepositoryProvider).fetchAccount(customerId);
 }, retry: (retryCount, error) => null);
+
+final customerAccountDateRangeProvider =
+    FutureProvider.family<CustomerAccount, CustomerAccountDateRange>((
+      ref,
+      dateRange,
+    ) {
+      return ref
+          .watch(customerAccountRepositoryProvider)
+          .fetchAccount(
+            dateRange.customerId,
+            startDate: dateRange.startDate,
+            endDate: dateRange.endDate,
+          );
+    }, retry: (retryCount, error) => null);

@@ -15,6 +15,30 @@ import 'package:sadaqat_app/features/payments/data/customer_payment.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
+  test(
+    'date-range provider passes inclusive bounds to the repository',
+    () async {
+      final repository = _FakeCustomerAccountRepository(_account());
+      final container = ProviderContainer(
+        overrides: [
+          customerAccountRepositoryProvider.overrideWithValue(repository),
+        ],
+      );
+      addTearDown(container.dispose);
+      final dateRange = CustomerAccountDateRange(
+        customerId: _customer.id,
+        startDate: DateTime(2026, 12, 3),
+        endDate: DateTime(2026, 12, 6),
+      );
+
+      await container.read(customerAccountDateRangeProvider(dateRange).future);
+
+      expect(repository.requestedCustomerId, _customer.id);
+      expect(repository.requestedStartDate, dateRange.startDate);
+      expect(repository.requestedEndDate, dateRange.endDate);
+    },
+  );
+
   testWidgets('hides old totals while refreshing the account', (
     WidgetTester tester,
   ) async {
@@ -291,9 +315,21 @@ class _FakeCustomerAccountRepository extends CustomerAccountRepository {
   _FakeCustomerAccountRepository(this.account) : super(_createClient());
 
   final CustomerAccount account;
+  String? requestedCustomerId;
+  DateTime? requestedStartDate;
+  DateTime? requestedEndDate;
 
   @override
-  Future<CustomerAccount> fetchAccount(String customerId) async => account;
+  Future<CustomerAccount> fetchAccount(
+    String customerId, {
+    DateTime? startDate,
+    DateTime? endDate,
+  }) async {
+    requestedCustomerId = customerId;
+    requestedStartDate = startDate;
+    requestedEndDate = endDate;
+    return account;
+  }
 }
 
 class _FakeDeliveryRepository extends DeliveryRepository {

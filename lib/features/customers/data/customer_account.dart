@@ -3,6 +3,28 @@ import 'package:decimal/decimal.dart';
 import '../../../core/money.dart';
 import '../../payments/data/customer_payment.dart';
 
+class CustomerAccountDateRange {
+  const CustomerAccountDateRange({
+    required this.customerId,
+    required this.startDate,
+    required this.endDate,
+  });
+
+  final String customerId;
+  final DateTime startDate;
+  final DateTime endDate;
+
+  @override
+  bool operator ==(Object other) =>
+      other is CustomerAccountDateRange &&
+      other.customerId == customerId &&
+      other.startDate == startDate &&
+      other.endDate == endDate;
+
+  @override
+  int get hashCode => Object.hash(customerId, startDate, endDate);
+}
+
 class CustomerAccount {
   const CustomerAccount({
     required this.customerId,

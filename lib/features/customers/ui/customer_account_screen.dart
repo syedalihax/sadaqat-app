@@ -40,10 +40,22 @@ class CustomerAccountScreen extends ConsumerStatefulWidget {
 class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
   bool _isDeleting = false;
   String? _deleteError;
+  DateTimeRange? _dateRange;
 
   @override
   Widget build(BuildContext context) {
-    final account = ref.watch(customerAccountProvider(widget.customer.id));
+    final selectedRange = _dateRange;
+    final account = selectedRange == null
+        ? ref.watch(customerAccountProvider(widget.customer.id))
+        : ref.watch(
+            customerAccountDateRangeProvider(
+              CustomerAccountDateRange(
+                customerId: widget.customer.id,
+                startDate: selectedRange.start,
+                endDate: selectedRange.end,
+              ),
+            ),
+          );
     final role = ref.watch(currentUserRoleProvider);
     return Scaffold(
       appBar: AppBar(title: Text(widget.customer.name)),
@@ -95,6 +107,7 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
   Widget _buildAccount(CustomerAccount account, {required bool isOwner}) {
     return Column(
       children: [
+        _buildDateRangeControls(),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
           child: Card(
@@ -169,10 +182,53 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
     );
   }
 
+  Widget _buildDateRangeControls() {
+    final range = _dateRange;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      child: Row(
+        children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              key: const Key('accountDateRangeButton'),
+              onPressed: _selectDateRange,
+              icon: const Icon(Icons.date_range),
+              label: Text(
+                range == null
+                    ? 'All dates · Filter'
+                    : '${DateFormat('dd/MM/yyyy').format(range.start)}'
+                          ' - ${DateFormat('dd/MM/yyyy').format(range.end)}',
+              ),
+            ),
+          ),
+          if (range != null)
+            TextButton(
+              key: const Key('clearAccountDateRangeButton'),
+              onPressed: () => setState(() => _dateRange = null),
+              child: const Text('Clear'),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _selectDateRange() async {
+    final selected = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2100),
+      initialDateRange: _dateRange,
+    );
+    if (selected != null && mounted) {
+      setState(() => _dateRange = selected);
+    }
+  }
+
   Future<void> _addPayment() async {
     final saved = await widget.onAddPayment(widget.customer);
     if (saved == true && mounted) {
       ref.invalidate(customerAccountProvider(widget.customer.id));
+      ref.invalidate(customerAccountDateRangeProvider);
       ref.invalidate(activeCustomersProvider);
     }
   }
@@ -181,6 +237,7 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
     final updated = await widget.onEditDelivery(widget.customer, delivery);
     if (updated == true && mounted) {
       ref.invalidate(customerAccountProvider(widget.customer.id));
+      ref.invalidate(customerAccountDateRangeProvider);
       ref.invalidate(activeCustomersProvider);
     }
   }
@@ -217,6 +274,7 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
           .read(deliveryRepositoryProvider)
           .softDeleteDelivery(delivery.id);
       ref.invalidate(customerAccountProvider(widget.customer.id));
+      ref.invalidate(customerAccountDateRangeProvider);
       ref.invalidate(activeCustomersProvider);
     } on AuthRetryableFetchException {
       _showDeleteError('No internet connection. Try again.');
