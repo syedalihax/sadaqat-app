@@ -4,9 +4,9 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 3, task 19 (offline queue for new deliveries and payments)
-- Known bugs: Android emulator sometimes renders the customer screen as a large gray/blank area. The owner reports the app works correctly on the connected CPH2127 Android phone. Customer account totals show a loading state during refresh instead of briefly displaying cached totals.
-- Notes for next agent: Task 11 family testing was deferred by the owner until app features are complete; it remains open, not done. Task 12 is complete. A single approved QA payment of Rs. 1.50 remains on QA single in the linked project; its displayed balance is now Rs. 9,998.50.
+- Current task: Milestone 3, task 19 (offline queue for new deliveries and payments; on-device verification remains blocked)
+- Known bugs: Android emulator sometimes renders or loads the customer screen incorrectly. The owner reports the app works correctly on the connected CPH2127 Android phone. Customer account totals show a loading state during refresh instead of briefly displaying cached totals.
+- Notes for next agent: Task 11 and 16 family testing were deferred by the owner and remain open, not done. The owner explicitly skipped task 20; record it as skipped, not completed. Task 21 import is on hold because no import format was chosen. Task 22 reminders are not needed per owner. Task 12 is complete. A single approved QA payment of Rs. 1.50 remains on QA single in the linked project; its displayed balance is now Rs. 9,998.50.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
@@ -81,12 +81,15 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 - [ ] 19. Offline queue for new deliveries and payments (simple; ask the owner before adding anything complex).
   - Implemented phone-private persistence for delivery and payment entries, stable UUIDs for idempotent retries, same-account-only sync, pending-count/manual retry, and automatic retries on app resume.
   - Added tests for queue serialization, stable-ID retry, account mismatch, server rejection, offline delivery/payment entry, storage failure, and manual retry. `flutter analyze` is clean; the full Flutter test suite passes; the configured debug APK builds and installs on the emulator.
-  - Emulator manual testing is still blocked: the customer screen fails to load data and the delivery screen remains loading. No cloud records were changed. Verify offline entry and later sync on a working emulator or phone before marking this task done.
+  - Emulator manual testing is still blocked: the customer screen failed to load data and the delivery screen remained loading. The owner asked to shut down the Android emulator; no phone is connected. No cloud records were changed. Verify offline entry and later sync on a working Android device before marking this task done.
 - [ ] 20. Real-user test and bug fixes.
+  - Skipped by the owner. Family testing was not performed; this task is not complete.
 
 ## Milestone 4: Optional
 - [ ] 21. Import of old register data (format decided with owner).
+  - On hold per owner; no import format was selected.
 - [ ] 22. Reminders for large unpaid balances.
+  - Not needed per owner; do not implement.
 
 ## Open questions (owner must answer, see PRD.md section 7 and PRICING.md section 7)
 - Remaining pricing details, bill format, and whether to import old records or start fresh.
