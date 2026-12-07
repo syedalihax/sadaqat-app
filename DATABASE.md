@@ -68,6 +68,14 @@ totals for the inclusive dates. It runs as the signed-in user and remains
 subject to table RLS. The matching deliveries and payments are filtered by their
 own dates in the app's repository.
 
+For daily and monthly reporting, RPC
+`delivery_report_for_date_range(p_start_date, p_end_date)` returns
+database-calculated delivery count, load count, billed total, payment count,
+paid total, and a per-vehicle/driver breakdown for the inclusive dates.
+Soft-deleted records are excluded. It runs as the signed-in user and remains
+subject to table RLS. Monetary values are returned as decimal strings to
+preserve their exact precision in JSON.
+
 ## Relationships
 
 ```

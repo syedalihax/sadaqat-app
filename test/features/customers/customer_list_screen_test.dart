@@ -72,6 +72,33 @@ void main() {
     );
   });
 
+  testWidgets('opens reports from the customer list', (
+    WidgetTester tester,
+  ) async {
+    var reportsOpened = false;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [activeCustomersProvider.overrideWith((ref) async => [])],
+        child: MaterialApp(
+          home: CustomerListScreen(
+            onSignOut: () async {},
+            onAddCustomer: () async => null,
+            onEditCustomer: (_) async => null,
+            onOpenReports: () async {
+              reportsOpened = true;
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('openReportsButton')));
+    await tester.pump();
+
+    expect(reportsOpened, isTrue);
+  });
+
   testWidgets('shows a loading state while customers are being fetched', (
     WidgetTester tester,
   ) async {

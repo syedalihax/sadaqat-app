@@ -4,7 +4,7 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 2, task 16 (real-user test with the family)
+- Current task: Milestone 3, task 18 (CSV export of all data)
 - Known bugs: Android emulator sometimes renders the customer screen as a large gray/blank area. The owner reports the app works correctly on the connected CPH2127 Android phone. Customer account totals show a loading state during refresh instead of briefly displaying cached totals.
 - Notes for next agent: Task 11 family testing was deferred by the owner until app features are complete; it remains open, not done. Task 12 is complete. A single approved QA payment of Rs. 1.50 remains on QA single in the linked project; its displayed balance is now Rs. 9,998.50.
 
@@ -67,7 +67,12 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
   - Family testing remains deferred until the app features are complete, per the owner's earlier instruction; return to this at task 20.
 
 ## Milestone 3: Reports, backup, offline
-- [ ] 17. Daily summary and vehicle/driver report.
+- [x] 17. Daily summary and vehicle/driver report.
+  - Added daily and monthly summaries for deliveries, loads, billed totals, payments, and paid totals, plus vehicle/driver breakdowns.
+  - Totals come from the security-invoker database RPC; it excludes soft-deleted records and returns money as decimal strings to preserve precision.
+  - Applied the additive RPC migration to the linked project after confirming the dry run contained only this migration.
+  - `flutter analyze` is clean, all 80 Flutter tests pass, and the configured debug APK builds successfully.
+  - Used the feature on the Android emulator: checked a populated day and month, plus empty month and day periods. The report screen rendered correctly; no records were changed.
 - [ ] 18. CSV export of all data (manual backup).
 - [ ] 19. Offline queue for new deliveries and payments (simple; ask the owner before adding anything complex).
 - [ ] 20. Real-user test and bug fixes.

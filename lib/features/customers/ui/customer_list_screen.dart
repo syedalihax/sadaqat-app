@@ -18,6 +18,7 @@ class CustomerListScreen extends ConsumerStatefulWidget {
     required this.onEditCustomer,
     this.onAddDelivery,
     this.onOpenRateList,
+    this.onOpenReports,
     this.onOpenAccount,
   });
 
@@ -26,6 +27,7 @@ class CustomerListScreen extends ConsumerStatefulWidget {
   final Future<bool?> Function(CustomerBalance customer) onEditCustomer;
   final Future<void> Function()? onAddDelivery;
   final Future<void> Function()? onOpenRateList;
+  final Future<void> Function()? onOpenReports;
   final Future<void> Function(CustomerBalance customer)? onOpenAccount;
 
   @override
@@ -97,6 +99,13 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
               tooltip: 'Rate list',
               onPressed: widget.onOpenRateList,
               icon: const Icon(Icons.price_change_outlined),
+            ),
+          if (widget.onOpenReports != null)
+            IconButton(
+              key: const Key('openReportsButton'),
+              tooltip: 'Reports',
+              onPressed: widget.onOpenReports,
+              icon: const Icon(Icons.assessment_outlined),
             ),
           IconButton(
             tooltip: 'Log out',

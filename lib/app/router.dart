@@ -14,6 +14,7 @@ import '../features/deliveries/ui/delivery_edit_screen.dart';
 import '../features/deliveries/ui/delivery_entry_screen.dart';
 import '../features/deliveries/ui/rate_list_screen.dart';
 import '../features/payments/ui/payment_entry_screen.dart';
+import '../features/reports/ui/delivery_report_screen.dart';
 
 String? authRedirect({
   required bool isAuthenticated,
@@ -53,6 +54,7 @@ class AppRouter {
             onSignOut: client.auth.signOut,
             onAddDelivery: () => router.push<void>('/deliveries/new'),
             onOpenRateList: () => router.push<void>('/rates'),
+            onOpenReports: () => router.push<void>('/reports'),
             onAddCustomer: () => router.push<bool>('/customers/new'),
             onEditCustomer: (customer) => router.push<bool>(
               '/customers/${customer.id}/edit',
@@ -156,6 +158,10 @@ class AppRouter {
         GoRoute(
           path: '/rates',
           builder: (context, state) => const RateListScreen(),
+        ),
+        GoRoute(
+          path: '/reports',
+          builder: (context, state) => const DeliveryReportScreen(),
         ),
         GoRoute(
           path: '/customers/:customerId/edit',
