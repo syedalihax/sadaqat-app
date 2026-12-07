@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
 
 import '../../../core/money.dart';
 import '../../deliveries/providers/delivery_providers.dart';
+import '../../payments/data/customer_payment.dart';
 import '../data/customer_account.dart';
 import '../data/customer_balance.dart';
 import '../providers/customer_account_providers.dart';
@@ -20,6 +21,7 @@ class CustomerAccountScreen extends ConsumerStatefulWidget {
     super.key,
     required this.customer,
     required this.onEditDelivery,
+    required this.onAddPayment,
   });
 
   final CustomerBalance customer;
@@ -28,6 +30,7 @@ class CustomerAccountScreen extends ConsumerStatefulWidget {
     CustomerAccountDelivery delivery,
   )
   onEditDelivery;
+  final Future<bool?> Function(CustomerBalance customer) onAddPayment;
 
   @override
   ConsumerState<CustomerAccountScreen> createState() =>
@@ -44,6 +47,12 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
     final role = ref.watch(currentUserRoleProvider);
     return Scaffold(
       appBar: AppBar(title: Text(widget.customer.name)),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const Key('addPaymentButton'),
+        onPressed: _addPayment,
+        icon: const Icon(Icons.payments_outlined),
+        label: const Text('Add payment'),
+      ),
       body: account.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         skipLoadingOnRefresh: false,
@@ -111,19 +120,9 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'Deliveries',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-          ),
-        ),
         if (_deleteError != null) ...[
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
@@ -134,30 +133,48 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
             ),
           ),
         ],
-        if (account.deliveries.isEmpty)
-          const Expanded(
-            child: Center(child: Text('No deliveries for this customer yet.')),
-          )
-        else
-          Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              itemCount: account.deliveries.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 8),
-              itemBuilder: (context, index) {
-                final delivery = account.deliveries[index];
-                return _DeliveryCard(
-                  delivery: delivery,
-                  isOwner: isOwner,
-                  isBusy: _isDeleting,
-                  onEdit: () => _editDelivery(delivery),
-                  onDelete: () => _deleteDelivery(delivery),
-                );
-              },
-            ),
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
+            children: [
+              Text('Payments', style: Theme.of(context).textTheme.titleLarge),
+              if (account.payments.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Text('No payments recorded for this customer yet.'),
+                )
+              else
+                ...account.payments.map(_PaymentCard.new),
+              const SizedBox(height: 12),
+              Text('Deliveries', style: Theme.of(context).textTheme.titleLarge),
+              if (account.deliveries.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Text('No deliveries for this customer yet.'),
+                )
+              else
+                ...account.deliveries.map(
+                  (delivery) => _DeliveryCard(
+                    delivery: delivery,
+                    isOwner: isOwner,
+                    isBusy: _isDeleting,
+                    onEdit: () => _editDelivery(delivery),
+                    onDelete: () => _deleteDelivery(delivery),
+                  ),
+                ),
+            ],
           ),
+        ),
       ],
     );
+  }
+
+  Future<void> _addPayment() async {
+    final saved = await widget.onAddPayment(widget.customer);
+    if (saved == true && mounted) {
+      ref.invalidate(customerAccountProvider(widget.customer.id));
+      ref.invalidate(activeCustomersProvider);
+    }
   }
 
   Future<void> _editDelivery(CustomerAccountDelivery delivery) async {
@@ -218,6 +235,28 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
 
   void _showDeleteError(String message) {
     if (mounted) setState(() => _deleteError = message);
+  }
+}
+
+class _PaymentCard extends StatelessWidget {
+  const _PaymentCard(this.payment);
+
+  final CustomerPayment payment;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        title: Text(formatMoney(payment.amount)),
+        subtitle: Text(
+          [
+            DateFormat('dd/MM/yyyy').format(payment.paymentDate),
+            payment.method,
+            if (payment.notes != null) payment.notes!,
+          ].join(' • '),
+        ),
+      ),
+    );
   }
 }
 

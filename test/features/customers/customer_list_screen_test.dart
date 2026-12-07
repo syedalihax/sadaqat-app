@@ -43,9 +43,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Ali Traders'), findsOneWidget);
-    expect(find.text('Balance: Rs. 1,200.00'), findsOneWidget);
+    expect(find.text('Balance: Rs. 1,200'), findsOneWidget);
     expect(find.text('Bismillah Building'), findsOneWidget);
-    expect(find.text('Balance: Rs. 0.00'), findsOneWidget);
+    expect(find.text('Balance: Rs. 0'), findsOneWidget);
 
     await tester.enterText(find.byKey(const Key('customerSearchField')), 'BIS');
     await tester.pump();

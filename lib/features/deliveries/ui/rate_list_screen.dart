@@ -105,6 +105,7 @@ class _RateListScreenState extends ConsumerState<RateListScreen> {
                   ...prices.map(
                     (price) => _PriceTile(
                       price: price,
+                      showZeroDecimals: item.name == 'Brick',
                       isOwner: isOwner,
                       onEdit: () => _editRate(price),
                       onToggle: (active) => _setPriceActive(price, active),
@@ -286,12 +287,14 @@ class _RateListScreenState extends ConsumerState<RateListScreen> {
 class _PriceTile extends StatelessWidget {
   const _PriceTile({
     required this.price,
+    required this.showZeroDecimals,
     required this.isOwner,
     required this.onEdit,
     required this.onToggle,
   });
 
   final ItemPrice price;
+  final bool showZeroDecimals;
   final bool isOwner;
   final VoidCallback onEdit;
   final ValueChanged<bool> onToggle;
@@ -302,7 +305,7 @@ class _PriceTile extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       title: Text(price.unit),
       subtitle: Text(
-        '${formatMoney(price.rate)}${price.isActive ? '' : ' · Inactive'}',
+        '${formatMoney(price.rate, showZeroDecimals: showZeroDecimals)}${price.isActive ? '' : ' · Inactive'}',
       ),
       trailing: isOwner
           ? Row(

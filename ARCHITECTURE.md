@@ -63,6 +63,7 @@ Each feature folder has: `data/` (Supabase calls and models), `providers/` (Rive
 - Dart: use the `decimal` package. Parse values with `Decimal.parse(value.toString())`.
 - Totals, balances and bill amounts must come from one tested function in `core/` (do not duplicate the math in screens).
 - Customer balance = total billed - total paid, computed by the database view `customer_balances`.
+- Display whole-rupee amounts without `.00`; keep up to two decimals when non-zero. The Brick Rate List always displays two decimal places.
 
 ## 5. Security rules
 

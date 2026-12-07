@@ -4,9 +4,9 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 1, task 11 (real-user testing)
+- Current task: Milestone 2, task 12 (payments)
 - Known bugs: Android emulator sometimes renders the customer screen as a large gray/blank area. The owner reports the app works correctly on the connected CPH2127 Android phone. Customer account totals show a loading state during refresh instead of briefly displaying cached totals.
-- Notes for next agent: Tasks 1 through 10 are complete. The owner confirmed he tested account balances and delivery add, edit-save, and remove on the CPH2127 phone. He removed the QA customers after testing. Family testing is not currently possible; Task 11 remains open until the family can use the app and provide feedback.
+- Notes for next agent: Task 11 family testing was deferred by the owner until app features are complete; it remains open, not done. Task 12 implementation is in progress. Do not write a payment to the linked project for testing without the owner's explicit approval, because that changes a real customer balance.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
@@ -38,10 +38,13 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
   - Done when: balance matches a manual calculation for at least 3 test customers.
   - Phone check: installed and launched the debug build on CPH2127 (Android 12); disabled Flutter's DEBUG ribbon in both app entry points. The owner reports the phone checklist and account/delivery flows all passed. QA customers were removed by the owner after testing.
 - [ ] 11. Test with the owner's family on a real Android phone. Collect feedback and fix bugs before moving on.
-  - Waiting: the owner says family testing is not currently possible and he will continue testing himself for now. Keep this task open until family members can use the app and provide feedback.
+  - Deferred by owner until the app features are complete. Keep unchecked and return to it before the final family test in task 16.
 
 ## Milestone 2: Payments and bills
 - [ ] 12. Add payment (amount, date, method, notes); show in the customer account; balance updates.
+  - Implemented payment entry and account listing using the existing payments table and customer_balances view; no database migration or remote write.
+  - Whole-rupee displays omit `.00`; non-zero decimal amounts retain their decimals. Brick Rate List continues to show two decimal places.
+  - `flutter analyze` and `flutter test` pass. Manual phone save/balance verification remains; no payment was written to the linked project. The phone was disconnected during the latest install attempt.
 - [ ] 13. Filter customer account by date range.
 - [ ] 14. Bill PDF for a customer (date range): shop name, customer, rows, total, paid, balance.
 - [ ] 15. Share the bill PDF on WhatsApp (share sheet).

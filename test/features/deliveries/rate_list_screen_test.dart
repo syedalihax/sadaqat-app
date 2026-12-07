@@ -31,7 +31,8 @@ void main() {
     final repository = _FakeDeliveryRepository();
     await _openRateList(tester, repository, role: 'staff');
 
-    expect(find.text('Rs. 5,500.00'), findsOneWidget);
+    expect(find.text('Rs. 5,500'), findsOneWidget);
+    expect(find.text('Rs. 20.00'), findsOneWidget);
     expect(
       find.text('Only the owner can change rates and marks.'),
       findsOneWidget,
@@ -62,6 +63,7 @@ Future<void> _openRateList(
 final _catalog = DeliveryCatalog(
   items: const [
     DeliveryItem(id: 'ret', name: 'Ret', kind: 'product', isActive: true),
+    DeliveryItem(id: 'brick', name: 'Brick', kind: 'product', isActive: true),
   ],
   prices: [
     ItemPrice(
@@ -71,6 +73,15 @@ final _catalog = DeliveryCatalog(
       rate: Decimal.fromInt(5500),
       asksQuantity: false,
       sortOrder: 1,
+      isActive: true,
+    ),
+    ItemPrice(
+      id: 'brick-rate',
+      itemId: 'brick',
+      unit: 'brick',
+      rate: Decimal.fromInt(20),
+      asksQuantity: false,
+      sortOrder: 2,
       isActive: true,
     ),
   ],

@@ -1,6 +1,7 @@
 import 'package:decimal/decimal.dart';
 
 import '../../../core/money.dart';
+import '../../payments/data/customer_payment.dart';
 
 class CustomerAccount {
   const CustomerAccount({
@@ -10,6 +11,7 @@ class CustomerAccount {
     required this.totalPaid,
     required this.balance,
     required this.deliveries,
+    this.payments = const [],
   });
 
   final String customerId;
@@ -18,11 +20,13 @@ class CustomerAccount {
   final Decimal totalPaid;
   final Decimal balance;
   final List<CustomerAccountDelivery> deliveries;
+  final List<CustomerPayment> payments;
 
   factory CustomerAccount.fromMap(
     Map<String, dynamic> row,
-    List<CustomerAccountDelivery> deliveries,
-  ) {
+    List<CustomerAccountDelivery> deliveries, {
+    List<CustomerPayment> payments = const [],
+  }) {
     final customerId = row['customer_id'];
     final name = row['name'];
     final totalBilled = row['total_billed'];
@@ -44,6 +48,7 @@ class CustomerAccount {
       totalPaid: parseMoney(totalPaid),
       balance: parseMoney(balance),
       deliveries: List.unmodifiable(deliveries),
+      payments: List.unmodifiable(payments),
     );
   }
 }

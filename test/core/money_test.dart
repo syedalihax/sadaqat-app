@@ -16,10 +16,19 @@ void main() {
   });
 
   group('formatMoney', () {
-    test('formats large values with Rs. and two decimal places', () {
+    test('omits zero decimals and preserves non-zero decimals', () {
       expect(
         formatMoney(Decimal.parse('123456789012.3')),
         'Rs. 123,456,789,012.30',
+      );
+      expect(formatMoney(Decimal.parse('1234.00')), 'Rs. 1,234');
+      expect(formatMoney(Decimal.parse('1234.50')), 'Rs. 1,234.50');
+    });
+
+    test('can retain zero decimals for brick rate list display', () {
+      expect(
+        formatMoney(Decimal.parse('1234'), showZeroDecimals: true),
+        'Rs. 1,234.00',
       );
     });
 
@@ -29,7 +38,7 @@ void main() {
     });
 
     test('does not show a negative zero after rounding', () {
-      expect(formatMoney(Decimal.parse('-0.004')), 'Rs. 0.00');
+      expect(formatMoney(Decimal.parse('-0.004')), 'Rs. 0');
     });
   });
 

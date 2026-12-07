@@ -1,7 +1,9 @@
+import 'package:decimal/decimal.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sadaqat_app/app/router.dart';
+import 'package:sadaqat_app/features/customers/data/customer_balance.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
@@ -63,5 +65,35 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Add customer'), findsOneWidget);
+  });
+
+  testWidgets('new payment route opens the payment form for its customer', (
+    WidgetTester tester,
+  ) async {
+    final client = SupabaseClient(
+      'https://example.supabase.co',
+      'public-test-key',
+    );
+    final appRouter = AppRouter(client, isAuthenticated: () => true);
+    addTearDown(() {
+      appRouter.dispose();
+      client.auth.stopAutoRefresh();
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp.router(routerConfig: appRouter.router)),
+    );
+    appRouter.router.push<bool>(
+      '/customers/customer-1/payments/new',
+      extra: CustomerBalance(
+        id: 'customer-1',
+        name: 'Ali Traders',
+        balance: Decimal.fromInt(5000),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add payment · Ali Traders'), findsOneWidget);
+    expect(find.byKey(const Key('paymentAmountField')), findsOneWidget);
   });
 }

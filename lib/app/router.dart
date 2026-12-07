@@ -12,6 +12,7 @@ import '../features/customers/ui/customer_list_screen.dart';
 import '../features/deliveries/ui/delivery_edit_screen.dart';
 import '../features/deliveries/ui/delivery_entry_screen.dart';
 import '../features/deliveries/ui/rate_list_screen.dart';
+import '../features/payments/ui/payment_entry_screen.dart';
 
 String? authRedirect({
   required bool isAuthenticated,
@@ -65,6 +66,26 @@ class AppRouter {
           builder: (context, state) => const CustomerFormScreen(),
         ),
         GoRoute(
+          path: '/customers/:customerId/payments/new',
+          redirect: (context, state) {
+            final customer = state.extra;
+            if (customer is CustomerBalance &&
+                customer.id == state.pathParameters['customerId']) {
+              return null;
+            }
+            return '/';
+          },
+          builder: (context, state) {
+            final customer = state.extra;
+            if (customer is! CustomerBalance) {
+              return const Scaffold(
+                body: Center(child: Text('Customer not found.')),
+              );
+            }
+            return PaymentEntryScreen(customer: customer);
+          },
+        ),
+        GoRoute(
           path: '/customers/:customerId',
           redirect: (context, state) {
             final customer = state.extra;
@@ -83,6 +104,10 @@ class AppRouter {
             }
             return CustomerAccountScreen(
               customer: customer,
+              onAddPayment: (customer) => router.push<bool>(
+                '/customers/${customer.id}/payments/new',
+                extra: customer,
+              ),
               onEditDelivery: (customer, delivery) => router.push<bool>(
                 '/customers/${customer.id}/deliveries/${delivery.id}/edit',
                 extra: DeliveryEditArguments(

@@ -11,6 +11,7 @@ import 'package:sadaqat_app/features/customers/providers/customer_account_provid
 import 'package:sadaqat_app/features/customers/ui/customer_account_screen.dart';
 import 'package:sadaqat_app/features/deliveries/data/delivery_repository.dart';
 import 'package:sadaqat_app/features/deliveries/providers/delivery_providers.dart';
+import 'package:sadaqat_app/features/payments/data/customer_payment.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
@@ -38,19 +39,20 @@ void main() {
         child: MaterialApp(
           home: CustomerAccountScreen(
             customer: _customer,
+            onAddPayment: (customer) async => null,
             onEditDelivery: (customer, delivery) async => null,
           ),
         ),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Rs. 160,000.00'), findsOneWidget);
+    expect(find.text('Rs. 160,000'), findsOneWidget);
 
     container.invalidate(customerAccountProvider(_customer.id));
     await tester.pump();
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    expect(find.text('Rs. 160,000.00'), findsNothing);
+    expect(find.text('Rs. 160,000'), findsNothing);
 
     refreshedAccount.complete(
       CustomerAccount(
@@ -64,7 +66,63 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Rs. 162,500.00'), findsOneWidget);
+    expect(find.text('Rs. 162,500'), findsOneWidget);
+  });
+
+  testWidgets('refreshes database totals after adding a payment', (
+    WidgetTester tester,
+  ) async {
+    var accountFetches = 0;
+    final container = ProviderContainer(
+      overrides: [
+        customerAccountProvider(_customer.id).overrideWith((ref) async {
+          accountFetches++;
+          if (accountFetches == 1) return _account();
+          return CustomerAccount(
+            customerId: _customer.id,
+            name: _customer.name,
+            totalBilled: Decimal.parse('160000'),
+            totalPaid: Decimal.parse('125000'),
+            balance: Decimal.parse('35000'),
+            deliveries: _account().deliveries,
+            payments: [
+              CustomerPayment(
+                id: 'payment-1',
+                paymentDate: DateTime(2026, 12, 7),
+                amount: Decimal.parse('25000'),
+                method: 'Cash',
+              ),
+            ],
+          );
+        }),
+        currentUserRoleProvider.overrideWith((ref) async => 'owner'),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(customerAccountProvider(_customer.id).future);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: CustomerAccountScreen(
+            customer: _customer,
+            onAddPayment: (customer) async => true,
+            onEditDelivery: (customer, delivery) async => null,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Rs. 100,000'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('addPaymentButton')));
+    await tester.pumpAndSettle();
+
+    expect(accountFetches, 2);
+    expect(find.text('Rs. 125,000'), findsOneWidget);
+    expect(find.text('Rs. 35,000'), findsOneWidget);
+    expect(find.text('Rs. 25,000'), findsOneWidget);
   });
 
   testWidgets('shows database totals and newest delivery first', (
@@ -79,6 +137,37 @@ void main() {
     final newerY = tester.getTopLeft(find.text('Brick')).dy;
     final olderY = tester.getTopLeft(find.text('Ret')).dy;
     expect(newerY, lessThan(olderY));
+  });
+
+  testWidgets('shows payment details and offers the add-payment action', (
+    WidgetTester tester,
+  ) async {
+    CustomerBalance? selectedCustomer;
+    await _openAccount(
+      tester,
+      account: _account(
+        payments: [
+          CustomerPayment(
+            id: 'payment-1',
+            paymentDate: DateTime(2026, 12, 6),
+            amount: Decimal.fromInt(2500),
+            method: 'Cash',
+            notes: 'Received at shop',
+          ),
+        ],
+      ),
+      onAddPayment: (customer) async {
+        selectedCustomer = customer;
+        return null;
+      },
+    );
+
+    expect(find.text('Payments'), findsOneWidget);
+    expect(find.text('Rs. 2,500'), findsOneWidget);
+    expect(find.text('06/12/2026 • Cash • Received at shop'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('addPaymentButton')));
+    await tester.pumpAndSettle();
+    expect(selectedCustomer?.id, _customer.id);
   });
 
   testWidgets('only owner sees the delivery soft-delete action', (
@@ -104,7 +193,7 @@ void main() {
     await _openAccount(tester, account: account);
 
     expect(find.text('No deliveries for this customer yet.'), findsOneWidget);
-    expect(find.text('Rs. 0.00'), findsNWidgets(3));
+    expect(find.text('Rs. 0'), findsNWidgets(3));
   });
 
   testWidgets('owner confirms a soft delete before calling repository', (
@@ -133,6 +222,7 @@ Future<void> _openAccount(
   required CustomerAccount account,
   String role = 'owner',
   _FakeDeliveryRepository? deliveryRepository,
+  Future<bool?> Function(CustomerBalance customer)? onAddPayment,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -148,6 +238,7 @@ Future<void> _openAccount(
       child: MaterialApp(
         home: CustomerAccountScreen(
           customer: _customer,
+          onAddPayment: onAddPayment ?? (customer) async => null,
           onEditDelivery: (customer, delivery) async => null,
         ),
       ),
@@ -156,37 +247,39 @@ Future<void> _openAccount(
   await tester.pumpAndSettle();
 }
 
-CustomerAccount _account() => CustomerAccount(
-  customerId: _customer.id,
-  name: _customer.name,
-  totalBilled: Decimal.parse('160000.00'),
-  totalPaid: Decimal.parse('100000.00'),
-  balance: Decimal.parse('60000.00'),
-  deliveries: [
-    CustomerAccountDelivery(
-      id: 'newer',
-      deliveryDate: DateTime(2026, 12, 6),
-      itemId: 'item-brick',
-      itemName: 'Brick',
-      loads: 2,
-      quantity: Decimal.fromInt(4000),
-      unit: 'brick',
-      rate: Decimal.fromInt(20),
-      total: Decimal.parse('160000.00'),
-    ),
-    CustomerAccountDelivery(
-      id: 'older',
-      deliveryDate: DateTime(2026, 12, 5),
-      itemId: 'item-ret',
-      itemName: 'Ret',
-      loads: 1,
-      quantity: Decimal.fromInt(1),
-      unit: 'zarang',
-      rate: Decimal.fromInt(300),
-      total: Decimal.fromInt(300),
-    ),
-  ],
-);
+CustomerAccount _account({List<CustomerPayment> payments = const []}) =>
+    CustomerAccount(
+      customerId: _customer.id,
+      name: _customer.name,
+      totalBilled: Decimal.parse('160000.00'),
+      totalPaid: Decimal.parse('100000.00'),
+      balance: Decimal.parse('60000.00'),
+      payments: payments,
+      deliveries: [
+        CustomerAccountDelivery(
+          id: 'newer',
+          deliveryDate: DateTime(2026, 12, 6),
+          itemId: 'item-brick',
+          itemName: 'Brick',
+          loads: 2,
+          quantity: Decimal.fromInt(4000),
+          unit: 'brick',
+          rate: Decimal.fromInt(20),
+          total: Decimal.parse('160000.00'),
+        ),
+        CustomerAccountDelivery(
+          id: 'older',
+          deliveryDate: DateTime(2026, 12, 5),
+          itemId: 'item-ret',
+          itemName: 'Ret',
+          loads: 1,
+          quantity: Decimal.fromInt(1),
+          unit: 'zarang',
+          rate: Decimal.fromInt(300),
+          total: Decimal.fromInt(300),
+        ),
+      ],
+    );
 
 final _customer = CustomerBalance(
   id: 'customer-1',

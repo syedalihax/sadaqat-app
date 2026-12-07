@@ -24,14 +24,17 @@ Decimal calculateDeliveryPreview({
   return (Decimal.fromInt(loads) * quantity * rate).round(scale: 2);
 }
 
-String formatMoney(Decimal amount) {
+String formatMoney(Decimal amount, {bool showZeroDecimals = false}) {
   final rounded = amount.round(scale: 2);
   final isNegative = rounded.sign < 0;
   final fixed = rounded.abs().toStringAsFixed(2);
   final parts = fixed.split('.');
   final groupedWhole = _groupDigits(parts[0]);
+  final formattedAmount = !showZeroDecimals && parts[1] == '00'
+      ? groupedWhole
+      : '$groupedWhole.${parts[1]}';
 
-  return 'Rs. ${isNegative ? '-' : ''}$groupedWhole.${parts[1]}';
+  return 'Rs. ${isNegative ? '-' : ''}$formattedAmount';
 }
 
 String _groupDigits(String digits) {

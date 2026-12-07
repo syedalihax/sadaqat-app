@@ -75,7 +75,7 @@ void main() {
     await tester.tap(find.byKey(const Key('saveDeliveryButton')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Total from database: Rs. 2,500.00'), findsOneWidget);
+    expect(find.text('Total from database: Rs. 2,500'), findsOneWidget);
     await container.read(customerAccountProvider(_customer.id).future);
     expect(accountFetches, 2);
   });
@@ -160,7 +160,7 @@ void main() {
     await _scrollTo(tester, find.byKey(const Key('deliveryRateField')));
     expect(find.byKey(const Key('deliveryRateField')), findsOneWidget);
     await _scrollTo(tester, find.byKey(const Key('deliveryTotalPreview')));
-    expect(find.text('Rs. 160,000.00'), findsOneWidget);
+    expect(find.text('Rs. 160,000'), findsOneWidget);
 
     await _scrollTo(
       tester,
@@ -174,7 +174,7 @@ void main() {
     await tester.tap(find.byKey(const Key('saveDeliveryButton')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Total from database: Rs. 160,000.00'), findsOneWidget);
+    expect(find.text('Total from database: Rs. 160,000'), findsOneWidget);
     expect(repository.savedLoads, 2);
     expect(repository.savedQuantity, Decimal.fromInt(4000));
     expect(repository.savedUnit, 'brick');
@@ -212,7 +212,7 @@ void main() {
     await _scrollTo(tester, find.byKey(const Key('deliveryRateField')));
     expect(find.byKey(const Key('deliveryRateField')), findsOneWidget);
     await _scrollTo(tester, find.byKey(const Key('deliveryTotalPreview')));
-    expect(find.text('Rs. 3,600.00'), findsOneWidget);
+    expect(find.text('Rs. 3,600'), findsOneWidget);
     expect(
       tester
           .widget<TextField>(find.byKey(const Key('deliveryRateField')))

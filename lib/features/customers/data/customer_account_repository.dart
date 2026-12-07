@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'customer_account.dart';
+import '../../payments/data/customer_payment.dart';
 
 class CustomerAccountRepository {
   const CustomerAccountRepository(this._client);
@@ -31,6 +32,16 @@ class CustomerAccountRepository {
     final deliveries = rows
         .map(CustomerAccountDelivery.fromMap)
         .toList(growable: false);
-    return CustomerAccount.fromMap(summary, deliveries);
+    final paymentRows = await _client
+        .from('payments')
+        .select('id,payment_date,amount,method,notes')
+        .eq('customer_id', customerId)
+        .isFilter('deleted_at', null)
+        .order('payment_date', ascending: false)
+        .order('created_at', ascending: false);
+    final payments = paymentRows
+        .map(CustomerPayment.fromMap)
+        .toList(growable: false);
+    return CustomerAccount.fromMap(summary, deliveries, payments: payments);
   }
 }
