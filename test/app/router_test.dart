@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sadaqat_app/app/router.dart';
+import 'package:sadaqat_app/features/bills/ui/customer_bill_preview_screen.dart';
+import 'package:sadaqat_app/features/customers/data/customer_account.dart';
 import 'package:sadaqat_app/features/customers/data/customer_balance.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -95,5 +97,46 @@ void main() {
 
     expect(find.text('Add payment · Ali Traders'), findsOneWidget);
     expect(find.byKey(const Key('paymentAmountField')), findsOneWidget);
+  });
+
+  testWidgets('customer bill route opens for the matching account', (
+    WidgetTester tester,
+  ) async {
+    final client = SupabaseClient(
+      'https://example.supabase.co',
+      'public-test-key',
+    );
+    final appRouter = AppRouter(client, isAuthenticated: () => true);
+    addTearDown(() {
+      appRouter.dispose();
+      client.auth.stopAutoRefresh();
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(child: MaterialApp.router(routerConfig: appRouter.router)),
+    );
+    appRouter.router.push<void>(
+      '/customers/customer-1/bill',
+      extra: CustomerBillPreviewArguments(
+        account: CustomerAccount(
+          customerId: 'customer-1',
+          name: 'Ali Traders',
+          totalBilled: Decimal.fromInt(10),
+          totalPaid: Decimal.zero,
+          balance: Decimal.fromInt(10),
+          deliveries: const [],
+        ),
+        dateRange: null,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bill PDF'), findsOneWidget);
+    expect(
+      find.text(
+        'Bill shop details are not configured. Please contact the app administrator.',
+      ),
+      findsOneWidget,
+    );
   });
 }

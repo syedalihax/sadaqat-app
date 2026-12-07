@@ -65,6 +65,7 @@ void main() {
             customer: _customer,
             onAddPayment: (customer) async => null,
             onEditDelivery: (customer, delivery) async => null,
+            onCreateBill: (account, dateRange) async {},
           ),
         ),
       ),
@@ -133,6 +134,7 @@ void main() {
             customer: _customer,
             onAddPayment: (customer) async => true,
             onEditDelivery: (customer, delivery) async => null,
+            onCreateBill: (account, dateRange) async {},
           ),
         ),
       ),
@@ -158,6 +160,7 @@ void main() {
     expect(find.byKey(const Key('accountTotalbilled')), findsOneWidget);
     expect(find.byKey(const Key('accountTotalpaid')), findsOneWidget);
     expect(find.byKey(const Key('accountBalance')), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Ret'), 100);
     final newerY = tester.getTopLeft(find.text('Brick')).dy;
     final olderY = tester.getTopLeft(find.text('Ret')).dy;
     expect(newerY, lessThan(olderY));
@@ -192,6 +195,28 @@ void main() {
     await tester.tap(find.byKey(const Key('addPaymentButton')));
     await tester.pumpAndSettle();
     expect(selectedCustomer?.id, _customer.id);
+  });
+
+  testWidgets('passes the account to bill generation', (
+    WidgetTester tester,
+  ) async {
+    final account = _account();
+    CustomerAccount? selectedAccount;
+    CustomerAccountDateRange? selectedRange;
+    await _openAccount(
+      tester,
+      account: account,
+      onCreateBill: (billAccount, dateRange) async {
+        selectedAccount = billAccount;
+        selectedRange = dateRange;
+      },
+    );
+
+    await tester.tap(find.byKey(const Key('createBillButton')));
+    await tester.pumpAndSettle();
+
+    expect(selectedAccount, same(account));
+    expect(selectedRange, isNull);
   });
 
   testWidgets('only owner sees the delivery soft-delete action', (
@@ -231,6 +256,10 @@ void main() {
       deliveryRepository: repository,
     );
 
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('deleteDeliverynewer')),
+      100,
+    );
     await tester.tap(find.byKey(const Key('deleteDeliverynewer')));
     await tester.pumpAndSettle();
     expect(find.text('Remove this delivery?'), findsOneWidget);
@@ -247,6 +276,11 @@ Future<void> _openAccount(
   String role = 'owner',
   _FakeDeliveryRepository? deliveryRepository,
   Future<bool?> Function(CustomerBalance customer)? onAddPayment,
+  Future<void> Function(
+    CustomerAccount account,
+    CustomerAccountDateRange? dateRange,
+  )?
+  onCreateBill,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -264,6 +298,7 @@ Future<void> _openAccount(
           customer: _customer,
           onAddPayment: onAddPayment ?? (customer) async => null,
           onEditDelivery: (customer, delivery) async => null,
+          onCreateBill: onCreateBill ?? (account, dateRange) async {},
         ),
       ),
     ),

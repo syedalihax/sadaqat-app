@@ -22,6 +22,7 @@ class CustomerAccountScreen extends ConsumerStatefulWidget {
     required this.customer,
     required this.onEditDelivery,
     required this.onAddPayment,
+    required this.onCreateBill,
   });
 
   final CustomerBalance customer;
@@ -31,6 +32,11 @@ class CustomerAccountScreen extends ConsumerStatefulWidget {
   )
   onEditDelivery;
   final Future<bool?> Function(CustomerBalance customer) onAddPayment;
+  final Future<void> Function(
+    CustomerAccount account,
+    CustomerAccountDateRange? dateRange,
+  )
+  onCreateBill;
 
   @override
   ConsumerState<CustomerAccountScreen> createState() =>
@@ -58,7 +64,21 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
           );
     final role = ref.watch(currentUserRoleProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(widget.customer.name)),
+      appBar: AppBar(
+        title: Text(widget.customer.name),
+        actions: [
+          account.when(
+            data: (value) => TextButton.icon(
+              key: const Key('createBillButton'),
+              onPressed: () => _createBill(value),
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              label: const Text('Bill PDF'),
+            ),
+            loading: () => const SizedBox.shrink(),
+            error: (error, stackTrace) => const SizedBox.shrink(),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('addPaymentButton'),
         onPressed: _addPayment,
@@ -222,6 +242,20 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
     if (selected != null && mounted) {
       setState(() => _dateRange = selected);
     }
+  }
+
+  Future<void> _createBill(CustomerAccount account) {
+    final range = _dateRange;
+    return widget.onCreateBill(
+      account,
+      range == null
+          ? null
+          : CustomerAccountDateRange(
+              customerId: widget.customer.id,
+              startDate: range.start,
+              endDate: range.end,
+            ),
+    );
   }
 
   Future<void> _addPayment() async {

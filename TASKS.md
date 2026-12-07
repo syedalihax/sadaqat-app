@@ -4,7 +4,7 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 2, task 13 (customer account date filtering)
+- Current task: Milestone 2, task 15 (share the bill PDF on WhatsApp)
 - Known bugs: Android emulator sometimes renders the customer screen as a large gray/blank area. The owner reports the app works correctly on the connected CPH2127 Android phone. Customer account totals show a loading state during refresh instead of briefly displaying cached totals.
 - Notes for next agent: Task 11 family testing was deferred by the owner until app features are complete; it remains open, not done. Task 12 is complete. A single approved QA payment of Rs. 1.50 remains on QA single in the linked project; its displayed balance is now Rs. 9,998.50.
 
@@ -54,7 +54,11 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
   - With owner approval, applied both pending migrations (including the earlier owner-only delivery soft-delete rule) to the linked project and verified migration history and RPC execution grants.
   - Tested on the Android emulator: 03/12–06/12 showed Rs. 10,000 billed and the four in-range deliveries; 07/12 showed the Rs. 1.50 payment only; 10/12–11/12 showed zero totals and empty lists; Clear restored all-time totals (Rs. 10,000 billed, Rs. 1.50 paid, Rs. 9,998.50 balance). Read-only database sums matched.
   - Emulator still shows intermittent text-rendering artifacts around the filter and totals; the date selection, results, and reset worked. The previously reported emulator rendering issue remains known.
-- [ ] 14. Bill PDF for a customer (date range): shop name, customer, rows, total, paid, balance.
+- [x] 14. Bill PDF for a customer (date range): shop name, customer, rows, total, paid, balance.
+  - Owner provided the shop name and two business contacts; no logo or serial number. Contact values are supplied at build time and are not stored in the repository.
+  - Added the approved `pdf` and `printing` packages. The PDF includes the shop heading and contacts, customer and date range, delivery rows, and database-provided billed, paid, and balance totals.
+  - Verified on the Android emulator for all dates, 03/12–06/12 (four deliveries), and the empty 10/12–11/12 range. The zero-value empty bill rendered correctly; the Android print preview opened and was cancelled without saving.
+  - PDF tests cover normal and empty bills, a very large total, and missing bill details. `flutter analyze`, all 67 tests, and `flutter build apk --debug` pass.
 - [ ] 15. Share the bill PDF on WhatsApp (share sheet).
 - [ ] 16. Real-user test with the family. Fix bugs.
 

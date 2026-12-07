@@ -26,12 +26,18 @@ Run the app from PowerShell, replacing the example values:
 ```powershell
 flutter run `
   --dart-define=SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co `
-  --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY
+  --dart-define=SUPABASE_ANON_KEY=YOUR_PUBLIC_ANON_KEY `
+  "--dart-define=BILL_SHOP_NAME=YOUR_SHOP_NAME" `
+  "--dart-define=BILL_CONTACT_ONE_NAME=CONTACT_ONE_NAME" `
+  "--dart-define=BILL_CONTACT_ONE_PHONE=CONTACT_ONE_PHONE" `
+  "--dart-define=BILL_CONTACT_TWO_NAME=CONTACT_TWO_NAME" `
+  "--dart-define=BILL_CONTACT_TWO_PHONE=CONTACT_TWO_PHONE"
 ```
 
 The connection screen checks the `profiles` endpoint without reading any rows.
 The `.env` file is ignored by Git; the app currently reads its settings from
-`--dart-define`.
+`--dart-define`. Bill contact values are included in generated PDFs, so provide
+them at build time and do not commit personal phone numbers to the repository.
 
 ## Sign in
 

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/auth/ui/login_screen.dart';
+import '../features/bills/ui/customer_bill_preview_screen.dart';
 import '../features/customers/data/customer_balance.dart';
 import '../features/customers/ui/customer_account_screen.dart';
 import '../features/customers/ui/customer_form_screen.dart';
@@ -86,6 +87,27 @@ class AppRouter {
           },
         ),
         GoRoute(
+          path: '/customers/:customerId/bill',
+          redirect: (context, state) {
+            final arguments = state.extra;
+            if (arguments is CustomerBillPreviewArguments &&
+                arguments.account.customerId ==
+                    state.pathParameters['customerId']) {
+              return null;
+            }
+            return '/';
+          },
+          builder: (context, state) {
+            final arguments = state.extra;
+            if (arguments is! CustomerBillPreviewArguments) {
+              return const Scaffold(
+                body: Center(child: Text('Customer bill is not available.')),
+              );
+            }
+            return CustomerBillPreviewScreen(arguments: arguments);
+          },
+        ),
+        GoRoute(
           path: '/customers/:customerId',
           redirect: (context, state) {
             final customer = state.extra;
@@ -107,6 +129,13 @@ class AppRouter {
               onAddPayment: (customer) => router.push<bool>(
                 '/customers/${customer.id}/payments/new',
                 extra: customer,
+              ),
+              onCreateBill: (account, dateRange) => router.push<void>(
+                '/customers/${customer.id}/bill',
+                extra: CustomerBillPreviewArguments(
+                  account: account,
+                  dateRange: dateRange,
+                ),
               ),
               onEditDelivery: (customer, delivery) => router.push<bool>(
                 '/customers/${customer.id}/deliveries/${delivery.id}/edit',
