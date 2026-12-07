@@ -4,9 +4,9 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 2, task 12 (payments)
+- Current task: Milestone 2, task 13 (customer account date filtering)
 - Known bugs: Android emulator sometimes renders the customer screen as a large gray/blank area. The owner reports the app works correctly on the connected CPH2127 Android phone. Customer account totals show a loading state during refresh instead of briefly displaying cached totals.
-- Notes for next agent: Task 11 family testing was deferred by the owner until app features are complete; it remains open, not done. Task 12 implementation is in progress. Do not write a payment to the linked project for testing without the owner's explicit approval, because that changes a real customer balance.
+- Notes for next agent: Task 11 family testing was deferred by the owner until app features are complete; it remains open, not done. Task 12 is complete. A single approved QA payment of Rs. 1.50 remains on QA single in the linked project; its displayed balance is now Rs. 9,998.50.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
@@ -41,10 +41,13 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
   - Deferred by owner until the app features are complete. Keep unchecked and return to it before the final family test in task 16.
 
 ## Milestone 2: Payments and bills
-- [ ] 12. Add payment (amount, date, method, notes); show in the customer account; balance updates.
-  - Implemented payment entry and account listing using the existing payments table and customer_balances view; no database migration or remote write.
+- [x] 12. Add payment (amount, date, method, notes); show in the customer account; balance updates.
+  - Implemented payment entry and account listing using the existing payments table and customer_balances view; no database migration or schema change.
   - Whole-rupee displays omit `.00`; non-zero decimal amounts retain their decimals. Brick Rate List continues to show two decimal places.
-  - `flutter analyze` and `flutter test` pass. Manual phone save/balance verification remains; no payment was written to the linked project. The phone was disconnected during the latest install attempt.
+  - Chrome preview rejected zero, amounts with more than 2 decimal digits, and amounts over the database limit.
+  - With owner approval, saved a Rs. 1.50 Cash payment dated 07/12/2026 with note `QA payment test` to `QA single`. Account showed billed Rs. 10,000, paid Rs. 1.50, balance Rs. 9,998.50; customer list reflected the same updated balance.
+  - Reloaded the app and reopened the account; the saved payment, notes, paid total and balance persisted.
+  - `flutter analyze`, full `flutter test` suite (60 tests), and `flutter build apk --debug` pass. Manual payment was tested in the Chrome preview, not on the phone.
 - [ ] 13. Filter customer account by date range.
 - [ ] 14. Bill PDF for a customer (date range): shop name, customer, rows, total, paid, balance.
 - [ ] 15. Share the bill PDF on WhatsApp (share sheet).
