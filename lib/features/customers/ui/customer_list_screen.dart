@@ -19,6 +19,7 @@ class CustomerListScreen extends ConsumerStatefulWidget {
     this.onAddDelivery,
     this.onOpenRateList,
     this.onOpenReports,
+    this.onOpenBackup,
     this.onOpenAccount,
   });
 
@@ -28,6 +29,7 @@ class CustomerListScreen extends ConsumerStatefulWidget {
   final Future<void> Function()? onAddDelivery;
   final Future<void> Function()? onOpenRateList;
   final Future<void> Function()? onOpenReports;
+  final Future<void> Function()? onOpenBackup;
   final Future<void> Function(CustomerBalance customer)? onOpenAccount;
 
   @override
@@ -106,6 +108,13 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
               tooltip: 'Reports',
               onPressed: widget.onOpenReports,
               icon: const Icon(Icons.assessment_outlined),
+            ),
+          if (widget.onOpenBackup != null)
+            IconButton(
+              key: const Key('openCsvBackupButton'),
+              tooltip: 'CSV backup',
+              onPressed: widget.onOpenBackup,
+              icon: const Icon(Icons.download_outlined),
             ),
           IconButton(
             tooltip: 'Log out',

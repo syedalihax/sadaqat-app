@@ -57,3 +57,14 @@ them at build time and do not commit personal phone numbers to the repository.
 Use the email and password created for your account in the Supabase dashboard.
 Public signup is disabled. The app keeps the session on the device until you
 log out.
+
+## CSV backup
+
+From the customer list, open **CSV backup** and choose **Export and share CSVs**.
+The app prepares separate, timestamped CSV files for profiles, customers,
+vehicles, items, item prices, brick marks, deliveries, and payments. Inactive
+rows and soft-deleted deliveries and payments are included. The export does not
+include login credentials or the derived `customer_balances` view.
+
+The files contain private customer and business information. Choose a trusted
+place in Android's share sheet and keep the backup secure.

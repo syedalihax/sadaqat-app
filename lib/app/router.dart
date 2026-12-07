@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/auth/ui/login_screen.dart';
 import '../features/bills/ui/customer_bill_preview_screen.dart';
+import '../features/backup/ui/csv_backup_screen.dart';
 import '../features/customers/data/customer_balance.dart';
 import '../features/customers/ui/customer_account_screen.dart';
 import '../features/customers/ui/customer_form_screen.dart';
@@ -55,6 +56,7 @@ class AppRouter {
             onAddDelivery: () => router.push<void>('/deliveries/new'),
             onOpenRateList: () => router.push<void>('/rates'),
             onOpenReports: () => router.push<void>('/reports'),
+            onOpenBackup: () => router.push<void>('/backup'),
             onAddCustomer: () => router.push<bool>('/customers/new'),
             onEditCustomer: (customer) => router.push<bool>(
               '/customers/${customer.id}/edit',
@@ -162,6 +164,10 @@ class AppRouter {
         GoRoute(
           path: '/reports',
           builder: (context, state) => const DeliveryReportScreen(),
+        ),
+        GoRoute(
+          path: '/backup',
+          builder: (context, state) => const CsvBackupScreen(),
         ),
         GoRoute(
           path: '/customers/:customerId/edit',

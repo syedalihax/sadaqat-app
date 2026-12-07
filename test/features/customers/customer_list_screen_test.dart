@@ -99,6 +99,33 @@ void main() {
     expect(reportsOpened, isTrue);
   });
 
+  testWidgets('opens the CSV backup screen from the customer list', (
+    WidgetTester tester,
+  ) async {
+    var backupOpened = false;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [activeCustomersProvider.overrideWith((ref) async => [])],
+        child: MaterialApp(
+          home: CustomerListScreen(
+            onSignOut: () async {},
+            onAddCustomer: () async => null,
+            onEditCustomer: (_) async => null,
+            onOpenBackup: () async {
+              backupOpened = true;
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('openCsvBackupButton')));
+    await tester.pump();
+
+    expect(backupOpened, isTrue);
+  });
+
   testWidgets('shows a loading state while customers are being fetched', (
     WidgetTester tester,
   ) async {
