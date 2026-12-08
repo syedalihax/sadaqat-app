@@ -82,6 +82,7 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
   - Implemented phone-private persistence for delivery and payment entries, stable UUIDs for idempotent retries, same-account-only sync, pending-count/manual retry, and automatic retries on app resume.
   - Added tests for queue serialization, stable-ID retry, account mismatch, server rejection, offline delivery/payment entry, storage failure, and manual retry. `flutter analyze` is clean; the full Flutter test suite passes; the configured debug APK builds and installs on the emulator.
   - Emulator manual testing is still blocked: the customer screen failed to load data and the delivery screen remained loading. The owner asked to shut down the Android emulator; no phone is connected. No cloud records were changed. Verify offline entry and later sync on a working Android device before marking this task done.
+  - Built the configured release APK, verified its signature, and deployed a public download page at https://sadaqat-app-download.vercel.app/. The page and APK endpoint return HTTP 200. This does not complete the pending on-device offline verification.
 - [ ] 20. Real-user test and bug fixes.
   - This is only family real-user testing and bug fixes, not a feature. The owner skipped it; testing was not performed and this task is not complete.
 

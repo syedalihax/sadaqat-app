@@ -80,3 +80,15 @@ syncs. Open the customer list while online, or reopen the app, and choose
 Pending entries sync only when the same account that saved them is signed in.
 Do not uninstall the app or clear its data before the entries sync; phone-only
 entries are not included in the CSV backup.
+
+## APK download page
+
+The public download page is https://sadaqat-app-download.vercel.app/ and its
+static source is in `download-site/`. After building a configured release APK,
+place it there as `app.apk` and deploy the folder with
+`vercel --cwd download-site --prod`. The page links directly to that file.
+Anyone with the URL can download the APK. Build-time Supabase and bill settings
+must be supplied locally; never commit the APK's local build settings or
+private contact details. The current Android release uses the project's debug
+signing configuration and is intended for direct family installation, not
+Google Play distribution.
