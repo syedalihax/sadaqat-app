@@ -85,6 +85,7 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
   - Built the configured release APK, verified its signature, and deployed a public download page at https://sadaqat-app-download.vercel.app/. The page and APK endpoint return HTTP 200. This does not complete the pending on-device offline verification.
 - [ ] 20. Real-user test and bug fixes.
   - This is only family real-user testing and bug fixes, not a feature. The owner skipped it; testing was not performed and this task is not complete.
+  - Prepared [family-phone-test-checklist.pdf](./family-phone-test-checklist.pdf) with 40 phone checks and 10 feedback questions. Family testing has not yet been performed.
 
 ## Milestone 4: Optional
 - [ ] 21. Import of old register data (format decided with owner).

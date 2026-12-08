@@ -92,3 +92,6 @@ must be supplied locally; never commit the APK's local build settings or
 private contact details. The current Android release uses the project's debug
 signing configuration and is intended for direct family installation, not
 Google Play distribution.
+
+Use [family-phone-test-checklist.pdf](./family-phone-test-checklist.pdf) to
+record family testing on Android phones.
