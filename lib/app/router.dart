@@ -64,6 +64,10 @@ class AppRouter {
             ),
             onOpenAccount: (customer) =>
                 router.push<void>('/customers/${customer.id}', extra: customer),
+            onAddPayment: (customer) => router.push<bool>(
+              '/customers/${customer.id}/payments/new',
+              extra: customer,
+            ),
           ),
         ),
         GoRoute(

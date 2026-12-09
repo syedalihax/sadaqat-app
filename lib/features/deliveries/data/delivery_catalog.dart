@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:decimal/decimal.dart';
 
 import '../../../core/money.dart';
@@ -29,6 +31,13 @@ class DeliveryItem {
 
     return DeliveryItem(id: id, name: name, kind: kind, isActive: isActive);
   }
+
+  Map<String, Object?> toMap() => {
+    'id': id,
+    'name': name,
+    'kind': kind,
+    'is_active': isActive,
+  };
 }
 
 class ItemPrice {
@@ -85,6 +94,17 @@ class ItemPrice {
       rediPerUnit: rediPerUnit == null ? null : parseMoney(rediPerUnit),
     );
   }
+
+  Map<String, Object?> toMap() => {
+    'id': id,
+    'item_id': itemId,
+    'unit': unit,
+    'rate': rate.toString(),
+    'asks_quantity': asksQuantity,
+    'sort_order': sortOrder,
+    'is_active': isActive,
+    'redi_per_unit': rediPerUnit?.toString(),
+  };
 }
 
 class DeliveryVehicle {
@@ -101,6 +121,8 @@ class DeliveryVehicle {
     }
     return DeliveryVehicle(id: id, name: name);
   }
+
+  Map<String, Object?> toMap() => {'id': id, 'name': name};
 }
 
 class BrickMark {
@@ -123,6 +145,12 @@ class BrickMark {
     }
     return BrickMark(id: id, name: name, isActive: isActive);
   }
+
+  Map<String, Object?> toMap() => {
+    'id': id,
+    'name': name,
+    'is_active': isActive,
+  };
 }
 
 class DeliveryCatalog {
@@ -137,4 +165,34 @@ class DeliveryCatalog {
   final List<ItemPrice> prices;
   final List<DeliveryVehicle> vehicles;
   final List<BrickMark> brickMarks;
+
+  factory DeliveryCatalog.fromJson(String json) {
+    final decoded = jsonDecode(json);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Invalid saved delivery options.');
+    }
+    List<T> parseRows<T>(String key, T Function(Map<String, dynamic>) parse) {
+      final rows = decoded[key];
+      if (rows is! List) {
+        throw const FormatException('Invalid saved delivery options.');
+      }
+      return rows
+          .map((row) => parse(Map<String, dynamic>.from(row as Map)))
+          .toList(growable: false);
+    }
+
+    return DeliveryCatalog(
+      items: parseRows('items', DeliveryItem.fromMap),
+      prices: parseRows('prices', ItemPrice.fromMap),
+      vehicles: parseRows('vehicles', DeliveryVehicle.fromMap),
+      brickMarks: parseRows('brick_marks', BrickMark.fromMap),
+    );
+  }
+
+  String toJson() => jsonEncode({
+    'items': items.map((item) => item.toMap()).toList(),
+    'prices': prices.map((price) => price.toMap()).toList(),
+    'vehicles': vehicles.map((vehicle) => vehicle.toMap()).toList(),
+    'brick_marks': brickMarks.map((mark) => mark.toMap()).toList(),
+  });
 }

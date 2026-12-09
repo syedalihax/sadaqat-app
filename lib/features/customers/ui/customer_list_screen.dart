@@ -3,12 +3,14 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthException, AuthRetryableFetchException;
 
 import '../../../core/money.dart';
 import '../../offline_queue/providers/pending_entry_providers.dart';
+import '../../deliveries/providers/delivery_providers.dart';
 import '../providers/customer_account_providers.dart';
 import '../data/customer_balance.dart';
 import '../providers/customer_providers.dart';
@@ -24,6 +26,7 @@ class CustomerListScreen extends ConsumerStatefulWidget {
     this.onOpenReports,
     this.onOpenBackup,
     this.onOpenAccount,
+    this.onAddPayment,
   });
 
   final Future<void> Function() onSignOut;
@@ -34,6 +37,7 @@ class CustomerListScreen extends ConsumerStatefulWidget {
   final Future<void> Function()? onOpenReports;
   final Future<void> Function()? onOpenBackup;
   final Future<void> Function(CustomerBalance customer)? onOpenAccount;
+  final Future<void> Function(CustomerBalance customer)? onAddPayment;
 
   @override
   ConsumerState<CustomerListScreen> createState() => _CustomerListScreenState();
@@ -44,6 +48,7 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen>
   final _searchController = TextEditingController();
   bool _isSigningOut = false;
   bool _isSyncingQueue = false;
+  bool _isRefreshingReferenceData = false;
   int _pendingEntryCount = 0;
   String? _pendingEntryMessage;
   String? _signOutError;
@@ -85,7 +90,8 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen>
       });
       ref.invalidate(pendingEntryCountProvider);
       if (result.syncedCount > 0) {
-        ref.invalidate(activeCustomersProvider);
+        await ref.read(customerListSnapshotProvider.notifier).refresh();
+        if (!mounted) return;
         ref.invalidate(customerAccountProvider);
         ref.invalidate(customerAccountDateRangeProvider);
       }
@@ -145,6 +151,27 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen>
     }
   }
 
+  Future<void> _refreshReferenceData() async {
+    setState(() => _isRefreshingReferenceData = true);
+    final customersRefreshed = await ref
+        .read(customerListSnapshotProvider.notifier)
+        .refresh();
+    final catalogRefreshed = await ref
+        .read(cachedDeliveryCatalogProvider.notifier)
+        .refresh();
+    if (!mounted) return;
+    setState(() => _isRefreshingReferenceData = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          customersRefreshed && catalogRefreshed
+              ? 'Customer and delivery data refreshed.'
+              : 'Could not refresh all data. Saved data is kept on this phone.',
+        ),
+      ),
+    );
+  }
+
   void _showSignOutError(String message) {
     if (mounted) {
       setState(() => _signOutError = message);
@@ -154,7 +181,7 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final customers = ref.watch(activeCustomersProvider);
+    final customers = ref.watch(customerListSnapshotProvider);
     final pendingEntryCount = ref
         .watch(pendingEntryCountProvider)
         .when(
@@ -194,6 +221,20 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen>
               onPressed: widget.onOpenBackup,
               icon: const Icon(Icons.download_outlined),
             ),
+          IconButton(
+            key: const Key('refreshReferenceDataButton'),
+            tooltip: 'Refresh customer and delivery data',
+            onPressed: _isRefreshingReferenceData
+                ? null
+                : _refreshReferenceData,
+            icon: _isRefreshingReferenceData
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.refresh),
+          ),
           IconButton(
             tooltip: 'Log out',
             onPressed: _isSigningOut ? null : _signOut,
@@ -290,7 +331,8 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen>
               child: customers.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (error, stackTrace) => _LoadError(
-                  onRetry: () => ref.invalidate(activeCustomersProvider),
+                  onRetry: () =>
+                      ref.read(customerListSnapshotProvider.notifier).refresh(),
                 ),
                 data: _buildCustomerList,
               ),
@@ -301,15 +343,21 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen>
     );
   }
 
-  Widget _buildCustomerList(List<CustomerBalance> customers) {
-    if (customers.isEmpty) {
-      return const Center(child: Text('No customers yet.'));
+  Widget _buildCustomerList(CustomerListSnapshot snapshot) {
+    if (snapshot.customers.isEmpty) {
+      return Center(
+        child: Text(
+          snapshot.isCached
+              ? 'No customers were in the saved copy.'
+              : 'No customers yet.',
+        ),
+      );
     }
 
     final query = _searchController.text.trim().toLowerCase();
     final filteredCustomers = query.isEmpty
-        ? customers
-        : customers
+        ? snapshot.customers
+        : snapshot.customers
               .where((customer) => customer.name.toLowerCase().contains(query))
               .toList(growable: false);
 
@@ -317,34 +365,56 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen>
       return const Center(child: Text('No matching customers.'));
     }
 
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-      itemCount: filteredCustomers.length,
-      separatorBuilder: (context, index) => const SizedBox(height: 8),
-      itemBuilder: (context, index) {
-        final customer = filteredCustomers[index];
-        return _CustomerCard(
-          customer: customer,
-          onOpenAccount: widget.onOpenAccount == null
-              ? null
-              : () => _openAccount(customer),
-          onEdit: () => _editCustomer(customer),
-        );
-      },
+    return Column(
+      children: [
+        if (snapshot.isCached)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+            child: Text(
+              'Offline copy · updated '
+              '${DateFormat('dd/MM/yyyy HH:mm').format(snapshot.updatedAt)}. '
+              'Balances are hidden until refreshed.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        Expanded(
+          child: ListView.separated(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            itemCount: filteredCustomers.length,
+            separatorBuilder: (context, index) => const SizedBox(height: 8),
+            itemBuilder: (context, index) {
+              final customer = filteredCustomers[index];
+              return _CustomerCard(
+                customer: customer,
+                showBalance: !snapshot.isCached,
+                onOpenAccount: snapshot.isCached || widget.onOpenAccount == null
+                    ? null
+                    : () => _openAccount(customer),
+                onAddPayment: widget.onAddPayment == null
+                    ? null
+                    : () => widget.onAddPayment!(customer),
+                onEdit: snapshot.isCached
+                    ? null
+                    : () => _editCustomer(customer),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 
   Future<void> _addCustomer() async {
     final saved = await widget.onAddCustomer();
     if (saved == true && mounted) {
-      ref.invalidate(activeCustomersProvider);
+      await ref.read(customerListSnapshotProvider.notifier).refresh();
     }
   }
 
   Future<void> _editCustomer(CustomerBalance customer) async {
     final saved = await widget.onEditCustomer(customer);
     if (saved == true && mounted) {
-      ref.invalidate(activeCustomersProvider);
+      await ref.read(customerListSnapshotProvider.notifier).refresh();
     }
   }
 
@@ -356,13 +426,17 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen>
 class _CustomerCard extends StatelessWidget {
   const _CustomerCard({
     required this.customer,
+    required this.showBalance,
     required this.onEdit,
     required this.onOpenAccount,
+    required this.onAddPayment,
   });
 
   final CustomerBalance customer;
-  final VoidCallback onEdit;
+  final bool showBalance;
+  final VoidCallback? onEdit;
   final VoidCallback? onOpenAccount;
+  final VoidCallback? onAddPayment;
 
   @override
   Widget build(BuildContext context) {
@@ -381,18 +455,27 @@ class _CustomerCard extends StatelessWidget {
                   children: [
                     Text(customer.name, style: theme.textTheme.titleLarge),
                     const SizedBox(height: 6),
-                    Text(
-                      'Balance: ${formatMoney(customer.balance)}',
-                      style: theme.textTheme.titleMedium,
-                    ),
+                    if (showBalance)
+                      Text(
+                        'Balance: ${formatMoney(customer.balance)}',
+                        style: theme.textTheme.titleMedium,
+                      ),
                   ],
                 ),
               ),
-              IconButton(
-                tooltip: 'Edit customer',
-                onPressed: onEdit,
-                icon: const Icon(Icons.edit_outlined),
-              ),
+              if (onAddPayment != null)
+                TextButton.icon(
+                  key: Key('offlinePayment-${customer.id}'),
+                  onPressed: onAddPayment,
+                  icon: const Icon(Icons.payments_outlined),
+                  label: const Text('Add payment'),
+                )
+              else if (onEdit != null)
+                IconButton(
+                  tooltip: 'Edit customer',
+                  onPressed: onEdit,
+                  icon: const Icon(Icons.edit_outlined),
+                ),
             ],
           ),
         ),
@@ -415,11 +498,15 @@ class _LoadError extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text(
-              'Could not load customers. Check your internet and try again.',
+              'Could not load customers or saved data. Check your internet and '
+              'refresh.',
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
-            ElevatedButton(onPressed: onRetry, child: const Text('Try again')),
+            ElevatedButton(
+              onPressed: onRetry,
+              child: const Text('Refresh data'),
+            ),
           ],
         ),
       ),

@@ -27,7 +27,13 @@ void main() {
       overrides: [
         deliveryRepositoryProvider.overrideWithValue(repository),
         deliveryCatalogProvider.overrideWith((ref) async => _catalog),
+        cachedDeliveryCatalogProvider.overrideWith(
+          () => _TestCachedCatalogNotifier(_catalog),
+        ),
         activeCustomersProvider.overrideWith((ref) async => [_customer]),
+        customerListSnapshotProvider.overrideWith(
+          _TestCustomerListNotifier.new,
+        ),
         customerAccountProvider(_customer.id).overrideWith((ref) async {
           accountFetches++;
           return CustomerAccount(
@@ -81,6 +87,26 @@ void main() {
     expect(find.text('Total from database: Rs. 2,500'), findsOneWidget);
     await container.read(customerAccountProvider(_customer.id).future);
     expect(accountFetches, 2);
+  });
+
+  test('delivery catalog cache round-trips rates and options', () {
+    final snapshot = CachedDeliveryCatalog(
+      catalog: _catalog,
+      updatedAt: DateTime.utc(2026, 12, 9, 10),
+      isCached: false,
+    );
+
+    final decoded = CachedDeliveryCatalog.fromJson(snapshot.toJson());
+
+    expect(decoded.isCached, isTrue);
+    expect(decoded.catalog.items.map((item) => item.name), [
+      'Ret',
+      'Brick',
+      'Kachra',
+    ]);
+    expect(decoded.catalog.prices[0].rate, Decimal.fromInt(300));
+    expect(decoded.catalog.prices[2].unit, 'double tractor');
+    expect(decoded.updatedAt.toUtc(), snapshot.updatedAt.toUtc());
   });
 
   testWidgets('saves two loads of 4000 bricks and shows database total', (
@@ -453,8 +479,14 @@ Future<void> _openDeliveryEntry(
         deliveryCatalogProvider.overrideWith(
           (ref) async => catalog ?? _catalog,
         ),
+        cachedDeliveryCatalogProvider.overrideWith(
+          () => _TestCachedCatalogNotifier(catalog ?? _catalog),
+        ),
         activeCustomersProvider.overrideWith(
           (ref) async => customers ?? [_customer],
+        ),
+        customerListSnapshotProvider.overrideWith(
+          _TestCustomerListNotifier.new,
         ),
         pendingEntryStorageProvider.overrideWithValue(
           storage ?? FakePendingEntryStorage(),
@@ -534,6 +566,31 @@ final _catalog = DeliveryCatalog(
   vehicles: const [],
   brickMarks: const [BrickMark(id: 'mark-nsr', name: 'NSR', isActive: true)],
 );
+
+class _TestCachedCatalogNotifier extends CachedDeliveryCatalogNotifier {
+  _TestCachedCatalogNotifier(this.catalog);
+
+  final DeliveryCatalog catalog;
+
+  @override
+  Future<CachedDeliveryCatalog> build() async => CachedDeliveryCatalog(
+    catalog: catalog,
+    updatedAt: DateTime(2026, 12, 9),
+    isCached: false,
+  );
+}
+
+class _TestCustomerListNotifier extends CustomerListNotifier {
+  @override
+  Future<CustomerListSnapshot> build() async => CustomerListSnapshot(
+    customers: [_customer],
+    updatedAt: DateTime(2026, 12, 9),
+    isCached: false,
+  );
+
+  @override
+  Future<bool> refresh() async => true;
+}
 
 class _FakeDeliveryRepository extends DeliveryRepository {
   _FakeDeliveryRepository({this.onSave}) : super(_createClient());

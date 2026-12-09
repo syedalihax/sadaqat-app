@@ -75,8 +75,10 @@ Each feature folder has: `data/` (Supabase calls and models), `providers/` (Rive
 
 ## 6. Offline
 
-- Version 1: online-first. If there is no internet, show a clear message and do not lose what the user typed.
-- Milestone 3: simple queue of pending entries on the phone, sent when internet returns. No complex sync or conflict merging unless the owner approves.
+- The customer list and delivery-entry options are cached on the phone after a successful fetch. Offline use shows the saved copy and its last update time; cached balances are hidden. The customer screen has a refresh button to fetch both datasets again.
+- New deliveries and payments can be queued on the phone and sent when internet returns. Customer account history and balances remain online-only.
+- If no saved copy exists and there is no internet, show a clear message instead of loading indefinitely. Do not lose what the user typed.
+- No complex sync or conflict merging unless the owner approves.
 
 ## 7. Errors and UX
 

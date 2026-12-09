@@ -1,12 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../data/offline_reference_data_store.dart';
 import '../data/pending_entry_store.dart';
 import '../data/pending_entry_sync_service.dart';
 
 final pendingEntryStorageProvider = Provider<PendingEntryStorage>(
   (ref) => const PendingEntryStore(),
 );
+
+final offlineReferenceDataStorageProvider =
+    Provider<OfflineReferenceDataStorage>(
+      (ref) => const OfflineReferenceDataStore(),
+    );
 
 final pendingEntryCountProvider = FutureProvider<int>(
   (ref) async => (await ref.watch(pendingEntryStorageProvider).load()).length,

@@ -8,6 +8,7 @@ import 'package:sadaqat_app/features/customers/data/customer_account.dart';
 import 'package:sadaqat_app/features/customers/data/customer_account_repository.dart';
 import 'package:sadaqat_app/features/customers/data/customer_balance.dart';
 import 'package:sadaqat_app/features/customers/providers/customer_account_providers.dart';
+import 'package:sadaqat_app/features/customers/providers/customer_providers.dart';
 import 'package:sadaqat_app/features/customers/ui/customer_account_screen.dart';
 import 'package:sadaqat_app/features/deliveries/data/delivery_repository.dart';
 import 'package:sadaqat_app/features/deliveries/providers/delivery_providers.dart';
@@ -52,6 +53,9 @@ void main() {
           return refreshedAccount.future;
         }),
         currentUserRoleProvider.overrideWith((ref) async => 'owner'),
+        customerListSnapshotProvider.overrideWith(
+          _TestCustomerListNotifier.new,
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -121,6 +125,9 @@ void main() {
           );
         }),
         currentUserRoleProvider.overrideWith((ref) async => 'owner'),
+        customerListSnapshotProvider.overrideWith(
+          _TestCustomerListNotifier.new,
+        ),
       ],
     );
     addTearDown(container.dispose);
@@ -292,6 +299,9 @@ Future<void> _openAccount(
           deliveryRepository ?? _FakeDeliveryRepository(),
         ),
         currentUserRoleProvider.overrideWith((ref) async => role),
+        customerListSnapshotProvider.overrideWith(
+          _TestCustomerListNotifier.new,
+        ),
       ],
       child: MaterialApp(
         home: CustomerAccountScreen(
@@ -345,6 +355,18 @@ final _customer = CustomerBalance(
   name: 'Ali Traders',
   balance: Decimal.parse('60000.00'),
 );
+
+class _TestCustomerListNotifier extends CustomerListNotifier {
+  @override
+  Future<CustomerListSnapshot> build() async => CustomerListSnapshot(
+    customers: [_customer],
+    updatedAt: DateTime(2026, 12, 9),
+    isCached: false,
+  );
+
+  @override
+  Future<bool> refresh() async => true;
+}
 
 class _FakeCustomerAccountRepository extends CustomerAccountRepository {
   _FakeCustomerAccountRepository(this.account) : super(_createClient());

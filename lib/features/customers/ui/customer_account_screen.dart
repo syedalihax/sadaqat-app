@@ -263,7 +263,7 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
     if (saved == true && mounted) {
       ref.invalidate(customerAccountProvider(widget.customer.id));
       ref.invalidate(customerAccountDateRangeProvider);
-      ref.invalidate(activeCustomersProvider);
+      await ref.read(customerListSnapshotProvider.notifier).refresh();
     }
   }
 
@@ -272,7 +272,7 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
     if (updated == true && mounted) {
       ref.invalidate(customerAccountProvider(widget.customer.id));
       ref.invalidate(customerAccountDateRangeProvider);
-      ref.invalidate(activeCustomersProvider);
+      await ref.read(customerListSnapshotProvider.notifier).refresh();
     }
   }
 
@@ -309,7 +309,7 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
           .softDeleteDelivery(delivery.id);
       ref.invalidate(customerAccountProvider(widget.customer.id));
       ref.invalidate(customerAccountDateRangeProvider);
-      ref.invalidate(activeCustomersProvider);
+      await ref.read(customerListSnapshotProvider.notifier).refresh();
     } on AuthRetryableFetchException {
       _showDeleteError('No internet connection. Try again.');
     } on SocketException {

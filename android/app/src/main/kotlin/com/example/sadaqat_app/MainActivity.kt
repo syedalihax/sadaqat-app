@@ -70,6 +70,72 @@ class MainActivity : FlutterActivity() {
                 }
             }
         }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.example.sadaqat_app/reference_data",
+        ).setMethodCallHandler { call, result ->
+            if (call.method !in setOf("load", "save")) {
+                result.notImplemented()
+                return@setMethodCallHandler
+            }
+
+            queueExecutor.execute {
+                try {
+                    val userId = call.argument<String>("user_id")
+                        ?: throw IllegalArgumentException("User id is required.")
+                    if (!userId.matches(
+                            Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"),
+                        )
+                    ) {
+                        throw IllegalArgumentException("Invalid user id.")
+                    }
+                    val key = call.argument<String>("key")
+                        ?: throw IllegalArgumentException("Cache key is required.")
+                    if (key !in setOf("customers", "delivery_catalog")) {
+                        throw IllegalArgumentException("Invalid cache key.")
+                    }
+                    val file = AtomicFile(File(filesDir, "reference_$userId.json"))
+                    val response = when (call.method) {
+                        "load" -> readReferenceData(file).optString(key, null)
+                        "save" -> {
+                            val value = call.argument<String>("value")
+                                ?: throw IllegalArgumentException("Cache value is required.")
+                            val data = readReferenceData(file)
+                            data.put(key, value)
+                            writeReferenceData(file, data)
+                            true
+                        }
+                        else -> null
+                    }
+                    runOnUiThread { result.success(response) }
+                } catch (error: IOException) {
+                    runOnUiThread {
+                        result.error(
+                            "reference_data_storage_failed",
+                            "Could not access locally saved reference data.",
+                            null,
+                        )
+                    }
+                } catch (error: JSONException) {
+                    runOnUiThread {
+                        result.error(
+                            "reference_data_invalid",
+                            "Locally saved reference data is invalid.",
+                            null,
+                        )
+                    }
+                } catch (error: IllegalArgumentException) {
+                    runOnUiThread {
+                        result.error(
+                            "reference_data_request_invalid",
+                            "The reference data request is invalid.",
+                            null,
+                        )
+                    }
+                }
+            }
+        }
     }
 
     override fun onDestroy() {
@@ -122,5 +188,23 @@ class MainActivity : FlutterActivity() {
         }
         if (removed) writeQueue(file, remaining)
         return true
+    }
+
+    private fun readReferenceData(file: AtomicFile): JSONObject {
+        if (!file.baseFile.exists()) return JSONObject()
+        return file.openRead().bufferedReader(Charsets.UTF_8).use {
+            JSONObject(it.readText())
+        }
+    }
+
+    private fun writeReferenceData(file: AtomicFile, data: JSONObject) {
+        val output = file.startWrite()
+        try {
+            output.write(data.toString().toByteArray(Charsets.UTF_8))
+            file.finishWrite(output)
+        } catch (error: IOException) {
+            file.failWrite(output)
+            throw error
+        }
     }
 }

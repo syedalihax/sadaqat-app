@@ -174,14 +174,14 @@ class _DeliveryEntryScreenState extends ConsumerState<DeliveryEntryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final catalog = ref.watch(deliveryCatalogProvider);
+    final catalog = ref.watch(cachedDeliveryCatalogProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Add delivery')),
       body: SafeArea(
         child: catalog.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, stackTrace) => _loadError(),
-          data: _buildForm,
+          data: (snapshot) => _buildForm(snapshot),
         ),
       ),
     );
@@ -200,8 +200,9 @@ class _DeliveryEntryScreenState extends ConsumerState<DeliveryEntryScreen> {
             ),
             const SizedBox(height: 16),
             ElevatedButton(
-              onPressed: () => ref.invalidate(deliveryCatalogProvider),
-              child: const Text('Try again'),
+              onPressed: () =>
+                  ref.read(cachedDeliveryCatalogProvider.notifier).refresh(),
+              child: const Text('Refresh data'),
             ),
           ],
         ),
@@ -209,13 +210,25 @@ class _DeliveryEntryScreenState extends ConsumerState<DeliveryEntryScreen> {
     );
   }
 
-  Widget _buildForm(DeliveryCatalog catalog) {
+  Widget _buildForm(CachedDeliveryCatalog snapshot) {
+    final catalog = snapshot.catalog;
     _catalog = catalog;
     final preview = _previewTotal;
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (snapshot.isCached)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(
+                'Using saved delivery options from '
+                '${DateFormat('dd/MM/yyyy HH:mm').format(snapshot.updatedAt)}. '
+                'Rates may have changed.',
+              ),
+            ),
+          ),
         _stepTitle('1. Loads'),
         TextField(
           key: const Key('deliveryLoadsField'),
@@ -778,7 +791,7 @@ class _DeliveryEntryScreenState extends ConsumerState<DeliveryEntryScreen> {
 
         final saved = await widget.onAddCustomer();
         if (saved != true || !mounted) return;
-        ref.invalidate(activeCustomersProvider);
+        await ref.read(customerListSnapshotProvider.notifier).refresh();
         setState(() => _isLoadingCustomers = true);
       }
     } on AuthRetryableFetchException {
@@ -903,7 +916,7 @@ class _DeliveryEntryScreenState extends ConsumerState<DeliveryEntryScreen> {
     try {
       if (_isBrick && _mark == _otherMark) {
         await repository.saveCustomBrickMark(mark!);
-        ref.invalidate(deliveryCatalogProvider);
+        await ref.read(cachedDeliveryCatalogProvider.notifier).refresh();
       }
       final total = await repository.saveDelivery(
         id: entryId,
@@ -919,7 +932,7 @@ class _DeliveryEntryScreenState extends ConsumerState<DeliveryEntryScreen> {
         variant: _variant,
         notes: _notesController.text,
       );
-      ref.invalidate(activeCustomersProvider);
+      await ref.read(customerListSnapshotProvider.notifier).refresh();
       ref.invalidate(customerAccountProvider(customer.id));
       if (!mounted) return;
       setState(() => _isSaving = false);
