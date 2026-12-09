@@ -1,6 +1,7 @@
 # AGENTS.md: Rules for all AI agents (Copilot, Antigravity, AI Studio, any other)
 
 This file is the shared rulebook. Read it, then PRD.md, ARCHITECTURE.md, DATABASE.md and TASKS.md before doing any work.
+Also read `VERSIONING.md`: all work through the existing APK release is Work Version 1. Assign each new task the next sequential work version, update the version history, and prefix its commit message with `Version N:`.
 
 ## Project in one paragraph
 Android app (Flutter + Supabase) for a family construction-material supply business. It replaces paper notebooks and registers: record each delivery once, then show the customer account, totals, balance and bill automatically. Users (father and uncle) are not tech-savvy. The app handles real money, so correctness matters more than speed.
