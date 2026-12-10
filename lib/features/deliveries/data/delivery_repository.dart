@@ -40,23 +40,6 @@ class DeliveryRepository {
     );
   }
 
-  Future<String> fetchCurrentUserRole() async {
-    final userId = _client.auth.currentUser?.id;
-    if (userId == null) {
-      throw StateError('A signed-in user is required.');
-    }
-    final row = await _client
-        .from('profiles')
-        .select('role')
-        .eq('id', userId)
-        .single();
-    final role = row['role'];
-    if (role is! String) {
-      throw const FormatException('Invalid profile role.');
-    }
-    return role;
-  }
-
   Future<Decimal?> fetchLastRate({
     required String customerId,
     required String itemId,
@@ -198,6 +181,16 @@ class DeliveryRepository {
         .from('deliveries')
         .update({'deleted_at': DateTime.now().toIso8601String()})
         .eq('id', id)
+        .select('id')
+        .single();
+  }
+
+  Future<void> restoreDelivery(String id) async {
+    await _client
+        .from('deliveries')
+        .update({'deleted_at': null})
+        .eq('id', id)
+        .not('deleted_at', 'is', null)
         .select('id')
         .single();
   }

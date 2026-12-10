@@ -4,10 +4,18 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Work Version 3, Phase 1 access foundation (in progress). The owner approved this limited scope; no remote Supabase push is authorized. V1 task 19 remains incomplete, with on-device offline verification still blocked.
-- V2 audit report: [docs/v2-planning/V1_AUDIT_REPORT.md](./docs/v2-planning/V1_AUDIT_REPORT.md). No V2 app code or database changes have been made.
+- Current task: Work Version 3, Phase 1 access foundation. Implementation, analyzer, all 104 Flutter tests, and debug APK build are complete; real-device and database-migration verification remain pending. The owner approved this limited scope; no remote Supabase push is authorized. V1 task 19 remains incomplete, with on-device offline verification still blocked.
+- V2 audit report: [docs/v2-planning/V1_AUDIT_REPORT.md](./docs/v2-planning/V1_AUDIT_REPORT.md). Phase 1 is the first V2 app and migration change; later phases have not started.
 - Known bugs: Android emulator sometimes renders or loads the customer screen incorrectly. The owner reports the app works correctly on the connected CPH2127 Android phone. Customer account totals show a loading state during refresh instead of briefly displaying cached totals.
 - Notes for next agent: Task 11 and 16 family testing were deferred by the owner and remain open, not done. Task 20 is only real-user testing; the owner skipped it, so record it as skipped, not completed. Task 21 import is not needed: keep pre-2027 records in the paper registers and start recording new data in the app in 2027. The owner requested a reminder with a note for selected customers only; this is not implemented. Task 12 is complete. A single approved QA payment of Rs. 1.50 remains on QA single in the linked project; its displayed balance is now Rs. 9,998.50.
+
+### Work Version 3 checkpoint
+- All signed-in users can edit rates and brick marks, and soft-delete or restore deliveries. Hard deletes remain owner-only; anonymous access is unchanged.
+- Added a removed-deliveries list and restore action to customer accounts. Normal account totals and delivery lists continue to exclude soft-deleted rows.
+- Added additive migration `20261210124337_equal_authenticated_business_access.sql`; it has not been applied to local or remote Supabase. Do not push it remotely without the owner's separate approval.
+- Checks: `flutter analyze` passed; all 104 `flutter test` tests passed; `flutter build apk --debug` succeeded.
+- Hands-on Android verification is still pending. No phone was connected; the available emulator was not started because the owner had previously asked to shut it down.
+- Next: complete migration and Android verification when the required database approval and device access are available. Keep Work Version 3 open until then; do not begin the next V2 phase.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
@@ -25,10 +33,12 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 - [x] 9a. Add and apply pricing/delivery migration; update DATABASE.md.
 - [x] 9b. Build the step-by-step delivery entry flow from PRICING.md, including customer search/add, delivery details, and database-returned total.
 - [x] 9c. Build the owner-editable Rate List; staff can view but cannot edit rates or marks.
+  - This initial owner-only access was superseded by Work Version 3, Phase 1: all authenticated users now have normal rate and mark edit access.
 - [x] 9d. Verify examples on an Android emulator or phone: 2 x 4000 bricks x 20 = 160,000; 2 loads of single-tractor ret = 11,000; 12 redi zarang = 3,600; kachra double tractor = 2,500. Automated tests cover the calculations; manual device verification remains.
   - Done when: entry takes 30 seconds or less, invalid input is rejected, large and decimal numbers work, and the feature is used on Android.
 - [x] 10. Customer account screen: all deliveries (newest first), total billed, total paid, balance. Soft delete and edit of a delivery.
   - Account screen, database-sourced totals, delivery edit, and owner-only soft delete implemented. The owner approved QA records for verification.
+  - Work Version 3, Phase 1 supersedes the owner-only restriction; authenticated users now have soft-delete and restore access.
   - Web preview checks against the linked project: `Syed haji` showed Rs. 5,000 billed, Rs. 0 paid, Rs. 5,000 balance, matching one Rs. 5,000 delivery; `QA single` showed Rs. 10,000 billed/balance, matching four Rs. 2,500 deliveries; `qA empty` showed zero totals and no deliveries.
   - Added two approved QA deliveries to `QA single` (Kachra, double tractor, one load, Rs. 2,500 each, dated 04/12/2026 and 03/12/2026) to verify refreshed totals and newest-first ordering. The owner later removed the QA customers after completing phone tests.
   - Found that cached account totals remained visible while the invalidated provider fetched fresh data. The account now shows a loading state during refresh; widget regression tests cover hiding old totals until fresh data arrives.

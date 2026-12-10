@@ -44,7 +44,8 @@ class CustomerAccountScreen extends ConsumerStatefulWidget {
 }
 
 class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
-  bool _isDeleting = false;
+  bool _isUpdatingDelivery = false;
+  bool _showRemovedDeliveries = false;
   String? _deleteError;
   DateTimeRange? _dateRange;
 
@@ -62,7 +63,6 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
               ),
             ),
           );
-    final role = ref.watch(currentUserRoleProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.customer.name),
@@ -89,12 +89,7 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
         loading: () => const Center(child: CircularProgressIndicator()),
         skipLoadingOnRefresh: false,
         error: (error, stackTrace) => _loadError(),
-        data: (value) => role.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, stackTrace) => _loadError(),
-          data: (userRole) =>
-              _buildAccount(value, isOwner: userRole == 'owner'),
-        ),
+        data: _buildAccount,
       ),
     );
   }
@@ -114,7 +109,6 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
             ElevatedButton(
               onPressed: () {
                 ref.invalidate(customerAccountProvider(widget.customer.id));
-                ref.invalidate(currentUserRoleProvider);
               },
               child: const Text('Try again'),
             ),
@@ -124,7 +118,7 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
     );
   }
 
-  Widget _buildAccount(CustomerAccount account, {required bool isOwner}) {
+  Widget _buildAccount(CustomerAccount account) {
     return Column(
       children: [
         _buildDateRangeControls(),
@@ -189,17 +183,84 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
                 ...account.deliveries.map(
                   (delivery) => _DeliveryCard(
                     delivery: delivery,
-                    isOwner: isOwner,
-                    isBusy: _isDeleting,
+                    isBusy: _isUpdatingDelivery,
                     onEdit: () => _editDelivery(delivery),
                     onDelete: () => _deleteDelivery(delivery),
                   ),
                 ),
+              const SizedBox(height: 12),
+              TextButton.icon(
+                key: const Key('toggleRemovedDeliveriesButton'),
+                onPressed: () {
+                  setState(() {
+                    _showRemovedDeliveries = !_showRemovedDeliveries;
+                  });
+                  if (_showRemovedDeliveries) {
+                    ref.invalidate(
+                      removedCustomerDeliveriesProvider(widget.customer.id),
+                    );
+                  }
+                },
+                icon: Icon(
+                  _showRemovedDeliveries
+                      ? Icons.expand_less
+                      : Icons.restore_from_trash_outlined,
+                ),
+                label: Text(
+                  _showRemovedDeliveries
+                      ? 'Hide removed deliveries'
+                      : 'Removed deliveries',
+                ),
+              ),
+              if (_showRemovedDeliveries) _buildRemovedDeliveries(),
             ],
           ),
         ),
       ],
     );
+  }
+
+  Widget _buildRemovedDeliveries() {
+    final provider = removedCustomerDeliveriesProvider(widget.customer.id);
+    return ref
+        .watch(provider)
+        .when(
+          loading: () => const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+          error: (error, stackTrace) => Column(
+            children: [
+              const Text(
+                'Could not load removed deliveries. Check your internet.',
+              ),
+              TextButton(
+                key: const Key('retryRemovedDeliveriesButton'),
+                onPressed: () => ref.invalidate(provider),
+                child: const Text('Try again'),
+              ),
+            ],
+          ),
+          data: (deliveries) {
+            if (deliveries.isEmpty) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text('No removed deliveries.'),
+              );
+            }
+            return Column(
+              children: deliveries
+                  .map(
+                    (delivery) => _RemovedDeliveryCard(
+                      delivery: delivery,
+                      isBusy: _isUpdatingDelivery,
+                      onRestore: () => _restoreDelivery(delivery),
+                    ),
+                  )
+                  .toList(growable: false),
+            );
+          },
+        );
   }
 
   Widget _buildDateRangeControls() {
@@ -282,7 +343,7 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Remove this delivery?'),
         content: const Text(
-          'It will no longer appear in this account. The owner can restore it.',
+          'It will no longer appear in this account. You can restore it later from Removed deliveries.',
         ),
         actions: [
           TextButton(
@@ -300,7 +361,7 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
     if (confirmed != true || !mounted) return;
 
     setState(() {
-      _isDeleting = true;
+      _isUpdatingDelivery = true;
       _deleteError = null;
     });
     try {
@@ -309,6 +370,7 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
           .softDeleteDelivery(delivery.id);
       ref.invalidate(customerAccountProvider(widget.customer.id));
       ref.invalidate(customerAccountDateRangeProvider);
+      ref.invalidate(removedCustomerDeliveriesProvider(widget.customer.id));
       await ref.read(customerListSnapshotProvider.notifier).refresh();
     } on AuthRetryableFetchException {
       _showDeleteError('No internet connection. Try again.');
@@ -321,7 +383,33 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
         'Could not remove delivery. Check your internet and try again.',
       );
     } finally {
-      if (mounted) setState(() => _isDeleting = false);
+      if (mounted) setState(() => _isUpdatingDelivery = false);
+    }
+  }
+
+  Future<void> _restoreDelivery(CustomerAccountDelivery delivery) async {
+    setState(() {
+      _isUpdatingDelivery = true;
+      _deleteError = null;
+    });
+    try {
+      await ref.read(deliveryRepositoryProvider).restoreDelivery(delivery.id);
+      ref.invalidate(customerAccountProvider(widget.customer.id));
+      ref.invalidate(customerAccountDateRangeProvider);
+      ref.invalidate(removedCustomerDeliveriesProvider(widget.customer.id));
+      await ref.read(customerListSnapshotProvider.notifier).refresh();
+    } on AuthRetryableFetchException {
+      _showDeleteError('No internet connection. Try again.');
+    } on SocketException {
+      _showDeleteError('No internet connection. Try again.');
+    } on TimeoutException {
+      _showDeleteError('Restoring the delivery took too long. Try again.');
+    } on PostgrestException {
+      _showDeleteError(
+        'Could not restore delivery. Check your internet and try again.',
+      );
+    } finally {
+      if (mounted) setState(() => _isUpdatingDelivery = false);
     }
   }
 
@@ -385,14 +473,12 @@ class _AccountTotal extends StatelessWidget {
 class _DeliveryCard extends StatelessWidget {
   const _DeliveryCard({
     required this.delivery,
-    required this.isOwner,
     required this.isBusy,
     required this.onEdit,
     required this.onDelete,
   });
 
   final CustomerAccountDelivery delivery;
-  final bool isOwner;
   final bool isBusy;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -446,16 +532,46 @@ class _DeliveryCard extends StatelessWidget {
                   onPressed: isBusy ? null : onEdit,
                   icon: const Icon(Icons.edit_outlined),
                 ),
-                if (isOwner)
-                  IconButton(
-                    key: Key('deleteDelivery${delivery.id}'),
-                    tooltip: 'Remove delivery',
-                    onPressed: isBusy ? null : onDelete,
-                    icon: const Icon(Icons.delete_outline),
-                  ),
+                IconButton(
+                  key: Key('deleteDelivery${delivery.id}'),
+                  tooltip: 'Remove delivery',
+                  onPressed: isBusy ? null : onDelete,
+                  icon: const Icon(Icons.delete_outline),
+                ),
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _RemovedDeliveryCard extends StatelessWidget {
+  const _RemovedDeliveryCard({
+    required this.delivery,
+    required this.isBusy,
+    required this.onRestore,
+  });
+
+  final CustomerAccountDelivery delivery;
+  final bool isBusy;
+  final VoidCallback onRestore;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: ListTile(
+        title: Text(delivery.itemName),
+        subtitle: Text(
+          '${DateFormat('dd/MM/yyyy').format(delivery.deliveryDate)} · '
+          '${delivery.loads} loads · ${formatMoney(delivery.total)}',
+        ),
+        trailing: IconButton(
+          key: Key('restoreDelivery${delivery.id}'),
+          tooltip: 'Restore delivery',
+          onPressed: isBusy ? null : onRestore,
+          icon: const Icon(Icons.restore),
         ),
       ),
     );

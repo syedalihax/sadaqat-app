@@ -24,27 +24,20 @@ class _RateListScreenState extends ConsumerState<RateListScreen> {
   @override
   Widget build(BuildContext context) {
     final catalog = ref.watch(deliveryCatalogProvider);
-    final role = ref.watch(currentUserRoleProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Rate list')),
       body: catalog.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stackTrace) => _loadError(),
-        data: (data) => role.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, stackTrace) => _loadError(),
-          data: (userRole) => _buildList(data, isOwner: userRole == 'owner'),
-        ),
+        data: _buildList,
       ),
-      floatingActionButton: role.asData?.value == 'owner'
-          ? FloatingActionButton.extended(
-              key: const Key('addMeasureButton'),
-              onPressed: _isSaving ? null : _addMeasure,
-              icon: const Icon(Icons.add),
-              label: const Text('Add measure'),
-            )
-          : null,
+      floatingActionButton: FloatingActionButton.extended(
+        key: const Key('addMeasureButton'),
+        onPressed: _isSaving ? null : _addMeasure,
+        icon: const Icon(Icons.add),
+        label: const Text('Add measure'),
+      ),
     );
   }
 
@@ -63,7 +56,6 @@ class _RateListScreenState extends ConsumerState<RateListScreen> {
             ElevatedButton(
               onPressed: () {
                 ref.invalidate(deliveryCatalogProvider);
-                ref.invalidate(currentUserRoleProvider);
               },
               child: const Text('Try again'),
             ),
@@ -73,16 +65,11 @@ class _RateListScreenState extends ConsumerState<RateListScreen> {
     );
   }
 
-  Widget _buildList(DeliveryCatalog catalog, {required bool isOwner}) {
+  Widget _buildList(DeliveryCatalog catalog) {
     final activeItems = catalog.items.where((item) => item.isActive);
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
       children: [
-        if (!isOwner)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 12),
-            child: Text('Only the owner can change rates and marks.'),
-          ),
         ...activeItems.map((item) {
           final prices = catalog.prices
               .where((price) => price.itemId == item.id)
@@ -106,7 +93,6 @@ class _RateListScreenState extends ConsumerState<RateListScreen> {
                     (price) => _PriceTile(
                       price: price,
                       showZeroDecimals: item.name == 'Brick',
-                      isOwner: isOwner,
                       onEdit: () => _editRate(price),
                       onToggle: (active) => _setPriceActive(price, active),
                     ),
@@ -132,26 +118,23 @@ class _RateListScreenState extends ConsumerState<RateListScreen> {
                     contentPadding: EdgeInsets.zero,
                     title: Text(mark.name),
                     subtitle: mark.isActive ? null : const Text('Inactive'),
-                    trailing: isOwner
-                        ? Switch(
-                            value: mark.isActive,
-                            onChanged: _isSaving
-                                ? null
-                                : (active) => _setMarkActive(mark, active),
-                          )
-                        : null,
-                  ),
-                ),
-                if (isOwner)
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: TextButton.icon(
-                      key: const Key('addBrickMarkButton'),
-                      onPressed: _isSaving ? null : _addBrickMark,
-                      icon: const Icon(Icons.add),
-                      label: const Text('Add brick mark'),
+                    trailing: Switch(
+                      value: mark.isActive,
+                      onChanged: _isSaving
+                          ? null
+                          : (active) => _setMarkActive(mark, active),
                     ),
                   ),
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    key: const Key('addBrickMarkButton'),
+                    onPressed: _isSaving ? null : _addBrickMark,
+                    icon: const Icon(Icons.add),
+                    label: const Text('Add brick mark'),
+                  ),
+                ),
               ],
             ),
           ),
@@ -288,14 +271,12 @@ class _PriceTile extends StatelessWidget {
   const _PriceTile({
     required this.price,
     required this.showZeroDecimals,
-    required this.isOwner,
     required this.onEdit,
     required this.onToggle,
   });
 
   final ItemPrice price;
   final bool showZeroDecimals;
-  final bool isOwner;
   final VoidCallback onEdit;
   final ValueChanged<bool> onToggle;
 
@@ -307,19 +288,17 @@ class _PriceTile extends StatelessWidget {
       subtitle: Text(
         '${formatMoney(price.rate, showZeroDecimals: showZeroDecimals)}${price.isActive ? '' : ' · Inactive'}',
       ),
-      trailing: isOwner
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  tooltip: 'Edit ${price.unit} rate',
-                  onPressed: onEdit,
-                  icon: const Icon(Icons.edit_outlined),
-                ),
-                Switch(value: price.isActive, onChanged: onToggle),
-              ],
-            )
-          : null,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: 'Edit ${price.unit} rate',
+            onPressed: onEdit,
+            icon: const Icon(Icons.edit_outlined),
+          ),
+          Switch(value: price.isActive, onChanged: onToggle),
+        ],
+      ),
     );
   }
 }

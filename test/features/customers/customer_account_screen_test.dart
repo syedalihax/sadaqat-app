@@ -52,7 +52,6 @@ void main() {
           if (fetchCount == 1) return _account();
           return refreshedAccount.future;
         }),
-        currentUserRoleProvider.overrideWith((ref) async => 'owner'),
         customerListSnapshotProvider.overrideWith(
           _TestCustomerListNotifier.new,
         ),
@@ -124,7 +123,6 @@ void main() {
             ],
           );
         }),
-        currentUserRoleProvider.overrideWith((ref) async => 'owner'),
         customerListSnapshotProvider.overrideWith(
           _TestCustomerListNotifier.new,
         ),
@@ -226,12 +224,12 @@ void main() {
     expect(selectedRange, isNull);
   });
 
-  testWidgets('only owner sees the delivery soft-delete action', (
+  testWidgets('authenticated users can see the delivery soft-delete action', (
     WidgetTester tester,
   ) async {
-    await _openAccount(tester, account: _account(), role: 'staff');
+    await _openAccount(tester, account: _account());
 
-    expect(find.byKey(const Key('deleteDeliverynewer')), findsNothing);
+    expect(find.byKey(const Key('deleteDeliverynewer')), findsOneWidget);
     expect(find.byKey(const Key('editDeliverynewer')), findsOneWidget);
   });
 
@@ -252,14 +250,13 @@ void main() {
     expect(find.text('Rs. 0'), findsNWidgets(3));
   });
 
-  testWidgets('owner confirms a soft delete before calling repository', (
+  testWidgets('authenticated user confirms a soft delete before saving', (
     WidgetTester tester,
   ) async {
     final repository = _FakeDeliveryRepository();
     await _openAccount(
       tester,
       account: _account(),
-      role: 'owner',
       deliveryRepository: repository,
     );
 
@@ -275,13 +272,50 @@ void main() {
 
     expect(repository.deletedId, 'newer');
   });
+
+  testWidgets('authenticated user can restore a removed delivery', (
+    WidgetTester tester,
+  ) async {
+    final repository = _FakeDeliveryRepository();
+    await _openAccount(
+      tester,
+      account: _account(),
+      deliveryRepository: repository,
+      removedDeliveries: [_removedDelivery()],
+    );
+
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('toggleRemovedDeliveriesButton')),
+      100,
+    );
+    await tester.tap(find.byKey(const Key('toggleRemovedDeliveriesButton')));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('restoreDeliveryremoved')),
+      100,
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, -180));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('restoreDeliveryremoved')), findsOneWidget);
+    expect(
+      tester
+          .widget<IconButton>(find.byKey(const Key('restoreDeliveryremoved')))
+          .onPressed,
+      isNotNull,
+    );
+
+    await tester.tap(find.byKey(const Key('restoreDeliveryremoved')));
+    await tester.pumpAndSettle();
+
+    expect(repository.restoredId, 'removed');
+  });
 }
 
 Future<void> _openAccount(
   WidgetTester tester, {
   required CustomerAccount account,
-  String role = 'owner',
   _FakeDeliveryRepository? deliveryRepository,
+  List<CustomerAccountDelivery> removedDeliveries = const [],
   Future<bool?> Function(CustomerBalance customer)? onAddPayment,
   Future<void> Function(
     CustomerAccount account,
@@ -298,7 +332,8 @@ Future<void> _openAccount(
         deliveryRepositoryProvider.overrideWithValue(
           deliveryRepository ?? _FakeDeliveryRepository(),
         ),
-        currentUserRoleProvider.overrideWith((ref) async => role),
+        removedCustomerDeliveriesProvider(_customer.id)
+            .overrideWith((ref) async => removedDeliveries),
         customerListSnapshotProvider.overrideWith(
           _TestCustomerListNotifier.new,
         ),
@@ -350,6 +385,18 @@ CustomerAccount _account({List<CustomerPayment> payments = const []}) =>
       ],
     );
 
+CustomerAccountDelivery _removedDelivery() => CustomerAccountDelivery(
+  id: 'removed',
+  deliveryDate: DateTime(2026, 12, 4),
+  itemId: 'item-brick',
+  itemName: 'Brick',
+  loads: 1,
+  quantity: Decimal.fromInt(1000),
+  unit: 'brick',
+  rate: Decimal.fromInt(20),
+  total: Decimal.fromInt(20000),
+);
+
 final _customer = CustomerBalance(
   id: 'customer-1',
   name: 'Ali Traders',
@@ -393,10 +440,16 @@ class _FakeDeliveryRepository extends DeliveryRepository {
   _FakeDeliveryRepository() : super(_createClient());
 
   String? deletedId;
+  String? restoredId;
 
   @override
   Future<void> softDeleteDelivery(String id) async {
     deletedId = id;
+  }
+
+  @override
+  Future<void> restoreDelivery(String id) async {
+    restoredId = id;
   }
 }
 

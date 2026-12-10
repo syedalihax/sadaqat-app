@@ -17,6 +17,16 @@ final customerAccountProvider = FutureProvider.family<CustomerAccount, String>((
   return ref.watch(customerAccountRepositoryProvider).fetchAccount(customerId);
 }, retry: (retryCount, error) => null);
 
+final removedCustomerDeliveriesProvider =
+    FutureProvider.family<List<CustomerAccountDelivery>, String>((
+      ref,
+      customerId,
+    ) {
+      return ref
+          .watch(customerAccountRepositoryProvider)
+          .fetchRemovedDeliveries(customerId);
+    }, retry: (retryCount, error) => null);
+
 final customerAccountDateRangeProvider =
     FutureProvider.family<CustomerAccount, CustomerAccountDateRange>((
       ref,

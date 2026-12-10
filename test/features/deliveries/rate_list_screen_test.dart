@@ -9,11 +9,11 @@ import 'package:sadaqat_app/features/deliveries/ui/rate_list_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
-  testWidgets('owner can edit a rate with decimal precision', (
+  testWidgets('authenticated user can edit a rate with decimal precision', (
     WidgetTester tester,
   ) async {
     final repository = _FakeDeliveryRepository();
-    await _openRateList(tester, repository, role: 'owner');
+    await _openRateList(tester, repository);
 
     await tester.tap(find.byTooltip('Edit single tractor rate'));
     await tester.pumpAndSettle();
@@ -25,34 +25,35 @@ void main() {
     expect(repository.updatedRate, Decimal.parse('5500.5'));
   });
 
-  testWidgets('staff can view rates but cannot edit them', (
+  testWidgets('authenticated users can edit rates and marks', (
     WidgetTester tester,
   ) async {
     final repository = _FakeDeliveryRepository();
-    await _openRateList(tester, repository, role: 'staff');
+    await _openRateList(tester, repository);
 
     expect(find.text('Rs. 5,500'), findsOneWidget);
     expect(find.text('Rs. 20.00'), findsOneWidget);
-    expect(
-      find.text('Only the owner can change rates and marks.'),
-      findsOneWidget,
-    );
-    expect(find.byTooltip('Edit single tractor rate'), findsNothing);
-    expect(find.byKey(const Key('addMeasureButton')), findsNothing);
+    expect(find.byTooltip('Edit single tractor rate'), findsOneWidget);
+    expect(find.byKey(const Key('addMeasureButton')), findsOneWidget);
+    expect(find.byKey(const Key('addBrickMarkButton')), findsOneWidget);
+    expect(find.byType(Switch), findsNWidgets(3));
+
+    await tester.tap(find.byType(Switch).last);
+    await tester.pumpAndSettle();
+    expect(repository.updatedMarkId, 'mark-1');
+    expect(repository.markIsActive, isFalse);
   });
 }
 
 Future<void> _openRateList(
   WidgetTester tester,
-  DeliveryRepository repository, {
-  required String role,
-}) async {
+  DeliveryRepository repository,
+) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         deliveryRepositoryProvider.overrideWithValue(repository),
         deliveryCatalogProvider.overrideWith((ref) async => _catalog),
-        currentUserRoleProvider.overrideWith((ref) async => role),
       ],
       child: const MaterialApp(home: RateListScreen()),
     ),
@@ -86,7 +87,7 @@ final _catalog = DeliveryCatalog(
     ),
   ],
   vehicles: const [],
-  brickMarks: const [],
+  brickMarks: const [BrickMark(id: 'mark-1', name: 'NSR', isActive: true)],
 );
 
 class _FakeDeliveryRepository extends DeliveryRepository {
@@ -103,10 +104,18 @@ class _FakeDeliveryRepository extends DeliveryRepository {
 
   String? updatedPriceId;
   Decimal? updatedRate;
+  String? updatedMarkId;
+  bool? markIsActive;
 
   @override
   Future<void> updateRate(String priceId, Decimal rate) async {
     updatedPriceId = priceId;
     updatedRate = rate;
+  }
+
+  @override
+  Future<void> setBrickMarkActive(String markId, bool isActive) async {
+    updatedMarkId = markId;
+    markIsActive = isActive;
   }
 }

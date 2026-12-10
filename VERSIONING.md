@@ -46,9 +46,11 @@ testing also remains outstanding; see `TASKS.md`.
 ### Work Version 3 - Equal access foundation (in progress)
 
 - Owner approved the Phase 1 scope: make normal rate/mark editing and delivery soft-delete/restore available to all authenticated users.
-- Preserve authentication, creator/timestamp metadata, anonymous denial, and owner-only hard deletes.
-- Add a new local migration and matching Flutter/UI tests. Do not push it to the remote database without separate approval.
-- Verification results will be added when this task is complete.
+- Added authenticated insert/update policies for item prices and update access for brick marks. Removed the owner-only delivery soft-delete trigger; existing owner-only hard-delete policies and anonymous denial are unchanged.
+- Removed app role gates, added a removed-deliveries view and restore action, and kept active account totals/lists free of soft-deleted records.
+- Added `20261210124337_equal_authenticated_business_access.sql`; it has not been applied locally or remotely. No remote push was performed.
+- Verification: `flutter analyze` passed; all 104 Flutter tests passed; `flutter build apk --debug` succeeded.
+- Still pending: apply and verify the migration when approved, then use the feature on an Android device. No Android device was connected; the available emulator was not started due the owner's earlier request to shut it down. Keep this work version in progress until hands-on verification is completed.
 
 ### Next
 

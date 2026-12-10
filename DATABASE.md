@@ -6,6 +6,8 @@ flow changes are in `20261205000000_pricing_and_delivery_flow.sql`. Owner-only
 delivery soft-delete enforcement is in
 `20261206000000_owner_only_delivery_soft_delete.sql`; customer account date-range
 totals are defined in `20261207000000_customer_account_date_range_totals.sql`.
+Equal authenticated access to rate/mark maintenance and delivery soft-delete/
+restore is defined in `20261210124337_equal_authenticated_business_access.sql`.
 
 ## Rules for changing the database
 
@@ -37,13 +39,13 @@ One row per login user (created automatically when a user is created in Supabase
 Current pre-fill rates for each item and measure. Editing a rate affects new
 deliveries only; the used rate is stored on the delivery.
 - `id`, `item_id`, `unit`, `rate`, `redi_per_unit`, `asks_quantity`, `sort_order`, `is_active`, `created_at`, `updated_at`
-- Owner-only insert/update/delete; logged-in users can read active and inactive rows.
+- Logged-in users can read, insert, and update; hard delete remains owner-only.
 - Seeded measures and rates are documented in `PRICING.md`.
 
 ### brick_marks
 Factory marks shown during brick delivery entry.
 - `id`, `name` (unique, uppercase and trimmed), `is_active`, `created_at`
-- Logged-in users can read and add marks. Only the owner can edit or hard-delete them.
+- Logged-in users can read, add, and edit marks; hard delete remains owner-only.
 
 ### deliveries (one row = one load delivered)
 - `id`, `delivery_date`, `customer_id`, `vehicle_id`, `item_id`
@@ -94,13 +96,19 @@ items 1---* item_prices
 | Table | Read | Insert | Update | Delete (hard) |
 |---|---|---|---|---|
 | customers, vehicles, items, deliveries, payments | logged-in users | logged-in users | logged-in users | owner only |
-| item_prices | logged-in users | owner only | owner only | owner only |
-| brick_marks | logged-in users | logged-in users | owner only | owner only |
+| item_prices | logged-in users | logged-in users | logged-in users | owner only |
+| brick_marks | logged-in users | logged-in users | logged-in users | owner only |
 | profiles | logged-in users | automatic (trigger) | owner only | n/a |
 
 Logged-out users (anon) can access nothing.
 In the app, "delete" on a delivery or payment means setting `deleted_at = now()` (soft delete). Hard delete is not used by the app.
-Delivery soft-delete and restore are owner-only; migration `20261206000000_owner_only_delivery_soft_delete.sql` enforces this rule.
+All authenticated business users can soft-delete and restore deliveries. Soft-deleted
+deliveries are excluded from customer balances and normal account delivery lists;
+authenticated users can view and restore them from the customer account. Hard
+deletes remain owner-only. Migration
+`20261210124337_equal_authenticated_business_access.sql` removes the earlier
+owner-only soft-delete trigger and widens rate/mark write policies; it does not
+change anonymous access or hard-delete policies.
 
 ## Example queries (Supabase Flutter)
 

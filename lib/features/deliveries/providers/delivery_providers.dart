@@ -131,8 +131,3 @@ class CachedDeliveryCatalogNotifier
     return userId;
   }
 }
-
-final currentUserRoleProvider = FutureProvider<String>(
-  (ref) => ref.watch(deliveryRepositoryProvider).fetchCurrentUserRole(),
-  retry: (retryCount, error) => null,
-);

@@ -77,6 +77,22 @@ class CustomerAccountRepository {
     return CustomerAccount.fromMap(summary, deliveries, payments: payments);
   }
 
+  Future<List<CustomerAccountDelivery>> fetchRemovedDeliveries(
+    String customerId,
+  ) async {
+    final rows = await _client
+        .from('deliveries')
+        .select(
+          'id,delivery_date,item_id,loads,quantity,unit,rate,total,'
+          'vehicle_id,mark,variant,notes,items(name),vehicles(name)',
+        )
+        .eq('customer_id', customerId)
+        .not('deleted_at', 'is', null)
+        .order('delivery_date', ascending: false)
+        .order('created_at', ascending: false);
+    return rows.map(CustomerAccountDelivery.fromMap).toList(growable: false);
+  }
+
   Future<Map<String, dynamic>> _fetchDateRangeSummary(
     Map<String, dynamic> customerSummary,
     String customerId,
