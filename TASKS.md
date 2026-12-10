@@ -4,7 +4,7 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Work Version 3, Phase 1 access foundation. Implementation, analyzer, all 104 Flutter tests, and debug APK build are complete; emulator verification is blocked at app startup. The owner approved this limited scope; no remote Supabase push is authorized. V1 task 19 remains incomplete, with on-device offline verification still blocked.
+- Current task: Work Version 3, Phase 1 access foundation. Implementation, analyzer, all 104 Flutter tests, and configured debug APK build are complete. The Medium Phone emulator now launches with the CLI-provided public key; read-only customer, rate-list, and account screens loaded. The removed-deliveries list remained in a loading state. The migration is still unapplied, so equal-access behavior is unverified; no remote push is authorized. V1 task 19 remains incomplete, with on-device offline verification still blocked.
 - V2 audit report: [docs/v2-planning/V1_AUDIT_REPORT.md](./docs/v2-planning/V1_AUDIT_REPORT.md). Phase 1 is the first V2 app and migration change; later phases have not started.
 - Known bugs: Android emulator sometimes renders or loads the customer screen incorrectly. The owner reports the app works correctly on the connected CPH2127 Android phone. Customer account totals show a loading state during refresh instead of briefly displaying cached totals.
 - Notes for next agent: Task 11 and 16 family testing were deferred by the owner and remain open, not done. Task 20 is only real-user testing; the owner skipped it, so record it as skipped, not completed. Task 21 import is not needed: keep pre-2027 records in the paper registers and start recording new data in the app in 2027. The owner requested a reminder with a note for selected customers only; this is not implemented. Task 12 is complete. A single approved QA payment of Rs. 1.50 remains on QA single in the linked project; its displayed balance is now Rs. 9,998.50.
@@ -14,10 +14,11 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 - Added a removed-deliveries list and restore action to customer accounts. Normal account totals and delivery lists continue to exclude soft-deleted rows.
 - Added additive migration `20261210124337_equal_authenticated_business_access.sql`; it has not been applied to local or remote Supabase. Do not push it remotely without the owner's separate approval.
 - Checks: `flutter analyze` passed; all 104 `flutter test` tests passed; `flutter build apk --debug` succeeded.
-- Started the Medium Phone API 37 emulator and installed the debug app. Supabase CLI supplied the linked project's public URL/key at runtime (not saved in files); initialization logged as complete, but the emulator still displayed "Supabase settings are missing or invalid." Authentication and Phase 1 feature flows could not be reached.
-- No production migration or business data was changed. The access migration remains unapplied, so equal-access behavior is not verified against Supabase.
+- Restarted the Medium Phone API 37 emulator and fetched the linked project's public anon key through `supabase projects api-keys --output-format json`; the key was passed only at runtime. The app loaded the customer list, refreshed balances, opened the rate list, and opened a customer account.
+- The read-only removed-deliveries list stayed in its loading state for over 20 seconds. A read-only remote count found no soft-deleted deliveries; no business rows were changed.
+- `supabase migration list --remote` confirms `20261210124337` is not applied. No production migration or business data was changed. Equal access and the restore flow remain unverified.
 - Owner confirmed Phase 2 allocation behavior: oldest outstanding first, manual override when requested, and correction by reverse-and-replace with a recorded reason. Payment methods remain unchanged and destination/custody rules remain open.
-- Next: resolve the emulator configuration/screen mismatch and finish Phase 1 device checks. Keep Work Version 3 open; do not change production data or push migrations without separate explicit approval.
+- Next: obtain owner approval before applying the production migration, then verify authenticated access. Keep Work Version 3 open; do not change production data or push migrations without separate explicit approval.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.

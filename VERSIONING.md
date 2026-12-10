@@ -50,9 +50,10 @@ testing also remains outstanding; see `TASKS.md`.
 - Removed app role gates, added a removed-deliveries view and restore action, and kept active account totals/lists free of soft-deleted records.
 - Added `20261210124337_equal_authenticated_business_access.sql`; it has not been applied locally or remotely. No remote push was performed.
 - Verification: `flutter analyze` passed; all 104 Flutter tests passed; `flutter build apk --debug` succeeded.
-- Emulator test: started Medium Phone API 37 and installed the debug app. Supabase CLI supplied the linked project's public URL/key at runtime only; initialization logged complete, but the emulator continued to display "Supabase settings are missing or invalid." Authentication and Phase 1 feature flows could not be reached.
-- No remote migration or business data was changed. The migration remains unapplied.
-- Still pending: resolve the emulator configuration/screen mismatch and complete Phase 1 on-device verification. Keep this version in progress.
+- Emulator test: restarted Medium Phone API 37 and fetched the linked project's public anon key with `supabase projects api-keys --output-format json`; it was passed only at runtime. The app loaded the customer list, refreshed balances, opened the rate list, and opened a customer account.
+- The read-only removed-deliveries list remained in a loading state for over 20 seconds. A read-only remote count found no soft-deleted deliveries. No business rows were changed.
+- `supabase migration list --remote` confirms the access migration is not applied. No remote migration or business data was changed; equal-access permissions and the restore flow remain unverified.
+- Still pending: owner approval to apply the production migration, then authenticated access verification. Keep this version in progress.
 - The owner has since confirmed Phase 2 allocation behavior: oldest outstanding first, manual override when requested, and corrections by reverse-and-replace with a recorded reason. Payment-method standardization and non-cash destination rules remain open; no Phase 2 code has started.
 
 ### Next
