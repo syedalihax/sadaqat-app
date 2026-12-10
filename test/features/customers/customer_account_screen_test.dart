@@ -13,6 +13,9 @@ import 'package:sadaqat_app/features/customers/ui/customer_account_screen.dart';
 import 'package:sadaqat_app/features/deliveries/data/delivery_repository.dart';
 import 'package:sadaqat_app/features/deliveries/providers/delivery_providers.dart';
 import 'package:sadaqat_app/features/payments/data/customer_payment.dart';
+import 'package:sadaqat_app/features/payments/data/payment_allocation.dart';
+import 'package:sadaqat_app/features/payments/data/payment_repository.dart';
+import 'package:sadaqat_app/features/payments/providers/payment_providers.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
@@ -202,6 +205,53 @@ void main() {
     expect(selectedCustomer?.id, _customer.id);
   });
 
+  testWidgets('corrects an allocation with a reason and keeps its history', (
+    WidgetTester tester,
+  ) async {
+    final repository = _FakePaymentRepository();
+    final payment = CustomerPayment(
+      id: 'payment-1',
+      paymentDate: DateTime(2026, 12, 6),
+      amount: Decimal.fromInt(100),
+      method: 'Cash',
+      allocations: [
+        CustomerPaymentAllocation(
+          id: 'allocation-1',
+          deliveryId: 'newer',
+          amount: Decimal.fromInt(100),
+        ),
+      ],
+      unallocatedAmount: Decimal.zero,
+    );
+    await _openAccount(
+      tester,
+      account: _account(
+        payments: [payment],
+      ),
+      paymentRepository: repository,
+    );
+
+    await tester.ensureVisible(find.byKey(const Key('correctPaymentAllocation-allocation-1')));
+    await tester.tap(
+      find.byKey(const Key('correctPaymentAllocation-allocation-1')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('saveAllocationCorrectionButton')));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a correction reason.'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('allocationCorrectionReasonField')),
+      'Customer specified another delivery',
+    );
+    await tester.tap(find.byKey(const Key('saveAllocationCorrectionButton')));
+    await tester.pumpAndSettle();
+
+    expect(repository.replacedAllocationId, 'allocation-1');
+    expect(repository.replacementDeliveryId, 'older');
+    expect(repository.correctionReason, 'Customer specified another delivery');
+  });
+
   testWidgets('passes the account to bill generation', (
     WidgetTester tester,
   ) async {
@@ -322,6 +372,7 @@ Future<void> _openAccount(
     CustomerAccountDateRange? dateRange,
   )?
   onCreateBill,
+  PaymentRepository? paymentRepository,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -337,6 +388,8 @@ Future<void> _openAccount(
         customerListSnapshotProvider.overrideWith(
           _TestCustomerListNotifier.new,
         ),
+        if (paymentRepository != null)
+          paymentRepositoryProvider.overrideWithValue(paymentRepository),
       ],
       child: MaterialApp(
         home: CustomerAccountScreen(
@@ -351,7 +404,10 @@ Future<void> _openAccount(
   await tester.pumpAndSettle();
 }
 
-CustomerAccount _account({List<CustomerPayment> payments = const []}) =>
+CustomerAccount _account({
+  List<CustomerPayment> payments = const [],
+  List<CustomerAccountDelivery>? deliveries,
+}) =>
     CustomerAccount(
       customerId: _customer.id,
       name: _customer.name,
@@ -359,7 +415,7 @@ CustomerAccount _account({List<CustomerPayment> payments = const []}) =>
       totalPaid: Decimal.parse('100000.00'),
       balance: Decimal.parse('60000.00'),
       payments: payments,
-      deliveries: [
+      deliveries: deliveries ?? [
         CustomerAccountDelivery(
           id: 'newer',
           deliveryDate: DateTime(2026, 12, 6),
@@ -370,6 +426,7 @@ CustomerAccount _account({List<CustomerPayment> payments = const []}) =>
           unit: 'brick',
           rate: Decimal.fromInt(20),
           total: Decimal.parse('160000.00'),
+          outstandingAmount: Decimal.parse('160000.00'),
         ),
         CustomerAccountDelivery(
           id: 'older',
@@ -381,9 +438,36 @@ CustomerAccount _account({List<CustomerPayment> payments = const []}) =>
           unit: 'zarang',
           rate: Decimal.fromInt(300),
           total: Decimal.fromInt(300),
+          outstandingAmount: Decimal.fromInt(300),
         ),
       ],
     );
+
+class _FakePaymentRepository extends PaymentRepository {
+    _FakePaymentRepository() : super(_createClient());
+
+    String? replacedAllocationId;
+    String? replacementDeliveryId;
+    String? correctionReason;
+
+    @override
+    Future<PaymentAllocationResult> replaceAllocation({
+      required String reversalId,
+      required String allocationId,
+      required String replacementDeliveryId,
+      required String reason,
+    }) async {
+      replacedAllocationId = allocationId;
+      this.replacementDeliveryId = replacementDeliveryId;
+      correctionReason = reason;
+      return PaymentAllocationResult(
+        paymentId: 'payment-1',
+        amount: Decimal.fromInt(100),
+        allocatedAmount: Decimal.fromInt(100),
+        unallocatedAmount: Decimal.zero,
+      );
+    }
+}
 
 CustomerAccountDelivery _removedDelivery() => CustomerAccountDelivery(
   id: 'removed',

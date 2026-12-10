@@ -57,15 +57,31 @@ class CustomerAccountRepository {
         .order('delivery_date', ascending: false)
         .order('created_at', ascending: false);
 
-    final deliveries = rows
-        .map(CustomerAccountDelivery.fromMap)
-        .toList(growable: false);
     final paymentRows = await paymentsQuery
         .order('payment_date', ascending: false)
         .order('created_at', ascending: false);
-    final payments = paymentRows
-        .map(CustomerPayment.fromMap)
-        .toList(growable: false);
+    final allocationsByPayment = await _fetchPaymentAllocations(paymentRows);
+    final payments = paymentRows.map((row) {
+      final paymentId = row['id'];
+      if (paymentId is! String) {
+        throw const FormatException('Invalid customer payment row.');
+      }
+      return CustomerPayment.fromMap({
+        ...Map<String, dynamic>.from(row),
+        'allocations': allocationsByPayment[paymentId] ?? const [],
+      });
+    }).toList(growable: false);
+    final outstandingAmounts = await _fetchOutstandingAmounts(customerId);
+    final deliveries = rows.map((row) {
+      final deliveryId = row['id'];
+      if (deliveryId is! String || !outstandingAmounts.containsKey(deliveryId)) {
+        throw const FormatException('Invalid delivery outstanding amounts.');
+      }
+      return CustomerAccountDelivery.fromMap({
+        ...Map<String, dynamic>.from(row),
+        'outstanding_amount': outstandingAmounts[deliveryId],
+      });
+    }).toList(growable: false);
     final summary = startDate == null
         ? customerSummary
         : await _fetchDateRangeSummary(
@@ -91,6 +107,95 @@ class CustomerAccountRepository {
         .order('delivery_date', ascending: false)
         .order('created_at', ascending: false);
     return rows.map(CustomerAccountDelivery.fromMap).toList(growable: false);
+  }
+
+  Future<Map<String, List<Map<String, dynamic>>>> _fetchPaymentAllocations(
+    List<Map<String, dynamic>> paymentRows,
+  ) async {
+    if (paymentRows.isEmpty) return const {};
+    final paymentIds = paymentRows
+        .map((row) => row['id'])
+        .whereType<String>()
+        .toList(growable: false);
+    if (paymentIds.isEmpty) return const {};
+
+    final allocationRows = await _client
+        .from('payment_allocations')
+        .select('id,payment_id,delivery_id,amount')
+        .inFilter('payment_id', paymentIds);
+    if (allocationRows.isEmpty) return const {};
+    final allocationIds = allocationRows
+        .map((row) => row['id'])
+        .whereType<String>()
+        .toList(growable: false);
+    final reversalRows = allocationIds.isEmpty
+        ? const <Map<String, dynamic>>[]
+        : await _client
+              .from('payment_allocation_reversals')
+              .select('allocation_id,reason,replacement_allocation_id')
+              .inFilter('allocation_id', allocationIds);
+
+    final allocationRowsById = <String, Map<String, dynamic>>{
+      for (final row in allocationRows)
+        if (row['id'] is String) row['id'] as String: row,
+    };
+    final reversalsByAllocation = <String, Map<String, dynamic>>{
+      for (final row in reversalRows)
+        if (row['allocation_id'] is String)
+          row['allocation_id'] as String: row,
+    };
+    final allocationsByPayment = <String, List<Map<String, dynamic>>>{};
+    for (final row in allocationRows) {
+      final paymentId = row['payment_id'];
+      final allocationId = row['id'];
+      final deliveryId = row['delivery_id'];
+      if (paymentId is! String ||
+          allocationId is! String ||
+          deliveryId is! String ||
+          row['amount'] == null) {
+        throw const FormatException('Invalid payment allocation row.');
+      }
+      final reversal = reversalsByAllocation[allocationId];
+      final replacementAllocationId = reversal?['replacement_allocation_id'];
+      final replacementRow = replacementAllocationId is String
+          ? allocationRowsById[replacementAllocationId]
+          : null;
+      final replacementDeliveryId = replacementRow == null
+          ? null
+          : replacementRow['delivery_id'];
+      (allocationsByPayment[paymentId] ??= []).add({
+        'id': allocationId,
+        'delivery_id': deliveryId,
+        'amount': row['amount'],
+        'is_reversed': reversal != null,
+        'reversal_reason': reversal?['reason'],
+        'replacement_delivery_id': replacementDeliveryId,
+      });
+    }
+    return allocationsByPayment;
+  }
+
+  Future<Map<String, String>> _fetchOutstandingAmounts(
+    String customerId,
+  ) async {
+    final rows = await _client.rpc(
+      'customer_delivery_outstanding_balances',
+      params: {'p_customer_id': customerId},
+    );
+    if (rows is! List) {
+      throw const FormatException('Invalid delivery outstanding amounts.');
+    }
+    final amounts = <String, String>{};
+    for (final row in rows) {
+      if (row is! Map ||
+          row['delivery_id'] is! String ||
+          row['outstanding_amount'] is! String) {
+        throw const FormatException('Invalid delivery outstanding amounts.');
+      }
+      amounts[row['delivery_id'] as String] =
+          row['outstanding_amount'] as String;
+    }
+    return amounts;
   }
 
   Future<Map<String, dynamic>> _fetchDateRangeSummary(

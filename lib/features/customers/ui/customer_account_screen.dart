@@ -9,8 +9,11 @@ import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthRetryableFetchException, PostgrestException;
 
 import '../../../core/money.dart';
+import '../../../core/uuid.dart';
 import '../../deliveries/providers/delivery_providers.dart';
 import '../../payments/data/customer_payment.dart';
+import '../../payments/data/payment_allocation.dart';
+import '../../payments/providers/payment_providers.dart';
 import '../data/customer_account.dart';
 import '../data/customer_balance.dart';
 import '../providers/customer_account_providers.dart';
@@ -45,6 +48,7 @@ class CustomerAccountScreen extends ConsumerStatefulWidget {
 
 class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
   bool _isUpdatingDelivery = false;
+  bool _isUpdatingPaymentAllocation = false;
   bool _showRemovedDeliveries = false;
   String? _deleteError;
   DateTimeRange? _dateRange;
@@ -171,7 +175,15 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
                   child: Text('No payments recorded for this customer yet.'),
                 )
               else
-                ...account.payments.map(_PaymentCard.new),
+                ...account.payments.map(
+                  (payment) => _PaymentCard(
+                    payment,
+                    deliveries: account.deliveries,
+                    isBusy: _isUpdatingPaymentAllocation,
+                    onCorrectAllocation: (allocation) =>
+                        _correctPaymentAllocation(allocation),
+                  ),
+                ),
               const SizedBox(height: 12),
               Text('Deliveries', style: Theme.of(context).textTheme.titleLarge),
               if (account.deliveries.isEmpty)
@@ -413,29 +425,264 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
     }
   }
 
+  Future<void> _correctPaymentAllocation(
+    CustomerPaymentAllocation allocation,
+  ) async {
+    if (_isUpdatingPaymentAllocation) return;
+    setState(() => _isUpdatingPaymentAllocation = true);
+    try {
+      final account = await ref
+          .read(customerAccountProvider(widget.customer.id).future);
+      if (!mounted) return;
+      final candidates = account.deliveries
+          .where(
+            (delivery) =>
+                delivery.id != allocation.deliveryId &&
+                delivery.outstandingAmount != null &&
+                delivery.outstandingAmount! >= allocation.amount,
+          )
+          .toList(growable: false);
+      if (candidates.isEmpty) {
+        _showAllocationMessage(
+          'No other delivery has enough outstanding for this allocation.',
+        );
+        return;
+      }
+
+      final correction = await showDialog<_PaymentAllocationCorrection>(
+        context: context,
+        builder: (context) => _PaymentAllocationCorrectionDialog(
+          allocation: allocation,
+          deliveries: candidates,
+        ),
+      );
+      if (correction == null || !mounted) return;
+
+      await ref.read(paymentRepositoryProvider).replaceAllocation(
+        reversalId: newUuidV4(),
+        allocationId: allocation.id,
+        replacementDeliveryId: correction.deliveryId,
+        reason: correction.reason,
+      );
+      ref.invalidate(customerAccountProvider(widget.customer.id));
+      ref.invalidate(customerAccountDateRangeProvider);
+    } on AuthRetryableFetchException {
+      _showAllocationMessage('No internet connection. Try again.');
+    } on SocketException {
+      _showAllocationMessage('No internet connection. Try again.');
+    } on TimeoutException {
+      _showAllocationMessage('Correction took too long. Try again.');
+    } on PostgrestException {
+      _showAllocationMessage(
+        'Could not correct this allocation. Check the details and try again.',
+      );
+    } on FormatException {
+      _showAllocationMessage(
+        'Could not read the saved correction. Refresh the account and check it.',
+      );
+    } finally {
+      if (mounted) setState(() => _isUpdatingPaymentAllocation = false);
+    }
+  }
+
+  void _showAllocationMessage(String message) {
+    if (mounted) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
   void _showDeleteError(String message) {
     if (mounted) setState(() => _deleteError = message);
   }
 }
 
 class _PaymentCard extends StatelessWidget {
-  const _PaymentCard(this.payment);
+  const _PaymentCard(
+    this.payment, {
+    required this.deliveries,
+    required this.isBusy,
+    required this.onCorrectAllocation,
+  });
 
   final CustomerPayment payment;
+  final List<CustomerAccountDelivery> deliveries;
+  final bool isBusy;
+  final ValueChanged<CustomerPaymentAllocation> onCorrectAllocation;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       child: ListTile(
         title: Text(formatMoney(payment.amount)),
-        subtitle: Text(
-          [
-            DateFormat('dd/MM/yyyy').format(payment.paymentDate),
-            payment.method,
-            if (payment.notes != null) payment.notes!,
-          ].join(' • '),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              [
+                DateFormat('dd/MM/yyyy').format(payment.paymentDate),
+                payment.method,
+                if (payment.notes != null) payment.notes!,
+              ].join(' • '),
+            ),
+            for (final allocation in payment.allocations)
+              _buildAllocation(allocation),
+            if (payment.unallocatedAmount > Decimal.zero)
+              Text(
+                'Unallocated: ${formatMoney(payment.unallocatedAmount)}',
+                key: Key('unallocatedPayment-${payment.id}'),
+              ),
+          ],
         ),
       ),
+    );
+  }
+
+  Widget _buildAllocation(CustomerPaymentAllocation allocation) {
+    final deliveryLabel = _deliveryLabel(allocation.deliveryId);
+    if (allocation.isReversed) {
+      final replacementLabel = allocation.replacementDeliveryId == null
+          ? 'replacement'
+          : _deliveryLabel(allocation.replacementDeliveryId!);
+      return Text(
+        'Reversed ${formatMoney(allocation.amount)} from $deliveryLabel. '
+        '${allocation.reversalReason} · Replaced with $replacementLabel.',
+        key: Key('reversedPaymentAllocation-${allocation.id}'),
+      );
+    }
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 4,
+      children: [
+        Text(
+          'Allocated ${formatMoney(allocation.amount)} to $deliveryLabel',
+          key: Key('paymentAllocation-${allocation.id}'),
+        ),
+        TextButton(
+          key: Key('correctPaymentAllocation-${allocation.id}'),
+          onPressed: isBusy ? null : () => onCorrectAllocation(allocation),
+          child: const Text('Correct'),
+        ),
+      ],
+    );
+  }
+
+  String _deliveryLabel(String deliveryId) {
+    for (final delivery in deliveries) {
+      if (delivery.id == deliveryId) {
+        return '${delivery.itemName} · '
+            '${DateFormat('dd/MM/yyyy').format(delivery.deliveryDate)}';
+      }
+    }
+    return 'removed delivery';
+  }
+}
+
+class _PaymentAllocationCorrection {
+  const _PaymentAllocationCorrection(this.deliveryId, this.reason);
+
+  final String deliveryId;
+  final String reason;
+}
+
+class _PaymentAllocationCorrectionDialog extends StatefulWidget {
+  const _PaymentAllocationCorrectionDialog({
+    required this.allocation,
+    required this.deliveries,
+  });
+
+  final CustomerPaymentAllocation allocation;
+  final List<CustomerAccountDelivery> deliveries;
+
+  @override
+  State<_PaymentAllocationCorrectionDialog> createState() =>
+      _PaymentAllocationCorrectionDialogState();
+}
+
+class _PaymentAllocationCorrectionDialogState
+    extends State<_PaymentAllocationCorrectionDialog> {
+  late String _deliveryId = widget.deliveries.first.id;
+  final _reasonController = TextEditingController();
+  String? _errorMessage;
+
+  @override
+  void dispose() {
+    _reasonController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Correct payment allocation'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Move ${formatMoney(widget.allocation.amount)} to another delivery. '
+            'The original allocation will remain in the history.',
+          ),
+          const SizedBox(height: 16),
+          DropdownButtonFormField<String>(
+            key: const Key('allocationReplacementDeliveryDropdown'),
+              initialValue: _deliveryId,
+            decoration: const InputDecoration(
+              labelText: 'Replacement delivery',
+              border: OutlineInputBorder(),
+            ),
+            items: widget.deliveries
+                .map(
+                  (delivery) => DropdownMenuItem(
+                    value: delivery.id,
+                    child: Text(
+                      '${delivery.itemName} · '
+                      '${DateFormat('dd/MM/yyyy').format(delivery.deliveryDate)}',
+                    ),
+                  ),
+                )
+                .toList(growable: false),
+            onChanged: (value) {
+              if (value != null) setState(() => _deliveryId = value);
+            },
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            key: const Key('allocationCorrectionReasonField'),
+            controller: _reasonController,
+            decoration: const InputDecoration(
+              labelText: 'Reason for correction',
+              border: OutlineInputBorder(),
+            ),
+            maxLines: 2,
+          ),
+          if (_errorMessage != null) ...[
+            const SizedBox(height: 8),
+            Text(_errorMessage!),
+          ],
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          key: const Key('saveAllocationCorrectionButton'),
+          onPressed: () {
+            final reason = _reasonController.text.trim();
+            if (reason.isEmpty) {
+              setState(() => _errorMessage = 'Enter a correction reason.');
+              return;
+            }
+            Navigator.of(context).pop(
+              _PaymentAllocationCorrection(_deliveryId, reason),
+            );
+          },
+          child: const Text('Save correction'),
+        ),
+      ],
     );
   }
 }

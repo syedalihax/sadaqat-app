@@ -86,6 +86,12 @@ class PendingEntrySyncService {
           pendingCount: entries.length - syncedCount,
           message: 'Could not sync an entry. It is still saved on this phone.',
         );
+      } on FormatException {
+        return PendingEntrySyncResult(
+          syncedCount: syncedCount,
+          pendingCount: entries.length - syncedCount,
+          message: 'A saved entry is invalid. It is still saved on this phone.',
+        );
       } on PlatformException {
         return PendingEntrySyncResult(
           syncedCount: syncedCount,

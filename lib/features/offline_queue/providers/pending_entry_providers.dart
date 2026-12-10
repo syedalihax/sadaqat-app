@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../payments/providers/payment_providers.dart';
 import '../data/offline_reference_data_store.dart';
 import '../data/pending_entry_store.dart';
 import '../data/pending_entry_sync_service.dart';
@@ -34,9 +35,9 @@ final pendingEntrySyncServiceProvider = Provider<PendingEntrySyncService>((
           .upsert(payload, onConflict: 'id', ignoreDuplicates: true);
     },
     syncPayment: (payload) async {
-      await Supabase.instance.client
-          .from('payments')
-          .upsert(payload, onConflict: 'id', ignoreDuplicates: true);
+      await ref
+          .read(paymentRepositoryProvider)
+          .savePaymentFromPayload(payload);
     },
   );
 });

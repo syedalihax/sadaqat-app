@@ -86,6 +86,7 @@ class CustomerAccountDelivery {
     required this.unit,
     required this.rate,
     required this.total,
+    this.outstandingAmount,
     this.vehicleId,
     this.vehicleName,
     this.mark,
@@ -102,6 +103,7 @@ class CustomerAccountDelivery {
   final String unit;
   final Decimal rate;
   final Decimal total;
+  final Decimal? outstandingAmount;
   final String? vehicleId;
   final String? vehicleName;
   final String? mark;
@@ -117,6 +119,7 @@ class CustomerAccountDelivery {
     final unit = row['unit'];
     final rate = row['rate'];
     final total = row['total'];
+    final rawOutstandingAmount = row['outstanding_amount'];
     final item = _relatedRow(row['items'], 'item')!;
     final itemName = item['name'];
     final vehicle = _relatedRow(row['vehicles'], 'vehicle', optional: true);
@@ -132,6 +135,7 @@ class CustomerAccountDelivery {
         unit.trim().isEmpty ||
         rate == null ||
         total == null ||
+        (rawOutstandingAmount != null && rawOutstandingAmount is! String) ||
         itemName is! String ||
         (vehicleId != null && vehicleId is! String)) {
       throw const FormatException('Invalid customer delivery row.');
@@ -139,6 +143,14 @@ class CustomerAccountDelivery {
 
     final parsedVehicleId = _optionalString(vehicleId, 'vehicle id');
     final vehicleName = _optionalString(vehicle?['name'], 'vehicle name');
+    final outstandingAmount = rawOutstandingAmount == null
+        ? null
+        : parseMoney(rawOutstandingAmount);
+    if (outstandingAmount != null &&
+        (outstandingAmount < Decimal.zero ||
+            outstandingAmount > parseMoney(total))) {
+      throw const FormatException('Invalid delivery outstanding amount.');
+    }
     if (parsedVehicleId != null && vehicleName == null) {
       throw const FormatException('Invalid delivery vehicle.');
     }
@@ -153,6 +165,7 @@ class CustomerAccountDelivery {
       unit: unit,
       rate: parseMoney(rate),
       total: parseMoney(total),
+      outstandingAmount: outstandingAmount,
       vehicleId: parsedVehicleId,
       vehicleName: vehicleName,
       mark: _optionalString(row['mark'], 'mark'),

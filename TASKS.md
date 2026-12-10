@@ -4,7 +4,7 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Work Version 3, Phase 1 access foundation. Implementation, analyzer, all 104 Flutter tests, and configured debug APK build are complete. With owner approval, the access migration is applied remotely; read-only SQL confirms the intended authenticated policies and owner-only hard deletes. Emulator customer, rate-list, and account screens loaded, but the removed-deliveries request failed while external DNS resolution failed; no removed deliveries exist to restore. V1 task 19 remains incomplete, with on-device offline verification still blocked.
+- Current task: Work Version 4, Phase 2 payment allocations. Payment entry, FIFO/manual allocation, correction history, and offline retry support are implemented. The focused tests, full 108-test Flutter suite, analyzer, debug APK build, and isolated local PostgreSQL migration/behavior checks pass. The migration is not applied remotely, so the new payment flow has not been tested against Supabase or on-device. Do not apply it to production without separate owner approval.
 - V2 audit report: [docs/v2-planning/V1_AUDIT_REPORT.md](./docs/v2-planning/V1_AUDIT_REPORT.md). Phase 1 is the first V2 app and migration change; later phases have not started.
 - Known bugs: Android emulator sometimes renders or loads the customer screen incorrectly. The owner reports the app works correctly on the connected CPH2127 Android phone. Customer account totals show a loading state during refresh instead of briefly displaying cached totals.
 - Notes for next agent: Task 11 and 16 family testing were deferred by the owner and remain open, not done. Task 20 is only real-user testing; the owner skipped it, so record it as skipped, not completed. Task 21 import is not needed: keep pre-2027 records in the paper registers and start recording new data in the app in 2027. The owner requested a reminder with a note for selected customers only; this is not implemented. Task 12 is complete. A single approved QA payment of Rs. 1.50 remains on QA single in the linked project; its displayed balance is now Rs. 9,998.50.
@@ -20,6 +20,15 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 - The full 104-test suite and `flutter analyze` passed again. Keep Work Version 3 open until remaining device checks are completed.
 - Owner confirmed Phase 2 allocation behavior: oldest outstanding first, manual override when requested, and correction by reverse-and-replace with a recorded reason. Payment methods remain unchanged and destination/custody rules remain open.
 - Next: resolve emulator DNS/reachability and verify removed-delivery fetch/restore and access with a non-owner account without editing business data. Keep Work Version 3 open.
+
+### Work Version 4 checkpoint
+- Added payment-to-delivery allocations, oldest-outstanding-first allocation, manual allocation, unallocated remainder display, and reasoned reverse-and-replace corrections.
+- Added idempotent payment RPC support for online and queued offline payments, per-delivery outstanding amounts, and database guards against over-allocation, restoring payments beyond delivery totals, or changing allocated payment/delivery values.
+- Added regression coverage for payment allocation entry, offline retry payloads, account allocation history, and correction behavior.
+- `DATABASE.md` documents the additive schema. Migration `20261210135357_payment_allocations.sql` is local only; it has not been pushed to the linked production database.
+- Verification so far: focused payment/account tests and all 108 Flutter tests pass; `flutter analyze` is clean; debug APK build succeeds. All migrations applied successfully to a temporary local PostgreSQL 17 database. Local SQL checks cover FIFO ordering, manual partial allocation and remainder, stable-ID retry, correction history, over-allocation rejection, delivery-total and payment-restore guards, and two concurrent attempts against one delivery (one succeeds, one is rejected).
+- No production financial records were created or changed. No emulator or production Supabase test was performed because the app now calls RPCs not yet present in the linked schema.
+- Next: obtain separate authorization before applying the migration; then test payment allocation and correction with approved QA data on Android. Keep Work Version 4 open until that verification is complete.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.

@@ -8,6 +8,9 @@ delivery soft-delete enforcement is in
 totals are defined in `20261207000000_customer_account_date_range_totals.sql`.
 Equal authenticated access to rate/mark maintenance and delivery soft-delete/
 restore is defined in `20261210124337_equal_authenticated_business_access.sql`.
+Payment-to-delivery allocation tables, constraints and RPCs are defined in
+`20261210135357_payment_allocations.sql`. This migration is local only and has
+not been applied to the linked project.
 
 ## Rules for changing the database
 
@@ -58,11 +61,26 @@ Factory marks shown during brick delivery entry.
 - `id`, `customer_id`, `payment_date`, `amount` (> 0), `method` (default 'cash'), `notes`
 - `deleted_at` (soft delete), `created_by`, `created_at`, `updated_at`
 
+### payment_allocations
+Links a payment to a delivery. One payment can be split across deliveries and
+one delivery can be paid by multiple payments. `amount` is positive and stored
+to two decimal places. Existing payments remain valid without allocation rows;
+no historical allocations are inferred.
+
+### payment_allocation_reversals
+Records a correction by linking the original allocation to its replacement
+allocation and storing the reason. Allocation history is retained; only active
+allocations count toward a delivery's outstanding amount.
+
 ## View
 
 ### customer_balances
 Per customer: `customer_id`, `name`, `phone`, `is_active`, `total_billed`, `total_paid`, `balance` (= total_billed - total_paid).
 Rows with `deleted_at` set are ignored. Use this view for the customer list and account screens. Do not recompute balances in Dart.
+
+`customer_balances` continues to count each active payment once, regardless of
+its allocation rows. Allocation changes do not change the customer's overall
+balance.
 
 For account date filters, RPC `customer_account_totals_for_date_range(customer_id,
 start_date, end_date)` returns database-calculated billed, paid, and balance
@@ -78,6 +96,24 @@ Soft-deleted records are excluded. It runs as the signed-in user and remains
 subject to table RLS. Monetary values are returned as decimal strings to
 preserve their exact precision in JSON.
 
+The pending allocation migration adds these authenticated RPCs:
+
+- `record_customer_payment(...)` inserts a payment and its allocations in one
+  transaction. Without manual allocations, it allocates to the oldest active
+  outstanding deliveries first. Manual allocations are validated against both
+  the payment amount and each delivery's remaining total. Repeating the same
+  payment ID and details returns the saved result.
+- `replace_payment_allocation(...)` reverses one allocation and creates a
+  replacement for the same amount, requiring a reason.
+- `customer_delivery_outstanding_balances(customer_id)` returns each active
+  delivery's database-calculated outstanding amount.
+
+The RPCs lock customer and delivery rows while validating and writing, preventing
+concurrent payments from allocating more than a delivery's total. Direct
+authenticated inserts/updates to the allocation tables are not granted.
+Restoring a soft-deleted payment also checks that its allocations still fit
+within each delivery's total.
+
 ## Relationships
 
 ```
@@ -87,7 +123,9 @@ customers 1---* deliveries *---1 items
                     1
                 vehicles
 
-customers 1---* payments
+customers 1---* payments 1---* payment_allocations *---1 deliveries
+                                 |
+                                 0..1 payment_allocation_reversals
 items 1---* item_prices
 ```
 
@@ -99,6 +137,8 @@ items 1---* item_prices
 | item_prices | logged-in users | logged-in users | logged-in users | owner only |
 | brick_marks | logged-in users | logged-in users | logged-in users | owner only |
 | profiles | logged-in users | automatic (trigger) | owner only | n/a |
+| payment_allocations | logged-in users | allocation RPC only | allocation RPC only | n/a |
+| payment_allocation_reversals | logged-in users | correction RPC only | correction RPC only | n/a |
 
 Logged-out users (anon) can access nothing.
 In the app, "delete" on a delivery or payment means setting `deleted_at = now()` (soft delete). Hard delete is not used by the app.
