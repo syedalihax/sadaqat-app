@@ -132,9 +132,11 @@ Keep the V1 units and add missing applicable units without rewriting old transac
 
 **CONFIRMED:** Customer payments remain separate from supplier purchases and expenses. A payment must be recorded once and customer balance must count it once.
 
-**PROPOSED (approval required):** Add payment-to-delivery allocations so a payment can settle one or more deliveries. Suggested default is oldest outstanding first, with manual selection available when a customer specifies a particular/newer delivery. Support partial and split payments and visibly show any unallocated remainder. Allocation must never change the overall customer balance or count the same payment twice. Enforce limits transactionally in the database to prevent over-allocation, including concurrent requests. Existing V1 payments remain valid with no fabricated historical allocations.
+**PHASE 2 REQUIREMENTS (owner directed implementation on 2026-12-10):** Add payment-to-delivery allocations so a payment can settle one or more deliveries. Support partial and split payments and visibly show any unallocated remainder. Allocation must never change the overall customer balance or count the same payment twice. Enforce limits transactionally in the database to prevent over-allocation, including concurrent requests. Existing V1 payments remain valid with no fabricated historical allocations.
 
-**PENDING:** Confirm whether oldest-first should be the default and whether payment methods should be standardized to Cash, Bank Transfer, Easypaisa and JazzCash. Confirm how non-cash payment destinations should be represented.
+**OWNER-CONFIRMED RULES (2026-12-10):** Default to the oldest outstanding delivery; allow manual selection when the customer specifies a particular/newer delivery. Correct a wrong allocation by reversing it, retaining the original, and recording a reason before adding the replacement.
+
+**PENDING:** Confirm whether payment methods should be standardized to Cash, Bank Transfer, Easypaisa and JazzCash. Confirm how non-cash payment destinations should be represented. Payment-allocation work must preserve the existing free-text method and must not add cash-destination fields before those rules are confirmed.
 
 ## 8. Cash custody — two accounts only
 
@@ -289,13 +291,13 @@ The exact schema must be designed against the current database before migrations
 - `expenses`: labour, repairs, hired vehicles and other costs, with optional project/vehicle/purchase links.
 - `projects` and/or transaction-link table: group existing income and expenses without duplicating amounts.
 
-Do not write migration SQL until relationships, correction/reversal handling, payment destination rules and reporting totals have been reviewed. Prefer database functions for operations that must be atomic.
+Payment-allocation relationships, allocation correction/reversal handling, and reporting totals are confirmed above. Do not add payment-destination or cash-custody fields until their rules are confirmed. Prefer database functions for operations that must be atomic.
 
 ## 19. Open decisions — ask before the related implementation
 
-1. **Payment allocation:** Confirm oldest-outstanding default and manual override behaviour.
+1. **Payment allocation:** Confirmed: oldest-outstanding default with manual selection when requested; reverse-and-replace a wrong allocation with a recorded reason.
 2. **Payment channels:** Confirm standard method list and how Bank/Easypaisa/JazzCash are represented outside physical cash custody.
-3. **Corrections:** Confirm how a wrong payment, cash movement, purchase or expense should be corrected/reversed and who can perform it. Keep an audit trail regardless.
+3. **Corrections:** Allocation correction is confirmed as reverse-and-replace with a recorded reason. Confirm how payment headers, cash movements, purchases and expenses should be corrected/reversed and who can perform it. Keep an audit trail regardless.
 4. **Project transaction linking:** Decide which income types (deliveries, service invoices, customer payments) and cost types should be linkable to a project. Payment is settlement of income, not a second project income.
 5. **Units/pricing:** Resolve remaining owner questions in V1 `PRICING.md`; no conversions without approval.
 6. **Land leveling:** Confirm partial-hour pricing/rounding.
@@ -340,4 +342,4 @@ A feature is not done because it compiles. For each feature:
 
 ---
 
-**Current state:** V1 source has been inspected and this specification consolidates the V1 baseline with the business rules gathered so far. This is not authorization to implement all phases, change production data, push migrations or redesign UI. Next step is to resolve the first pending decision and approve Phase 1 scope.
+**Current state:** V1 source has been inspected and this specification consolidates the V1 baseline with the business rules gathered so far. Phase 1 is in progress. The owner has directed the next implementation stage and confirmed the payment-allocation defaults and correction rule above. This does not authorize production database writes or UI redesign; remote migrations still require separate explicit approval.

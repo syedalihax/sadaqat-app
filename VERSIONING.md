@@ -52,7 +52,8 @@ testing also remains outstanding; see `TASKS.md`.
 - Verification: `flutter analyze` passed; all 104 Flutter tests passed; `flutter build apk --debug` succeeded.
 - Emulator test: started Medium Phone API 37 and installed the debug app. Supabase CLI supplied the linked project's public URL/key at runtime only; initialization logged complete, but the emulator continued to display "Supabase settings are missing or invalid." Authentication and Phase 1 feature flows could not be reached.
 - No remote migration or business data was changed. The migration remains unapplied.
-- Still pending: resolve the emulator configuration/screen mismatch and complete Phase 1 on-device verification. Phase 2 cannot safely begin until the payment-allocation, payment-channel and correction rules marked pending in the master spec are confirmed. Keep this version in progress.
+- Still pending: resolve the emulator configuration/screen mismatch and complete Phase 1 on-device verification. Keep this version in progress.
+- The owner has since confirmed Phase 2 allocation behavior: oldest outstanding first, manual override when requested, and corrections by reverse-and-replace with a recorded reason. Payment-method standardization and non-cash destination rules remain open; no Phase 2 code has started.
 
 ### Next
 

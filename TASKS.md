@@ -16,7 +16,8 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 - Checks: `flutter analyze` passed; all 104 `flutter test` tests passed; `flutter build apk --debug` succeeded.
 - Started the Medium Phone API 37 emulator and installed the debug app. Supabase CLI supplied the linked project's public URL/key at runtime (not saved in files); initialization logged as complete, but the emulator still displayed "Supabase settings are missing or invalid." Authentication and Phase 1 feature flows could not be reached.
 - No production migration or business data was changed. The access migration remains unapplied, so equal-access behavior is not verified against Supabase.
-- Next: resolve the emulator configuration/screen mismatch and finish Phase 1 device checks. Phase 2 is also blocked by the payment-allocation, payment-channel and correction rules still marked pending in the master spec. Keep Work Version 3 open.
+- Owner confirmed Phase 2 allocation behavior: oldest outstanding first, manual override when requested, and correction by reverse-and-replace with a recorded reason. Payment methods remain unchanged and destination/custody rules remain open.
+- Next: resolve the emulator configuration/screen mismatch and finish Phase 1 device checks. Keep Work Version 3 open; do not change production data or push migrations without separate explicit approval.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
