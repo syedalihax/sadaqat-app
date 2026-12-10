@@ -4,7 +4,7 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Work Version 3, Phase 1 access foundation. Implementation, analyzer, all 104 Flutter tests, and debug APK build are complete; real-device and database-migration verification remain pending. The owner approved this limited scope; no remote Supabase push is authorized. V1 task 19 remains incomplete, with on-device offline verification still blocked.
+- Current task: Work Version 3, Phase 1 access foundation. Implementation, analyzer, all 104 Flutter tests, and debug APK build are complete; emulator verification is blocked at app startup. The owner approved this limited scope; no remote Supabase push is authorized. V1 task 19 remains incomplete, with on-device offline verification still blocked.
 - V2 audit report: [docs/v2-planning/V1_AUDIT_REPORT.md](./docs/v2-planning/V1_AUDIT_REPORT.md). Phase 1 is the first V2 app and migration change; later phases have not started.
 - Known bugs: Android emulator sometimes renders or loads the customer screen incorrectly. The owner reports the app works correctly on the connected CPH2127 Android phone. Customer account totals show a loading state during refresh instead of briefly displaying cached totals.
 - Notes for next agent: Task 11 and 16 family testing were deferred by the owner and remain open, not done. Task 20 is only real-user testing; the owner skipped it, so record it as skipped, not completed. Task 21 import is not needed: keep pre-2027 records in the paper registers and start recording new data in the app in 2027. The owner requested a reminder with a note for selected customers only; this is not implemented. Task 12 is complete. A single approved QA payment of Rs. 1.50 remains on QA single in the linked project; its displayed balance is now Rs. 9,998.50.
@@ -14,8 +14,9 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 - Added a removed-deliveries list and restore action to customer accounts. Normal account totals and delivery lists continue to exclude soft-deleted rows.
 - Added additive migration `20261210124337_equal_authenticated_business_access.sql`; it has not been applied to local or remote Supabase. Do not push it remotely without the owner's separate approval.
 - Checks: `flutter analyze` passed; all 104 `flutter test` tests passed; `flutter build apk --debug` succeeded.
-- Hands-on Android verification is still pending. No phone was connected; the available emulator was not started because the owner had previously asked to shut it down.
-- Next: complete migration and Android verification when the required database approval and device access are available. Keep Work Version 3 open until then; do not begin the next V2 phase.
+- Started the Medium Phone API 37 emulator and installed the debug app. Supabase CLI supplied the linked project's public URL/key at runtime (not saved in files); initialization logged as complete, but the emulator still displayed "Supabase settings are missing or invalid." Authentication and Phase 1 feature flows could not be reached.
+- No production migration or business data was changed. The access migration remains unapplied, so equal-access behavior is not verified against Supabase.
+- Next: resolve the emulator configuration/screen mismatch and finish Phase 1 device checks. Phase 2 is also blocked by the payment-allocation, payment-channel and correction rules still marked pending in the master spec. Keep Work Version 3 open.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.

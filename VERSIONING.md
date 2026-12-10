@@ -50,7 +50,9 @@ testing also remains outstanding; see `TASKS.md`.
 - Removed app role gates, added a removed-deliveries view and restore action, and kept active account totals/lists free of soft-deleted records.
 - Added `20261210124337_equal_authenticated_business_access.sql`; it has not been applied locally or remotely. No remote push was performed.
 - Verification: `flutter analyze` passed; all 104 Flutter tests passed; `flutter build apk --debug` succeeded.
-- Still pending: apply and verify the migration when approved, then use the feature on an Android device. No Android device was connected; the available emulator was not started due the owner's earlier request to shut it down. Keep this work version in progress until hands-on verification is completed.
+- Emulator test: started Medium Phone API 37 and installed the debug app. Supabase CLI supplied the linked project's public URL/key at runtime only; initialization logged complete, but the emulator continued to display "Supabase settings are missing or invalid." Authentication and Phase 1 feature flows could not be reached.
+- No remote migration or business data was changed. The migration remains unapplied.
+- Still pending: resolve the emulator configuration/screen mismatch and complete Phase 1 on-device verification. Phase 2 cannot safely begin until the payment-allocation, payment-channel and correction rules marked pending in the master spec are confirmed. Keep this version in progress.
 
 ### Next
 
