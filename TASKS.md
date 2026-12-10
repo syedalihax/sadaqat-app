@@ -4,7 +4,8 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Milestone 3, task 19 (offline queue for new deliveries and payments; on-device verification remains blocked)
+- Current task: V2 Phase 0 audit is complete; wait for owner approval before implementation. V1 task 19 remains incomplete, with on-device offline verification still blocked.
+- V2 audit report: [docs/v2-planning/V1_AUDIT_REPORT.md](./docs/v2-planning/V1_AUDIT_REPORT.md). No V2 app code or database changes have been made.
 - Known bugs: Android emulator sometimes renders or loads the customer screen incorrectly. The owner reports the app works correctly on the connected CPH2127 Android phone. Customer account totals show a loading state during refresh instead of briefly displaying cached totals.
 - Notes for next agent: Task 11 and 16 family testing were deferred by the owner and remain open, not done. Task 20 is only real-user testing; the owner skipped it, so record it as skipped, not completed. Task 21 import is not needed: keep pre-2027 records in the paper registers and start recording new data in the app in 2027. The owner requested a reminder with a note for selected customers only; this is not implemented. Task 12 is complete. A single approved QA payment of Rs. 1.50 remains on QA single in the linked project; its displayed balance is now Rs. 9,998.50.
 

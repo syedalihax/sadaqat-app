@@ -34,7 +34,16 @@ Flutter tests, and a successful debug APK build. Phone verification of offline
 restart, queued delivery/payment, and later sync is still outstanding. Family
 testing also remains outstanding; see `TASKS.md`.
 
+### Work Version 2 - V2 planning and V1 audit
+
+- Moved the ten V2 planning documents into `docs/v2-planning/` without merging or deleting them.
+- Added the owner's Supabase CLI workflow instruction to the V2 handoff.
+- Audited the Flutter source, local migrations, linked production migration history, schema metadata, RLS policies, tests, and V2 requirements.
+- Added `docs/v2-planning/V1_AUDIT_REPORT.md` with the V1 inventory, current schema/security, V2 gaps, migration sequence, risks, and required owner decisions.
+- Verification: `flutter analyze` passed; all 103 `flutter test` tests passed; all five local migration versions matched the linked database. Remote schema inspection used read-only Supabase CLI SQL; schema dump was unavailable because Docker/Podman is not installed. No app build, device test, or remote database write was performed.
+- V2 implementation has not started and is waiting for owner approval.
+
 ### Next
 
-**Work Version 2** is reserved for the next task after this baseline. Add its
+**Work Version 3** is reserved for the next task after this audit. Add its
 actual scope and verification results here when that task is committed.
