@@ -48,12 +48,12 @@ testing also remains outstanding; see `TASKS.md`.
 - Owner approved the Phase 1 scope: make normal rate/mark editing and delivery soft-delete/restore available to all authenticated users.
 - Added authenticated insert/update policies for item prices and update access for brick marks. Removed the owner-only delivery soft-delete trigger; existing owner-only hard-delete policies and anonymous denial are unchanged.
 - Removed app role gates, added a removed-deliveries view and restore action, and kept active account totals/lists free of soft-deleted records.
-- Added `20261210124337_equal_authenticated_business_access.sql`; it has not been applied locally or remotely. No remote push was performed.
+- Added `20261210124337_equal_authenticated_business_access.sql`; after owner approval, applied it to the linked production project.
 - Verification: `flutter analyze` passed; all 104 Flutter tests passed; `flutter build apk --debug` succeeded.
 - Emulator test: restarted Medium Phone API 37 and fetched the linked project's public anon key with `supabase projects api-keys --output-format json`; it was passed only at runtime. The app loaded the customer list, refreshed balances, opened the rate list, and opened a customer account.
-- The read-only removed-deliveries list remained in a loading state for over 20 seconds. A read-only remote count found no soft-deleted deliveries. No business rows were changed.
-- `supabase migration list --remote` confirms the access migration is not applied. No remote migration or business data was changed; equal-access permissions and the restore flow remain unverified.
-- Still pending: owner approval to apply the production migration, then authenticated access verification. Keep this version in progress.
+- Owner-approved remote dry-run contained exactly the access migration; `supabase db push --remote --yes` applied it. Remote migration history confirms it is applied. Read-only RLS catalog verifies authenticated rate/mark writes and delivery updates, with owner-only hard deletes unchanged.
+- The removed-deliveries request failed while the emulator could not resolve external DNS. Read-only remote counts show 16 active and 0 removed deliveries; no business rows were changed. Restore behavior and authenticated use from a non-owner account remain unverified on-device.
+- `flutter analyze` passed and all 104 Flutter tests passed again. Still pending: resolve emulator DNS/reachability and complete the remaining device checks. Keep this version in progress.
 - The owner has since confirmed Phase 2 allocation behavior: oldest outstanding first, manual override when requested, and corrections by reverse-and-replace with a recorded reason. Payment-method standardization and non-cash destination rules remain open; no Phase 2 code has started.
 
 ### Next
