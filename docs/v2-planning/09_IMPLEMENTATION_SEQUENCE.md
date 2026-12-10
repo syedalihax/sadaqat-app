@@ -23,7 +23,7 @@
 - Keep combined customer balance authoritative.
 
 ## Phase 3 — Cash custody
-- Confirm custody accounts (Business/Owner, Syed Ahmed, optionally Syed Ali and Syed Muhammed).
+- Use exactly two confirmed custody accounts: Business/Owner and Syed Ahmed. Do not add Syed Ali or Syed Muhammed as separate cash custodians.
 - Implement customer cash receipt link.
 - Implement cash advances, handovers and expense payouts.
 - Add reconciliation reports and tests.

@@ -27,7 +27,7 @@ Recommended additive data model:
 
 ## Cash custody ledger
 Recommended concepts:
-- `cash_accounts` or `cash_custodians`: Business/Owner, Syed Ahmed, Syed Ali, Syed Muhammed, plus future named custodians.
+- `cash_accounts` or `cash_custodians`: exactly two active accounts for the current business — Business/Owner and Syed Ahmed. Do not create separate cash balances for Syed Ali or Syed Muhammed.
 - `cash_transactions`: receipt, cash advance/transfer, handover, business expense payout, adjustment (adjustment should be restricted/audited).
 - Every movement has from_account / to_account where applicable, amount, date, notes, related payment/expense, created_by.
 - For customer Cash payment, increase the receiver's custody account.
@@ -37,7 +37,7 @@ Recommended concepts:
 - Cash held by a person is their running custody balance, not company profit.
 - Do not automatically treat all customer cash receipts as owner cash.
 
-Before coding, confirm whether cash should be tracked separately for all three named people or only Business/Owner + Driver. The data model should support configurable custodians either way.
+Owner decision confirmed: track only Business/Owner and Syed Ahmed. Do not create separate cash balances for Syed Ali or Syed Muhammed. Other authenticated users may enter records under their own login but are not additional cash custodians.
 
 ## Payment channels
 Cash, Bank Transfer, Easypaisa, JazzCash. Payment method and cash custodian are separate concepts. A bank transfer should not be assigned to a physical cash custodian unless business explicitly defines that account as receiver.

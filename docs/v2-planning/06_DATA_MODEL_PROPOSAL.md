@@ -24,7 +24,7 @@ Constraints:
 
 ### cash_accounts / cash_custodians
 - id
-- name (e.g. Business Cash, Syed Ahmed, Syed Ali, Syed Muhammed)
+- name (seed exactly two active accounts: Business/Owner and Syed Ahmed)
 - account_type (business/person/bank/mobile_wallet)
 - payment_channel where relevant
 - is_active

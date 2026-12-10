@@ -1,7 +1,7 @@
 # V1 Baseline, Known Gaps and Required Audit
 
-## Source limitation
-The owner supplied `v1.zip`, containing eight Markdown documents. It did not contain the Flutter source tree, `pubspec.yaml`, test files, SQL migration files or actual database export. Therefore, this file records the documented V1 baseline only. Copilot must inspect the real Git repository before making code/schema claims.
+## Source status
+The owner subsequently supplied the complete Sadaqat app source ZIP, including the Flutter source tree, `pubspec.yaml`, tests and local Supabase migrations. Use `V1_AUDIT_REPORT.md` for the source-level audit and verify the live repository again before implementation. This document's original source-limitation note is superseded by that later source delivery.
 
 ## Documented V1 stack
 - Flutter / Dart, Android only.

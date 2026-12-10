@@ -16,6 +16,10 @@ Upgrade the existing stable Android application (V1) into Biznify V2. This is an
 
 Then inspect the actual repository, especially `AGENTS.md`, `ARCHITECTURE.md`, `DATABASE.md`, `PRD.md`, `PRICING.md`, `TASKS.md`, `VERSIONING.md`, all Dart files and all Supabase migrations.
 
+
+## Current source of truth
+Read `BIZNIFY_V2_MASTER_SPEC.md` first. It consolidates the current V1 baseline, confirmed business rules, pending decisions, exclusions and implementation gates. The other numbered documents are supporting detail and historical planning; if they conflict with the master specification, use the master specification and ask the owner when a business decision is still pending.
+
 ## Non-negotiable instruction
 Do not start implementation immediately. First audit the actual V1 codebase and produce:
 - current feature inventory,
