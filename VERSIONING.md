@@ -43,7 +43,14 @@ testing also remains outstanding; see `TASKS.md`.
 - Verification: `flutter analyze` passed; all 103 `flutter test` tests passed; all five local migration versions matched the linked database. Remote schema inspection used read-only Supabase CLI SQL; schema dump was unavailable because Docker/Podman is not installed. No app build, device test, or remote database write was performed.
 - V2 implementation has not started and is waiting for owner approval.
 
+### Work Version 3 - Equal access foundation (in progress)
+
+- Owner approved the Phase 1 scope: make normal rate/mark editing and delivery soft-delete/restore available to all authenticated users.
+- Preserve authentication, creator/timestamp metadata, anonymous denial, and owner-only hard deletes.
+- Add a new local migration and matching Flutter/UI tests. Do not push it to the remote database without separate approval.
+- Verification results will be added when this task is complete.
+
 ### Next
 
-**Work Version 3** is reserved for the next task after this audit. Add its
-actual scope and verification results here when that task is committed.
+**Work Version 4** is reserved for the next task after the access foundation.
+Add its actual scope and verification results here when that task is committed.
