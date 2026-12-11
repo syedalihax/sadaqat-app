@@ -76,6 +76,24 @@ testing also remains outstanding; see `TASKS.md`.
 - The initial Chrome refresh prompt was due to Android-only `MethodChannel` cache/queue stores being unavailable on Web. In-memory adapters were used only in the temporary test copy; the Android-only architecture is unchanged.
 - After the fix, `flutter analyze` passed, all 110 Flutter tests passed, and `flutter build apk --debug` succeeded. Work Version 4 remains in progress until Android-specific payment/allocation entry is verified. Do not create another production QA payment.
 
+### Work Version 5 - Release build for phone testing
+
+- Bumped the Android app version to **1.0.2+3** so the APK can update the
+  existing installation.
+- Built a configured release APK using the linked production project's public
+  anon key retrieved with Supabase CLI and local bill contact settings. No
+  private key or contact values were added to source control.
+- Verification: `flutter analyze` passed; all 110 Flutter tests passed; the
+  release APK build succeeded; package version is 1.0.2 with version code 3;
+  APK signature and zip alignment passed; its signing certificate matches the
+  previously published APK.
+- Published to https://sadaqat-app-download.vercel.app/. Obscura confirmed the
+  production page and APK link. Downloaded the published APK and verified its
+  SHA-256 matches the local release.
+- Physical phone installation and manual QA have not yet been performed.
+  Work Version 4 allocation testing remains open until the Android flow is
+  verified; do not create another production QA payment.
+
 ### Next
 
-**Work Version 5** is reserved for the next task after payment allocations.
+**Work Version 6** is reserved for the next task after this release handoff.

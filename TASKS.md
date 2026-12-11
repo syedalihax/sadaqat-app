@@ -4,7 +4,7 @@ Rules: pick ONE unchecked task at a time, in order. Follow AGENTS.md. When a tas
 A task is done only when it passes the "Definition of done" in AGENTS.md (analyzed, tested, and actually used in the running app).
 
 ## Current status
-- Current task: Work Version 4, Phase 2 payment allocations. The approved allocation migration is applied and verified. FIFO/manual allocation and reasoned correction were exercised in Chrome's 393x873 mobile viewport using a temporary Web-only test copy. The approved Rs. 2,000 payment on `QA single` was allocated to the oldest delivery, then corrected to the 06/12/2026 delivery with a recorded reason. The account now shows Rs. 10,000 billed, Rs. 4,501.50 paid, and Rs. 5,498.50 balance. A stale customer/account refresh after payments saved from the customer list was fixed; refresh failures now show a message. `flutter analyze` is clean, all 110 tests pass, and the debug APK builds. Android-specific allocation testing remains pending.
+- Current task: Work Version 5, configured release APK published for owner phone testing at https://sadaqat-app-download.vercel.app/ (app version 1.0.2+3). `flutter analyze` is clean, all 110 tests pass, the release APK builds, its signing certificate matches the previous public APK, and the downloaded production APK checksum matches the local build. Work Version 4 Android-specific allocation testing remains pending; do not create another production QA payment.
 - V2 audit report: [docs/v2-planning/V1_AUDIT_REPORT.md](./docs/v2-planning/V1_AUDIT_REPORT.md). Work Version 3 access changes and Work Version 4 payment allocations are in progress.
 - Known issues: Android emulator sometimes renders or loads the customer screen incorrectly; the owner reports the app works correctly on the connected CPH2127 Android phone. Customer account totals show a loading state during refresh instead of briefly displaying cached totals. The temporary Chrome test needed in-memory replacements for Android-only storage channels; this is not permanent Web support. The emulator reinstall may have cleared phone-only offline queue data; whether any entries existed is unknown.
 - Notes for next agent: Task 11 and 16 family testing were deferred by the owner and remain open, not done. Task 20 is only real-user testing; the owner skipped it, so record it as skipped, not completed. Task 21 import is not needed: keep pre-2027 records in the paper registers and start recording new data in the app in 2027. The owner requested a reminder with a note for selected customers only; this is not implemented. Task 12 is complete. Do not create another production QA payment. Android-specific allocation testing remains unverified.
@@ -36,6 +36,23 @@ A task is done only when it passes the "Definition of done" in AGENTS.md (analyz
 - Verification after the fix: `flutter analyze` passed, all 110 Flutter tests passed, and `flutter build apk --debug` succeeded. The production payment/allocation flow was exercised in Chrome; Android-specific end-to-end entry remains pending.
 - Flutter's install command reported uninstalling the previous app version before installing the debug APK. This may have removed emulator-local login/session or queued offline data; whether any offline entries existed is unknown.
 - Next: complete Android payment allocation and correction testing once a valid account session is available. Keep Work Version 4 open until then.
+
+### Work Version 5 checkpoint
+- Bumped the Android app version to 1.0.2+3 so the new APK can update the existing installation.
+- Built the release APK using the linked production project's public anon key from Supabase CLI and the local bill contact settings; no key or contact values were added to source control.
+- `flutter analyze` passed, all 110 Flutter tests passed, and the release APK built successfully.
+- Verified package version, APK signature, matching signing certificate with the currently published APK, and zip alignment.
+- Published the APK to https://sadaqat-app-download.vercel.app/. Obscura confirmed the production page and its APK link; the published APK was downloaded and its SHA-256 matched the local build.
+- The APK has not been installed or exercised on a physical Android phone in this task. Owner phone QA is still needed; Work Version 4 remains in progress until Android allocation behavior is verified.
+- Phone QA steps:
+  1. Install the downloaded APK as an update; do not uninstall the old app or clear its data.
+  2. Open the app and confirm the existing login/session and customer list still work; refresh the list.
+  3. Open `QA single` without editing it. Confirm billed Rs. 10,000, paid Rs. 4,501.50, and balance Rs. 5,498.50.
+  4. Check its Kachra delivery allocation details: the replacement allocation is Rs. 2,000 on 06/12/2026, leaving Rs. 500 outstanding; the other three deliveries each have Rs. 2,500 outstanding. Confirm the reversal/replacement history and correction reason are visible.
+  5. Open a bill preview and confirm its customer, dates, totals, and contacts; do not share the private bill.
+  6. With internet briefly off, try refresh and confirm a clear error; reconnect and refresh successfully. Do not save an offline test entry.
+  7. Close and reopen the app, then confirm the account data still loads.
+- Do not create another QA payment/delivery, submit a payment, or use delete/restore during this read-only test.
 
 ## Milestone 0: Setup
 - [x] 1. Create the Flutter project (`flutter create`), Android only. Set up the folder structure from ARCHITECTURE.md. Add the approved packages. App runs and shows a blank home screen.
