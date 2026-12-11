@@ -114,6 +114,21 @@ testing also remains outstanding; see `TASKS.md`.
 - App login and reference data must be recreated before normal use. No Flutter
   code changed; verification was limited to the remote database and Auth data.
 
+### Work Version 7 - Supabase MCP and Java runtime setup (in progress)
+
+- Added `.vscode/mcp.json` for the linked project, scoped to read-only database
+  and docs features. No credential or access token is stored in the repository.
+- Set the VS Code user setting `java.jdt.ls.java.home` to Android Studio's JDK
+  25. Verified the JDK's `java.exe` and `javac.exe` are present and runnable.
+- Verification: MCP and VS Code settings JSON parse successfully. OAuth
+  authorization was not completed because VS Code UI actions were interrupted
+  by active user input. The Java language-server warning could not be verified
+  cleared; the Java language-support extension was not listed in the VS Code
+  profile. `flutter doctor` was unavailable because Flutter is not on this
+  shell's PATH. No remote database operation was performed.
+- Keep this version open until OAuth is authorized and the Java warning is
+  verified cleared or its remaining cause is identified.
+
 ### Next
 
-**Work Version 7** is reserved for the next task after this data-removal task.
+**Work Version 8** is reserved for the next task after Work Version 7 is done.
