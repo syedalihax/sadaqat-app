@@ -9,8 +9,8 @@ totals are defined in `20261207000000_customer_account_date_range_totals.sql`.
 Equal authenticated access to rate/mark maintenance and delivery soft-delete/
 restore is defined in `20261210124337_equal_authenticated_business_access.sql`.
 Payment-to-delivery allocation tables, constraints and RPCs are defined in
-`20261210135357_payment_allocations.sql`. This migration is local only and has
-not been applied to the linked project.
+`20261210135357_payment_allocations.sql`. With the owner's approval, it was
+applied to the linked project on 2026-12-11.
 
 ## Rules for changing the database
 
@@ -96,7 +96,7 @@ Soft-deleted records are excluded. It runs as the signed-in user and remains
 subject to table RLS. Monetary values are returned as decimal strings to
 preserve their exact precision in JSON.
 
-The pending allocation migration adds these authenticated RPCs:
+The allocation migration adds these authenticated RPCs:
 
 - `record_customer_payment(...)` inserts a payment and its allocations in one
   transaction. Without manual allocations, it allocates to the oldest active

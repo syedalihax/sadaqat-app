@@ -64,8 +64,11 @@ testing also remains outstanding; see `TASKS.md`.
 - Added widget/repository coverage for manual allocations, remainder display, correction history, and offline payment retries.
 - Verification so far: `flutter analyze` passed; all 108 `flutter test` tests passed; `flutter build apk --debug` succeeded.
 - Applied all migrations, including the new allocation migration, to a temporary local PostgreSQL 17 database. Local SQL assertions passed for FIFO order, partial/manual allocation, unallocated remainder, retry idempotency, correction history, over-allocation rejection, payment restore and delivery-total protection, and concurrent allocation attempts.
-- `20261210135357_payment_allocations.sql` is not applied to the linked production project. No production financial rows were created or changed. The new app flow has not been exercised against Supabase or on an Android device because its RPCs are not yet present remotely.
-- Remains open pending separate approval to apply the migration and subsequent Android verification with approved QA data. No production push has been run.
+- On 2026-12-11, the owner approved applying `20261210135357_payment_allocations.sql` and a Rs. 2,000 QA payment test on `QA single`. The migration was applied to the linked production project; remote migration history confirms it. Both new tables have RLS enabled, and all three RPCs have authenticated execute privileges.
+- Built and installed the configured debug APK on the Medium Phone API 37 emulator. The login screen required a fresh sign-in after installation; no QA payment or allocation was recorded. Read-only verification confirms `QA single` remains at Rs. 10,000 billed, Rs. 2,501.50 paid, Rs. 7,498.50 balance, with zero allocations.
+- `flutter analyze` passed; all 108 `flutter test` tests passed; the configured debug APK build succeeded. Isolated PostgreSQL checks already passed for FIFO/manual allocation, retry idempotency, correction history, over-allocation rejection, payment restore and delivery-total protection, and concurrent allocation attempts.
+- The Flutter install command reported uninstalling the previous app version; this may have cleared emulator-local session or offline queue data. Whether queued entries existed is unknown. No production business rows were changed during device testing.
+- Remains open until the app flow is exercised on Android with an authenticated session. The owner asked not to be repeatedly prompted; do not create the approved QA transaction without a valid signed-in session.
 
 ### Next
 
