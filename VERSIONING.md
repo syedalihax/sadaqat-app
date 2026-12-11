@@ -94,7 +94,7 @@ testing also remains outstanding; see `TASKS.md`.
   Work Version 4 allocation testing remains open until the Android flow is
   verified; do not create another production QA payment.
 
-### Work Version 6 - Owner-approved Supabase data removal (in progress)
+### Work Version 6 - Owner-approved Supabase data removal
 
 - The owner approved removing all application records, Auth users, and Storage
   objects from the linked production project `mobile app`
@@ -103,10 +103,16 @@ testing also remains outstanding; see `TASKS.md`.
 - Read-only inventory found 5 customers, 15 deliveries, 6 payments, 3 profiles,
   3 Auth users, 3 vehicles, 5 items, 15 item prices, 5 brick marks, 5 payment
   allocations, and 2 allocation reversals. Storage has no buckets or objects.
-- Removing users will also remove their profiles and prevent app sign-in until
-  accounts are recreated. Removing reference rows will require setup data to be
-  restored before normal app use.
-- Removal and post-removal verification are pending.
+- Used Supabase CLI to delete the rows from all application tables in a single
+  transaction. Deleted all 3 Auth users through the Auth admin API; their
+  profiles, identities, sessions, and refresh tokens are also gone.
+- Post-removal SQL verification confirms all application tables, Auth users,
+  and Auth identity/session tables have 0 rows. Storage buckets and objects
+  remain at 0. The 7 migration-history rows and schema remain intact.
+- `supabase backups list` reports no physical backups; PITR is disabled. No
+  Supabase-managed logs, configuration, or schema were deleted.
+- App login and reference data must be recreated before normal use. No Flutter
+  code changed; verification was limited to the remote database and Auth data.
 
 ### Next
 
