@@ -37,7 +37,7 @@ class CustomerListScreen extends ConsumerStatefulWidget {
   final Future<void> Function()? onOpenReports;
   final Future<void> Function()? onOpenBackup;
   final Future<void> Function(CustomerBalance customer)? onOpenAccount;
-  final Future<void> Function(CustomerBalance customer)? onAddPayment;
+  final Future<bool?> Function(CustomerBalance customer)? onAddPayment;
 
   @override
   ConsumerState<CustomerListScreen> createState() => _CustomerListScreenState();
@@ -392,7 +392,7 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen>
                     : () => _openAccount(customer),
                 onAddPayment: widget.onAddPayment == null
                     ? null
-                    : () => widget.onAddPayment!(customer),
+                    : () => _addPayment(customer),
                 onEdit: snapshot.isCached
                     ? null
                     : () => _editCustomer(customer),
@@ -415,6 +415,26 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen>
     final saved = await widget.onEditCustomer(customer);
     if (saved == true && mounted) {
       await ref.read(customerListSnapshotProvider.notifier).refresh();
+    }
+  }
+
+  Future<void> _addPayment(CustomerBalance customer) async {
+    final saved = await widget.onAddPayment!(customer);
+    if (saved == true && mounted) {
+      ref.invalidate(customerAccountProvider(customer.id));
+      ref.invalidate(customerAccountDateRangeProvider);
+      final refreshed = await ref
+          .read(customerListSnapshotProvider.notifier)
+          .refresh();
+      if (!refreshed && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Payment saved, but customer data could not refresh. Tap Refresh data.',
+            ),
+          ),
+        );
+      }
     }
   }
 

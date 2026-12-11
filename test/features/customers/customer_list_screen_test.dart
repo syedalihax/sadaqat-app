@@ -224,6 +224,7 @@ void main() {
             onEditCustomer: (_) async => null,
             onAddPayment: (customer) async {
               selectedCustomer = customer;
+              return null;
             },
           ),
         ),
@@ -239,6 +240,87 @@ void main() {
     await tester.tap(find.byKey(const Key('offlinePayment-customer-1')));
     await tester.pumpAndSettle();
     expect(selectedCustomer, firstCustomer);
+  });
+
+  testWidgets('refreshes account data after a saved payment', (
+    WidgetTester tester,
+  ) async {
+    var customerLoads = 0;
+    var paymentSaved = true;
+    CustomerBalance? selectedCustomer;
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          _snapshotOverride(() async {
+            customerLoads++;
+            return [firstCustomer];
+          }),
+          pendingQueueOverride,
+          pendingEntryCountOverride,
+        ],
+        child: MaterialApp(
+          home: CustomerListScreen(
+            onSignOut: () async {},
+            onAddCustomer: () async => null,
+            onEditCustomer: (_) async => null,
+            onAddPayment: (customer) async {
+              selectedCustomer = customer;
+              return paymentSaved;
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('offlinePayment-customer-1')));
+    await tester.pumpAndSettle();
+
+    expect(selectedCustomer, firstCustomer);
+    expect(customerLoads, 2);
+
+    paymentSaved = false;
+    await tester.tap(find.byKey(const Key('offlinePayment-customer-1')));
+    await tester.pumpAndSettle();
+
+    expect(customerLoads, 2);
+  });
+
+  testWidgets('warns when customer data cannot refresh after payment', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          _snapshotOverride(
+            () async => [firstCustomer],
+            refreshSucceeds: false,
+          ),
+          pendingQueueOverride,
+          pendingEntryCountOverride,
+        ],
+        child: MaterialApp(
+          home: CustomerListScreen(
+            onSignOut: () async {},
+            onAddCustomer: () async => null,
+            onEditCustomer: (_) async => null,
+            onAddPayment: (_) async => true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('offlinePayment-customer-1')));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Payment saved, but customer data could not refresh. Tap Refresh data.',
+      ),
+      findsOneWidget,
+    );
   });
 
   test('customer snapshot round-trips exact balance data', () {
@@ -477,15 +559,25 @@ void main() {
 dynamic _snapshotOverride(
   Future<List<CustomerBalance>> Function() load, {
   bool isCached = false,
+  bool refreshSucceeds = true,
 }) => customerListSnapshotProvider.overrideWith(
-  () => _TestCustomerListNotifier(load, isCached: isCached),
+  () => _TestCustomerListNotifier(
+    load,
+    isCached: isCached,
+    refreshSucceeds: refreshSucceeds,
+  ),
 );
 
 class _TestCustomerListNotifier extends CustomerListNotifier {
-  _TestCustomerListNotifier(this.load, {this.isCached = false});
+  _TestCustomerListNotifier(
+    this.load, {
+    this.isCached = false,
+    this.refreshSucceeds = true,
+  });
 
   final Future<List<CustomerBalance>> Function() load;
   final bool isCached;
+  final bool refreshSucceeds;
 
   @override
   Future<CustomerListSnapshot> build() async => CustomerListSnapshot(
@@ -496,6 +588,7 @@ class _TestCustomerListNotifier extends CustomerListNotifier {
 
   @override
   Future<bool> refresh() async {
+    if (!refreshSucceeds) return false;
     try {
       state = AsyncData(await build());
       return true;
