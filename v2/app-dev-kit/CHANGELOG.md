@@ -10,6 +10,9 @@
 - Completed Phase 5 deliveries: reference-data seed, step-style delivery entry, active delivery book, soft-delete, and editable rate list.
 - Completed Phase 6 payments and bills: allocation RPC payment entry, completion screen, date-range customer PDF generation, and share action.
 - Completed Phase 7 cash custody: exactly two accounts, atomic owner-to-driver transfer RPC, balances, and handover UI.
+- Completed Phase 8 operations: purchase, diesel, and expense tables with atomic cash-ledger RPCs and entry UI.
+- Completed Phase 9 services and projects: service/project tables, RLS, and entry UI.
+- Completed Phase 10 reports and backup: date-range delivery report RPC view and CSV share screen.
 # Changelog
 ## 0.1.0 (unreleased)
 - Project started.

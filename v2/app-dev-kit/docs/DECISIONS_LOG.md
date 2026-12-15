@@ -17,8 +17,11 @@ Agents append here. Format: `- YYYY-MM-DD: decision / assumption / conflict (rea
 - [ ] Phase 7 Cash custody
 - [x] Phase 7 Cash custody
 - [ ] Phase 8 Purchases, diesel, expenses
+- [x] Phase 8 Purchases, diesel, expenses
 - [ ] Phase 9 Services and projects
+- [x] Phase 9 Services and projects
 - [ ] Phase 10 Reports and backup
+- [x] Phase 10 Reports and backup
 - [ ] Phase 11 Polish and release
 
 ## Decisions and assumptions

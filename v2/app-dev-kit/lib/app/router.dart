@@ -19,8 +19,11 @@ import '../features/deliveries/ui/delivery_book_screen.dart';
 import '../features/deliveries/ui/delivery_entry_screen.dart';
 import '../features/deliveries/ui/rate_list_screen.dart';
 import '../features/home/ui/home_screen.dart';
+import '../features/operations/ui/operations_screen.dart';
+import '../features/operations/ui/services_projects_screen.dart';
 import '../features/payments/ui/payment_complete_screen.dart';
 import '../features/payments/ui/payment_entry_screen.dart';
+import '../features/reports/ui/reports_screen.dart';
 import 'shell_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
@@ -140,6 +143,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '/cash',
             name: 'cash',
             builder: (context, state) => const CashHandoverScreen(),
+          ),
+          GoRoute(
+            path: '/operations',
+            name: 'operations',
+            builder: (context, state) => const OperationsScreen(),
+          ),
+          GoRoute(
+            path: '/services',
+            name: 'services',
+            builder: (context, state) => const ServicesProjectsScreen(),
+          ),
+          GoRoute(
+            path: '/reports',
+            name: 'reports',
+            builder: (context, state) => const ReportsScreen(),
           ),
           GoRoute(
             path: '/more',

@@ -151,6 +151,26 @@ class MoreScreen extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text('More', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () => context.push('/cash'),
+              child: const Text('Cash Handover'),
+            ),
+            const SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: () => context.push('/operations'),
+              child: const Text('Purchases / Diesel / Expenses'),
+            ),
+            const SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: () => context.push('/services'),
+              child: const Text('Services / Projects'),
+            ),
+            const SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: () => context.push('/reports'),
+              child: const Text('Reports / CSV'),
+            ),
             const Spacer(),
             ElevatedButton(
               onPressed: () => _confirmLogout(context, ref),
