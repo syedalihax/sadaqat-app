@@ -5,6 +5,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/business_dates.dart';
+import '../data/delivery_report_summary.dart';
 
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
@@ -14,9 +16,11 @@ class ReportsScreen extends StatefulWidget {
 }
 
 class _ReportsScreenState extends State<ReportsScreen> {
-  DateTime _start = DateTime.now().subtract(const Duration(days: 30));
-  DateTime _end = DateTime.now();
-  Map<String, dynamic>? _report;
+  DateTime _start = clampToBusinessDate(
+    DateTime.now().subtract(const Duration(days: 30)),
+  );
+  DateTime _end = businessToday;
+  DeliveryReportSummary? _report;
   bool _loading = false;
 
   String _date(DateTime value) =>
@@ -32,7 +36,9 @@ class _ReportsScreenState extends State<ReportsScreen> {
           )
           .single();
       setState(() {
-        _report = Map<String, dynamic>.from(response as Map);
+        _report = DeliveryReportSummary.fromJson(
+          Map<String, dynamic>.from(response as Map),
+        );
         _loading = false;
       });
     } catch (_) {
@@ -88,8 +94,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                           final value = await showDatePicker(
                             context: context,
                             initialDate: _start,
-                            firstDate: DateTime(2027),
-                            lastDate: DateTime.now(),
+                            firstDate: earliestBusinessDate,
+                            lastDate: _end,
                           );
                           if (value != null) setState(() => _start = value);
                         },
@@ -103,8 +109,8 @@ class _ReportsScreenState extends State<ReportsScreen> {
                           final value = await showDatePicker(
                             context: context,
                             initialDate: _end,
-                            firstDate: DateTime(2027),
-                            lastDate: DateTime.now(),
+                            firstDate: _start,
+                            lastDate: businessToday,
                           );
                           if (value != null) setState(() => _end = value);
                         },
@@ -132,7 +138,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Rs. ${report['billed_total'] ?? '0'}',
+                          'Rs. ${report.totalBilled}',
                           style: const TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.w800,
@@ -140,10 +146,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        Text('Deliveries: ${report['delivery_count'] ?? 0}'),
-                        Text('Loads: ${report['load_count'] ?? 0}'),
-                        Text('Payments: ${report['payment_count'] ?? 0}'),
-                        Text('Paid: Rs. ${report['paid_total'] ?? '0'}'),
+                        Text('Deliveries: ${report.deliveryCount}'),
+                        Text('Loads: ${report.totalLoads}'),
+                        Text('Payments: ${report.paymentCount}'),
+                        Text('Paid: Rs. ${report.totalPaid}'),
                       ],
                     ),
                   ),

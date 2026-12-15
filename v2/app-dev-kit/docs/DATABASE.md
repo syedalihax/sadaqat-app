@@ -40,3 +40,13 @@ business tables. Application business rows were removed before V2 work:
   `customer_balances`.
 - Delivery migrations seed two tractors, dumper, five materials/services,
   five brick marks, and editable legacy prefill rates.
+
+## Phase 11 cash payment consistency
+
+- Migration `20261215140000_v2_phase11_payment_cash.sql` adds an authenticated
+  RPC that records a customer payment and its cash-ledger entry atomically.
+- Cash payments require one active custodian account. Non-cash methods cannot
+  change physical cash balances.
+- A partial unique index makes cash-ledger posting idempotent by payment ID.
+- The existing `record_customer_payment` RPC remains unchanged for backward
+  compatibility; the app now uses `record_customer_payment_with_cash`.

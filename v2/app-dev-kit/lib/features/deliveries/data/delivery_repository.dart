@@ -2,7 +2,22 @@ import 'package:decimal/decimal.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class DeliveryCatalogItem {
-  const DeliveryCatalogItem(this.id, this.name);
+  const DeliveryCatalogItem({
+    required this.id,
+    required this.name,
+    required this.defaultUnit,
+    required this.defaultRate,
+  });
+
+  final String id;
+  final String name;
+  final String defaultUnit;
+  final Decimal defaultRate;
+}
+
+class DeliveryCatalogOption {
+  const DeliveryCatalogOption(this.id, this.name);
+
   final String id;
   final String name;
 }
@@ -13,26 +28,43 @@ class DeliveryCatalog {
     required this.vehicles,
     required this.items,
     required this.marks,
+    required this.rates,
   });
 
-  final List<DeliveryCatalogItem> customers;
-  final List<DeliveryCatalogItem> vehicles;
+  final List<DeliveryCatalogOption> customers;
+  final List<DeliveryCatalogOption> vehicles;
   final List<DeliveryCatalogItem> items;
-  final List<DeliveryCatalogItem> marks;
+  final List<DeliveryCatalogOption> marks;
+  final List<DeliveryRate> rates;
 }
 
 class DeliveryRate {
   const DeliveryRate({
     required this.id,
+    required this.itemId,
     required this.itemName,
     required this.unit,
     required this.rate,
   });
 
   final String id;
+  final String itemId;
   final String itemName;
   final String unit;
   final Decimal rate;
+}
+
+DeliveryRate? prefilledDeliveryRate(
+  DeliveryCatalogItem item,
+  List<DeliveryRate> rates,
+) {
+  for (final rate in rates) {
+    if (rate.itemId == item.id && rate.unit == item.defaultUnit) return rate;
+  }
+  for (final rate in rates) {
+    if (rate.itemId == item.id) return rate;
+  }
+  return null;
 }
 
 class DeliveryEntryData {
@@ -79,7 +111,7 @@ class DeliveryRepository {
         .order('name');
     final items = await _client
         .from('items')
-        .select('id,name')
+        .select('id,name,default_unit,default_rate')
         .eq('is_active', true)
         .order('name');
     final marks = await _client
@@ -87,26 +119,46 @@ class DeliveryRepository {
         .select('name')
         .eq('is_active', true)
         .order('name');
+    final prices = await _client
+        .from('item_prices')
+        .select('id,item_id,unit,rate,items(name)')
+        .eq('is_active', true)
+        .order('sort_order');
 
     return DeliveryCatalog(
       customers: [
         for (final row in customers)
-          DeliveryCatalogItem(
+          DeliveryCatalogOption(
             row['customer_id'].toString(),
             row['name'].toString(),
           ),
       ],
       vehicles: [
         for (final row in vehicles)
-          DeliveryCatalogItem(row['id'].toString(), row['name'].toString()),
+          DeliveryCatalogOption(row['id'].toString(), row['name'].toString()),
       ],
       items: [
         for (final row in items)
-          DeliveryCatalogItem(row['id'].toString(), row['name'].toString()),
+          DeliveryCatalogItem(
+            id: row['id'].toString(),
+            name: row['name'].toString(),
+            defaultUnit: row['default_unit']?.toString() ?? 'unit',
+            defaultRate: _decimal(row['default_rate']),
+          ),
       ],
       marks: [
         for (final row in marks)
-          DeliveryCatalogItem(row['name'].toString(), row['name'].toString()),
+          DeliveryCatalogOption(row['name'].toString(), row['name'].toString()),
+      ],
+      rates: [
+        for (final row in prices)
+          DeliveryRate(
+            id: row['id'].toString(),
+            itemId: row['item_id'].toString(),
+            itemName: _relation(row['items']),
+            unit: row['unit']?.toString() ?? '',
+            rate: _decimal(row['rate']),
+          ),
       ],
     );
   }
@@ -181,6 +233,7 @@ class DeliveryRepository {
       for (final raw in rows)
         DeliveryRate(
           id: raw['id'].toString(),
+          itemId: raw['item_id'].toString(),
           itemName: _relation(raw['items']),
           unit: raw['unit']?.toString() ?? '',
           rate: _decimal(raw['rate']),

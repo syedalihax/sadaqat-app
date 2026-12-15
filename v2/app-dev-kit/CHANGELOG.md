@@ -1,4 +1,5 @@
-## 0.1.0
+# Changelog
+## 0.1.0 (unreleased)
 
 - Organized the V2 design kit and numbered all 25 screenshots and HTML files.
 - Initialized the Flutter Android project and added the approved dependencies.
@@ -13,6 +14,5 @@
 - Completed Phase 8 operations: purchase, diesel, and expense tables with atomic cash-ledger RPCs and entry UI.
 - Completed Phase 9 services and projects: service/project tables, RLS, and entry UI.
 - Completed Phase 10 reports and backup: date-range delivery report RPC view and CSV share screen.
-# Changelog
-## 0.1.0 (unreleased)
-- Project started.
+- Completed Phase 11 polish and release: zero-issue analyze, seven tests passing, and 54.9 MB release APK build.
+- Fixed report JSON field mapping, clamped date pickers to the 2027 data start, added item/unit rate prefill and customer pickup, and linked cash payments atomically to the selected custodian.

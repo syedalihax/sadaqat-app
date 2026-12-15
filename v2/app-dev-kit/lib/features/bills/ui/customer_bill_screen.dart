@@ -10,6 +10,7 @@ import 'package:printing/printing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/business_dates.dart';
 
 class CustomerBillScreen extends StatefulWidget {
   const CustomerBillScreen({super.key, required this.customerId});
@@ -21,8 +22,10 @@ class CustomerBillScreen extends StatefulWidget {
 }
 
 class _CustomerBillScreenState extends State<CustomerBillScreen> {
-  DateTime _from = DateTime.now().subtract(const Duration(days: 30));
-  DateTime _to = DateTime.now();
+  DateTime _from = clampToBusinessDate(
+    DateTime.now().subtract(const Duration(days: 30)),
+  );
+  DateTime _to = businessToday;
 
   String _date(DateTime value) =>
       '${value.year}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
@@ -160,8 +163,8 @@ class _CustomerBillScreenState extends State<CustomerBillScreen> {
                       final date = await showDatePicker(
                         context: context,
                         initialDate: _from,
-                        firstDate: DateTime(2027),
-                        lastDate: DateTime.now(),
+                        firstDate: earliestBusinessDate,
+                        lastDate: _to,
                       );
                       if (date != null) setState(() => _from = date);
                     },
@@ -174,8 +177,8 @@ class _CustomerBillScreenState extends State<CustomerBillScreen> {
                       final date = await showDatePicker(
                         context: context,
                         initialDate: _to,
-                        firstDate: DateTime(2027),
-                        lastDate: DateTime.now(),
+                        firstDate: _from,
+                        lastDate: businessToday,
                       );
                       if (date != null) setState(() => _to = date);
                     },

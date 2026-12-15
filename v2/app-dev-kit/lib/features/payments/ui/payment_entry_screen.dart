@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/business_dates.dart';
+import '../data/payment_repository.dart';
 import '../providers/payment_providers.dart';
 
 class PaymentEntryScreen extends ConsumerStatefulWidget {
@@ -21,11 +23,21 @@ class _PaymentEntryScreenState extends ConsumerState<PaymentEntryScreen> {
   final _amount = TextEditingController();
   final _notes = TextEditingController();
   String? _customerId;
-  DateTime _date = DateTime.now();
+  String? _cashAccountId;
+  DateTime _date = businessToday;
   String _method = 'cash';
   bool _loadingCustomers = true;
   List<Map<String, dynamic>> _customers = const [];
+  List<PaymentCashAccount> _cashAccounts = const [];
+  String? _loadError;
   bool _saving = false;
+
+  String? get _businessCashAccountId {
+    for (final account in _cashAccounts) {
+      if (account.name == 'Business/Owner') return account.id;
+    }
+    return null;
+  }
 
   @override
   void initState() {
@@ -46,14 +58,24 @@ class _PaymentEntryScreenState extends ConsumerState<PaymentEntryScreen> {
       final customers = await ref
           .read(paymentRepositoryProvider)
           .fetchCustomers();
+      final cashAccounts = await ref
+          .read(paymentRepositoryProvider)
+          .fetchCashAccounts();
       if (mounted) {
         setState(() {
           _customers = customers;
+          _cashAccounts = cashAccounts;
+          _cashAccountId ??= _businessCashAccountId;
           _loadingCustomers = false;
         });
       }
     } catch (_) {
-      if (mounted) setState(() => _loadingCustomers = false);
+      if (mounted) {
+        setState(() {
+          _loadingCustomers = false;
+          _loadError = 'Payment options load nahi huay.';
+        });
+      }
     }
   }
 
@@ -70,6 +92,12 @@ class _PaymentEntryScreenState extends ConsumerState<PaymentEntryScreen> {
           .showSnackBar(const SnackBar(content: Text('Valid amount likhein.')));
       return;
     }
+    if (_method == 'cash' && _cashAccountId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Cash kis ke paas hai select karein.')),
+      );
+      return;
+    }
 
     setState(() => _saving = true);
     try {
@@ -80,6 +108,7 @@ class _PaymentEntryScreenState extends ConsumerState<PaymentEntryScreen> {
             date: _date,
             amount: amount,
             method: _method,
+            cashAccountId: _method == 'cash' ? _cashAccountId : null,
             notes: _notes.text.trim(),
           );
       if (mounted) context.go('/payments/complete/$id');
@@ -105,6 +134,26 @@ class _PaymentEntryScreenState extends ConsumerState<PaymentEntryScreen> {
       body: SafeArea(
         child: _loadingCustomers
             ? const Center(child: CircularProgressIndicator())
+            : _loadError != null
+            ? Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(_loadError!),
+                    const SizedBox(height: 8),
+                    TextButton(
+                      onPressed: () {
+                        setState(() {
+                          _loadingCustomers = true;
+                          _loadError = null;
+                        });
+                        _loadCustomers();
+                      },
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              )
             : SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
                 child: Column(
@@ -178,9 +227,9 @@ class _PaymentEntryScreenState extends ConsumerState<PaymentEntryScreen> {
                               final date = await showDatePicker(
                                 context: context,
                                 initialDate: _date,
-                                firstDate: DateTime(2027),
-                                lastDate: DateTime.now().add(
-                                  const Duration(days: 365),
+                                firstDate: earliestBusinessDate,
+                                lastDate: businessDatePickerLastDate(
+                                  futureWindow: const Duration(days: 365),
                                 ),
                               );
                               if (date != null) setState(() => _date = date);
@@ -216,9 +265,35 @@ class _PaymentEntryScreenState extends ConsumerState<PaymentEntryScreen> {
                                 child: Text('JazzCash'),
                               ),
                             ],
-                            onChanged: (value) =>
-                                setState(() => _method = value ?? 'cash'),
+                            onChanged: (value) => setState(() {
+                              _method = value ?? 'cash';
+                              if (_method != 'cash') {
+                                _cashAccountId = null;
+                              } else {
+                                _cashAccountId ??= _businessCashAccountId;
+                              }
+                            }),
                           ),
+                          if (_method == 'cash') ...[
+                            const SizedBox(height: 8),
+                            DropdownButtonFormField<String>(
+                              initialValue: _cashAccountId,
+                              decoration: const InputDecoration(
+                                labelText: 'Cash received by',
+                                filled: true,
+                                fillColor: AppColors.surface,
+                              ),
+                              items: [
+                                for (final account in _cashAccounts)
+                                  DropdownMenuItem(
+                                    value: account.id,
+                                    child: Text(account.name),
+                                  ),
+                              ],
+                              onChanged: (value) =>
+                                  setState(() => _cashAccountId = value),
+                            ),
+                          ],
                           const SizedBox(height: 8),
                           TextField(
                             controller: _notes,

@@ -7,6 +7,9 @@ import 'package:decimal/decimal.dart';
 import 'package:sadaqat_app/features/auth/ui/login_screen.dart';
 import 'package:sadaqat_app/features/home/data/home_dashboard.dart';
 import 'package:sadaqat_app/features/customers/data/customer.dart';
+import 'package:sadaqat_app/core/utils/business_dates.dart';
+import 'package:sadaqat_app/features/reports/data/delivery_report_summary.dart';
+import 'package:sadaqat_app/features/deliveries/data/delivery_repository.dart';
 
 void main() {
   testWidgets('Login screen renders', (WidgetTester tester) async {
@@ -78,5 +81,53 @@ void main() {
 
     expect(customer.id, 'customer-1');
     expect(customer.balance, Decimal.parse('9500.50'));
+  });
+
+  test('Report parser reads the database RPC field names', () {
+    final report = DeliveryReportSummary.fromJson({
+      'delivery_count': 3,
+      'total_loads': 5,
+      'total_billed': '12500.50',
+      'payment_count': 2,
+      'total_paid': '3000.00',
+    });
+
+    expect(report.deliveryCount, 3);
+    expect(report.totalLoads, 5);
+    expect(report.totalBilled, Decimal.parse('12500.50'));
+    expect(report.paymentCount, 2);
+    expect(report.totalPaid, Decimal.parse('3000.00'));
+  });
+
+  test('Business dates clamp pre-2027 dates to the allowed start', () {
+    expect(clampToBusinessDate(DateTime(2026, 12, 31)), earliestBusinessDate);
+    expect(clampToBusinessDate(DateTime(2027, 2, 3)), DateTime(2027, 2, 3));
+  });
+
+  test('Delivery rate prefill prefers the item default unit', () {
+    final item = DeliveryCatalogItem(
+      id: 'ret-id',
+      name: 'Ret',
+      defaultUnit: 'redi',
+      defaultRate: Decimal.parse('250'),
+    );
+    final rates = [
+      DeliveryRate(
+        id: 'dumper-rate',
+        itemId: 'ret-id',
+        itemName: 'Ret',
+        unit: 'dumper',
+        rate: Decimal.parse('24000'),
+      ),
+      DeliveryRate(
+        id: 'redi-rate',
+        itemId: 'ret-id',
+        itemName: 'Ret',
+        unit: 'redi',
+        rate: Decimal.parse('300'),
+      ),
+    ];
+
+    expect(prefilledDeliveryRate(item, rates)?.rate, Decimal.parse('300'));
   });
 }
