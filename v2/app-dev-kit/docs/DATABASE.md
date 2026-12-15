@@ -30,3 +30,8 @@ business tables. Application business rows were removed before V2 work:
 - One QA auth user was created for testing: `qa@sadaqat.test`.
 - The QA profile role is `owner`.
 - The QA account is testing data only.
+- Cash accounts `Business/Owner` and `Driver Syed Ahmed` are seeded as reference
+  rows in migration `20261215080000_v2_phase3_home.sql`.
+- `cash_account_balances` is a database view and
+  `home_dashboard_summary(date)` is the authenticated RPC used by the home
+  dashboard. Both exclude soft-deleted ledger entries and use numeric values.

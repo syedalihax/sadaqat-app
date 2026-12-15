@@ -5,6 +5,7 @@
 - Completed Phase 0 setup checks: Flutter analyze passes, widget test passes, and debug APK builds.
 - Completed Phase 1 design system with shared clay colors, theme, card/button/widgets and a debug-only design gallery.
 - Completed Phase 2 shell and auth: Supabase email/password login, session redirects, bottom navigation routes, and confirmed logout.
+- Completed Phase 3 home dashboard: real database summary RPC, two cash account balances, today's entries, quick actions, loading/error/empty states, and refresh.
 # Changelog
 ## 0.1.0 (unreleased)
 - Project started.

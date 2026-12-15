@@ -7,6 +7,7 @@ Agents append here. Format: `- YYYY-MM-DD: decision / assumption / conflict (rea
 - [x] Phase 1 Design system
 - [x] Phase 2 Shell and auth
 - [ ] Phase 3 Home
+- [x] Phase 3 Home
 - [ ] Phase 4 Customers
 - [ ] Phase 5 Deliveries
 - [ ] Phase 6 Payments and bills

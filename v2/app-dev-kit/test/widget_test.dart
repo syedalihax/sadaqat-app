@@ -2,8 +2,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:decimal/decimal.dart';
 
 import 'package:sadaqat_app/features/auth/ui/login_screen.dart';
+import 'package:sadaqat_app/features/home/data/home_dashboard.dart';
 
 void main() {
   testWidgets('Login screen renders', (WidgetTester tester) async {
@@ -38,5 +40,27 @@ void main() {
     await tester.pump();
 
     expect(find.text('Email aur password likhein.'), findsOneWidget);
+  });
+
+  test('Home dashboard parser preserves decimal values', () {
+    final summary = HomeDashboardSummary.fromJson({
+      'today_deliveries_count': 2,
+      'today_deliveries_total': '12500.50',
+      'today_payments_count': 1,
+      'today_payments_total': '3000.00',
+      'customer_outstanding_total': '9542.25',
+      'cash_accounts': [
+        {
+          'id': 'business-id',
+          'name': 'Business/Owner',
+          'kind': 'business',
+          'balance': '1000.00',
+        },
+      ],
+    });
+
+    expect(summary.todayDeliveriesCount, 2);
+    expect(summary.todayDeliveriesTotal, Decimal.parse('12500.50'));
+    expect(summary.cashAccounts.single.balance, Decimal.parse('1000.00'));
   });
 }

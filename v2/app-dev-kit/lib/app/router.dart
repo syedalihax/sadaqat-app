@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/auth/providers/auth_providers.dart';
 import '../features/auth/ui/login_screen.dart';
+import '../features/home/ui/home_screen.dart';
 import 'shell_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
@@ -56,10 +57,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/home',
             name: 'home',
-            builder: (context, state) => const PlaceholderScreen(
-              title: 'Syd Ali',
-              subtitle: 'Home dashboard',
-            ),
+            builder: (context, state) => const HomeScreen(),
           ),
           GoRoute(
             path: '/customers',
