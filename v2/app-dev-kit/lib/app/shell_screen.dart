@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../l10n/generated/app_localizations.dart';
 import '../core/theme/app_colors.dart';
 import '../features/auth/providers/auth_providers.dart';
 
@@ -19,8 +20,7 @@ class AppShell extends StatelessWidget {
   int get _selectedIndex {
     if (currentLocation.startsWith('/dumper')) return 1;
     if (currentLocation.startsWith('/general')) return 2;
-    if (currentLocation.startsWith('/customers') ||
-        currentLocation.startsWith('/ledger')) {
+    if (currentLocation.startsWith('/customers')) {
       return 3;
     }
     if (currentLocation.startsWith('/more') ||
@@ -42,6 +42,7 @@ class AppShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     return Scaffold(
       body: child,
       bottomNavigationBar: Container(
@@ -65,31 +66,31 @@ class AppShell extends StatelessWidget {
             indicatorColor: AppColors.tealClay,
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
             onDestinationSelected: (index) => _navigate(context, index),
-            destinations: const [
+            destinations: [
               NavigationDestination(
                 icon: Icon(Icons.home_outlined),
                 selectedIcon: Icon(Icons.home),
-                label: 'Home',
+                label: strings.navHome,
               ),
               NavigationDestination(
                 icon: Icon(Icons.local_shipping_outlined),
                 selectedIcon: Icon(Icons.local_shipping),
-                label: 'Dumper',
+                label: strings.navDumper,
               ),
               NavigationDestination(
                 icon: Icon(Icons.menu_book_outlined),
                 selectedIcon: Icon(Icons.menu_book),
-                label: 'General',
+                label: strings.navGeneral,
               ),
               NavigationDestination(
                 icon: Icon(Icons.people_outline),
                 selectedIcon: Icon(Icons.people),
-                label: 'Customers',
+                label: strings.navCustomers,
               ),
               NavigationDestination(
-                icon: Icon(Icons.person_outline),
-                selectedIcon: Icon(Icons.person),
-                label: 'More',
+                icon: Icon(Icons.grid_view_outlined),
+                selectedIcon: Icon(Icons.grid_view),
+                label: strings.navMore,
               ),
             ],
           ),
@@ -130,19 +131,20 @@ class MoreScreen extends ConsumerWidget {
   const MoreScreen({super.key});
 
   Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+    final strings = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Logout?'),
-        content: const Text('Kya aap login se bahar jana chahte hain?'),
+        title: Text(strings.logoutTitle),
+        content: Text(strings.logoutConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(strings.cancel),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Logout'),
+            child: Text(strings.logout),
           ),
         ],
       ),
@@ -155,40 +157,59 @@ class MoreScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context);
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text('More', style: Theme.of(context).textTheme.titleLarge),
+          Text(
+            strings.moreTitle,
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: () => context.push('/cash'),
-            child: const Text('Cash Handover'),
+            child: Text(strings.menuCashHandover),
+          ),
+          const SizedBox(height: 8),
+          ElevatedButton(
+            onPressed: () => context.push('/cash/history'),
+            child: Text(strings.menuCashHistory),
           ),
           const SizedBox(height: 8),
           ElevatedButton(
             onPressed: () => context.push('/operations'),
-            child: const Text('Purchases / Diesel / Expenses'),
+            child: Text(strings.menuOperations),
+          ),
+          const SizedBox(height: 8),
+          ElevatedButton(
+            onPressed: () => context.push('/operations/history'),
+            child: Text(strings.menuOperationsHistory),
           ),
           const SizedBox(height: 8),
           ElevatedButton(
             onPressed: () => context.push('/services'),
-            child: const Text('Services / Projects'),
+            child: Text(strings.menuServices),
+          ),
+          const SizedBox(height: 8),
+          ElevatedButton(
+            onPressed: () => context.push('/services'),
+            child: Text(strings.menuProjects),
           ),
           const SizedBox(height: 8),
           ElevatedButton(
             onPressed: () => context.push('/reports'),
-            child: const Text('Reports'),
+            child: Text(strings.menuReports),
           ),
           const SizedBox(height: 8),
           ElevatedButton(
             onPressed: () => context.push('/yard-settings'),
-            child: const Text('Vehicles / Brick Marks'),
+            child: Text(strings.menuYardSettings),
           ),
           const SizedBox(height: 8),
           ElevatedButton(
             onPressed: () => context.push('/backup'),
-            child: const Text('CSV Backup'),
+            child: Text(strings.menuBackup),
           ),
           const SizedBox(height: 24),
           ElevatedButton(
@@ -196,7 +217,7 @@ class MoreScreen extends ConsumerWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.terracotta,
             ),
-            child: const Text('Logout'),
+            child: Text(strings.logout),
           ),
         ],
       ),

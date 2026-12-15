@@ -2,10 +2,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:decimal/decimal.dart';
 
+import '../../../../core/constants/app_info.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/formatters.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../data/home_dashboard.dart';
 import '../providers/home_providers.dart';
 
@@ -14,6 +16,7 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final strings = AppLocalizations.of(context);
     final summary = ref.watch(homeDashboardProvider);
     final entries = ref.watch(homeEntriesProvider);
     final displayName = ref.watch(homeDisplayNameProvider);
@@ -34,6 +37,8 @@ class HomeScreen extends ConsumerWidget {
           child: summary.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, stack) => _HomeError(
+              message: strings.homeDashboardFailed,
+              retryLabel: strings.retry,
               onRetry: () => ref.invalidate(homeDashboardProvider),
             ),
             data: (data) => ListView(
@@ -46,44 +51,51 @@ class HomeScreen extends ConsumerWidget {
                     loading: () => null,
                     error: (error, stackTrace) => null,
                   ),
-                  date: DateFormat('EEEE, d MMMM y').format(DateTime.now()),
+                  date: formatUrduDate(DateTime.now()),
                 ),
                 const SizedBox(height: 16),
                 _HeroCard(
-                  title: 'Today cash received',
+                  title: strings.homeCashTitle,
                   amount: data.todayPaymentsTotal,
-                  countLabel:
-                      '${data.todayPaymentsCount} payment${data.todayPaymentsCount == 1 ? '' : 's'}',
-                  deliveryLabel:
-                      '${data.todayDeliveriesCount} delivery${data.todayDeliveriesCount == 1 ? '' : 'ies'}',
+                  countLabel: strings.homePaymentsCount(
+                    data.todayPaymentsCount,
+                  ),
+                  deliveryLabel: strings.homeDeliveriesCount(
+                    data.todayDeliveriesCount,
+                  ),
                 ),
                 const SizedBox(height: 16),
-                _OutstandingCard(amount: data.customerOutstandingTotal),
+                _OutstandingCard(
+                  title: strings.homeOutstanding,
+                  amount: data.customerOutstandingTotal,
+                ),
                 const SizedBox(height: 16),
-                _SectionTitle(title: 'Cash custody'),
+                _SectionTitle(title: strings.homeCashCustody),
                 const SizedBox(height: 8),
-                _CashGrid(accounts: data.cashAccounts),
+                _CashGrid(
+                  accounts: data.cashAccounts,
+                  emptyText: strings.homeNoCashAccounts,
+                ),
                 const SizedBox(height: 16),
-                _SectionTitle(title: 'Quick actions'),
+                _SectionTitle(title: strings.homeQuickActions),
                 const SizedBox(height: 8),
-                const _QuickActionsGrid(),
+                _QuickActionsGrid(strings: strings),
                 const SizedBox(height: 16),
-                _SectionTitle(title: 'Today entries'),
+                _SectionTitle(title: strings.homeTodayEntries),
                 const SizedBox(height: 8),
                 entries.when(
                   loading: () => const Padding(
                     padding: EdgeInsets.all(24),
                     child: Center(child: CircularProgressIndicator()),
                   ),
-                  error: (error, stackTrace) => const _EmptyCard(
-                    text: 'Today entries could not be loaded.',
-                  ),
+                  error: (error, stackTrace) =>
+                      _EmptyCard(text: strings.homeEntriesLoadFailed),
                   data: (items) => items.isEmpty
-                      ? const _EmptyCard(text: 'No entries for today.')
+                      ? _EmptyCard(text: strings.homeNoEntries)
                       : Column(
                           children: [
                             for (final entry in items) ...[
-                              _EntryTile(entry: entry),
+                              _EntryTile(entry: entry, strings: strings),
                               const SizedBox(height: 8),
                             ],
                           ],
@@ -122,7 +134,7 @@ class _Header extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                name?.isNotEmpty == true ? name! : kAppName,
+                name?.isNotEmpty == true ? name! : kBusinessName,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
             ],
@@ -153,8 +165,6 @@ class _Header extends StatelessWidget {
   }
 }
 
-const kAppName = 'Sadaqat App';
-
 class _HeroCard extends StatelessWidget {
   const _HeroCard({
     required this.title,
@@ -164,7 +174,7 @@ class _HeroCard extends StatelessWidget {
   });
 
   final String title;
-  final dynamic amount;
+  final Decimal amount;
   final String countLabel;
   final String deliveryLabel;
 
@@ -197,7 +207,7 @@ class _HeroCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Rs. ${_formatAmount(amount)}',
+            formatMoney(amount),
             style: const TextStyle(
               color: Colors.white,
               fontSize: 36,
@@ -268,9 +278,10 @@ class _HeroMini extends StatelessWidget {
 }
 
 class _OutstandingCard extends StatelessWidget {
-  const _OutstandingCard({required this.amount});
+  const _OutstandingCard({required this.title, required this.amount});
 
-  final dynamic amount;
+  final String title;
+  final Decimal amount;
 
   @override
   Widget build(BuildContext context) {
@@ -293,7 +304,7 @@ class _OutstandingCard extends StatelessWidget {
         children: [
           Expanded(
             child: Text(
-              'Customer\noutstanding',
+              title,
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 13,
@@ -303,7 +314,7 @@ class _OutstandingCard extends StatelessWidget {
             ),
           ),
           Text(
-            'Rs. ${_formatAmount(amount)}',
+            formatMoney(amount),
             style: const TextStyle(
               color: Colors.white,
               fontSize: 26,
@@ -331,14 +342,15 @@ class _SectionTitle extends StatelessWidget {
 }
 
 class _CashGrid extends StatelessWidget {
-  const _CashGrid({required this.accounts});
+  const _CashGrid({required this.accounts, required this.emptyText});
 
   final List<CashAccountSummary> accounts;
+  final String emptyText;
 
   @override
   Widget build(BuildContext context) {
     if (accounts.isEmpty) {
-      return const _EmptyCard(text: 'No cash accounts configured.');
+      return _EmptyCard(text: emptyText);
     }
     return GridView.count(
       crossAxisCount: 2,
@@ -362,7 +374,9 @@ class _CashGrid extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  account.name,
+                  account.kind == 'driver'
+                      ? AppLocalizations.of(context).homeDriverCash
+                      : AppLocalizations.of(context).homeOwnerCash,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -372,7 +386,7 @@ class _CashGrid extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Rs. ${_formatAmount(account.balance)}',
+                  formatMoney(account.balance),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 18,
@@ -388,15 +402,17 @@ class _CashGrid extends StatelessWidget {
 }
 
 class _QuickActionsGrid extends StatelessWidget {
-  const _QuickActionsGrid();
+  const _QuickActionsGrid({required this.strings});
+
+  final AppLocalizations strings;
 
   @override
   Widget build(BuildContext context) {
     final actions = [
-      ('Customers', Icons.people_outline, '/customers'),
-      ('Ledger', Icons.description_outlined, '/ledger'),
-      ('Dumper', Icons.local_shipping_outlined, '/dumper'),
-      ('More', Icons.grid_view_outlined, '/more'),
+      (strings.navCustomers, Icons.people_outline, '/customers'),
+      (strings.navGeneral, Icons.menu_book_outlined, '/general'),
+      (strings.navDumper, Icons.local_shipping_outlined, '/dumper'),
+      (strings.navMore, Icons.grid_view_outlined, '/more'),
     ];
     return GridView.count(
       crossAxisCount: 2,
@@ -440,9 +456,10 @@ class _QuickActionsGrid extends StatelessWidget {
 }
 
 class _EntryTile extends StatelessWidget {
-  const _EntryTile({required this.entry});
+  const _EntryTile({required this.entry, required this.strings});
 
   final HomeEntry entry;
+  final AppLocalizations strings;
 
   @override
   Widget build(BuildContext context) {
@@ -487,7 +504,9 @@ class _EntryTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  entry.title,
+                  entry.title == 'Delivery'
+                      ? strings.homeDeliveryFallback
+                      : entry.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -497,7 +516,9 @@ class _EntryTile extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  entry.subtitle,
+                  entry.isPayment
+                      ? strings.homePaymentReceived
+                      : entry.subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -509,7 +530,7 @@ class _EntryTile extends StatelessWidget {
             ),
           ),
           Text(
-            '${entry.isPayment ? '+' : '-'} Rs. ${_formatAmount(entry.amount)}',
+            '${entry.isPayment ? '+' : '-'} ${formatMoney(entry.amount)}',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w800,
@@ -548,8 +569,14 @@ class _EmptyCard extends StatelessWidget {
 }
 
 class _HomeError extends StatelessWidget {
-  const _HomeError({required this.onRetry});
+  const _HomeError({
+    required this.message,
+    required this.retryLabel,
+    required this.onRetry,
+  });
 
+  final String message;
+  final String retryLabel;
   final VoidCallback onRetry;
 
   @override
@@ -562,25 +589,12 @@ class _HomeError extends StatelessWidget {
           children: [
             const Icon(Icons.cloud_off_outlined, size: 40),
             const SizedBox(height: 12),
-            const Text('Dashboard load nahi hua.', textAlign: TextAlign.center),
+            Text(message, textAlign: TextAlign.center),
             const SizedBox(height: 12),
-            ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
+            ElevatedButton(onPressed: onRetry, child: Text(retryLabel)),
           ],
         ),
       ),
     );
   }
-}
-
-String _formatAmount(dynamic amount) {
-  final text = amount?.toString() ?? '0';
-  final value = Decimal.tryParse(text) ?? Decimal.zero;
-  final whole = value.toStringAsFixed(2);
-  final split = whole.split('.');
-  final fraction = split.length > 1
-      ? split[1].replaceFirst(RegExp(r'0+$'), '')
-      : '';
-  final formatted = NumberFormat.decimalPattern('en_IN')
-      .format(int.tryParse(split[0]) ?? 0);
-  return fraction.isEmpty ? formatted : '$formatted.$fraction';
 }

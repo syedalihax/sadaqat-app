@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
@@ -26,9 +27,12 @@ class _OperationsScreenState extends State<OperationsScreen>
   final _expenseAmount = TextEditingController();
   final _notes = TextEditingController();
   List<Map<String, dynamic>> _accounts = const [];
+  List<Map<String, dynamic>> _projects = const [];
   String? _cashAccountId;
+  String? _projectId;
   String _expenseCategory = 'labour/loading';
   bool _loading = true;
+  String? _loadError;
 
   @override
   void initState() {
@@ -54,79 +58,131 @@ class _OperationsScreenState extends State<OperationsScreen>
 
   Future<void> _loadAccounts() async {
     try {
-      final rows = await Supabase.instance.client
-          .from('cash_accounts')
-          .select('id,name');
+      final client = Supabase.instance.client;
+      final results = await Future.wait([
+        client
+            .from('cash_accounts')
+            .select('id,name')
+            .eq('is_active', true)
+            .order('name'),
+        client
+            .from('projects')
+            .select('id,name')
+            .eq('is_active', true)
+            .isFilter('deleted_at', null)
+            .order('name'),
+      ]);
       if (!mounted) return;
       setState(() {
         _accounts = [
-          for (final row in rows) Map<String, dynamic>.from(row as Map),
+          for (final row in results[0] as List)
+            Map<String, dynamic>.from(row as Map),
+        ];
+        _projects = [
+          for (final row in results[1] as List)
+            Map<String, dynamic>.from(row as Map),
         ];
         _cashAccountId = _accounts.isEmpty
             ? null
             : _accounts.first['id'].toString();
         _loading = false;
       });
-    } catch (_) {
-      if (mounted) setState(() => _loading = false);
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _loadError = 'Options load nahi huay: $error';
+        });
+      }
     }
   }
 
   Future<void> _savePurchase() async {
     final total = num.tryParse(_purchaseTotal.text.trim());
-    if (total == null || total <= 0) return;
-    await Supabase.instance.client.rpc(
-      'record_purchase',
-      params: {
-        'p_id': const Uuid().v4(),
-        'p_date': DateTime.now().toIso8601String().substring(0, 10),
-        'p_supplier': _supplier.text.trim(),
-        'p_material': _material.text.trim(),
-        'p_quantity': num.tryParse(_quantity.text.trim()),
-        'p_unit': _unit.text.trim(),
-        'p_total': total,
-        'p_method': 'cash',
-        'p_cash_account_id': _cashAccountId,
-        'p_notes': _notes.text.trim(),
-      },
-    );
+    if (total == null || total <= 0) {
+      _showMessage('Enter a valid purchase total.');
+      return;
+    }
+    await _save('record_purchase', {
+      'p_id': const Uuid().v4(),
+      'p_date': DateTime.now().toIso8601String().substring(0, 10),
+      'p_supplier': _supplier.text.trim(),
+      'p_material': _material.text.trim(),
+      'p_quantity': num.tryParse(_quantity.text.trim()),
+      'p_unit': _unit.text.trim(),
+      'p_total': total,
+      'p_method': 'cash',
+      'p_cash_account_id': _cashAccountId,
+      'p_notes': _notes.text.trim(),
+    }, 'Purchase saved.');
   }
 
   Future<void> _saveDiesel() async {
     final litres = num.tryParse(_litres.text.trim());
     final rate = num.tryParse(_dieselRate.text.trim());
     final total = num.tryParse(_dieselTotal.text.trim());
-    if (litres == null || rate == null || total == null) return;
-    await Supabase.instance.client.rpc(
-      'record_diesel',
-      params: {
-        'p_id': const Uuid().v4(),
-        'p_date': DateTime.now().toIso8601String().substring(0, 10),
-        'p_litres': litres,
-        'p_rate': rate,
-        'p_total': total,
-        'p_pump': null,
-        'p_cash_account_id': _cashAccountId,
-        'p_saving': 0,
-        'p_notes': _notes.text.trim(),
-      },
-    );
+    if (litres == null ||
+        litres <= 0 ||
+        rate == null ||
+        rate <= 0 ||
+        total == null ||
+        total <= 0) {
+      _showMessage('Enter valid litres, rate, and total.');
+      return;
+    }
+    await _save('record_diesel', {
+      'p_id': const Uuid().v4(),
+      'p_date': DateTime.now().toIso8601String().substring(0, 10),
+      'p_litres': litres,
+      'p_rate': rate,
+      'p_total': total,
+      'p_pump': null,
+      'p_cash_account_id': _cashAccountId,
+      'p_saving': 0,
+      'p_notes': _notes.text.trim(),
+    }, 'Diesel purchase saved.');
   }
 
   Future<void> _saveExpense() async {
     final amount = num.tryParse(_expenseAmount.text.trim());
-    if (amount == null || amount <= 0) return;
-    await Supabase.instance.client.rpc(
-      'record_expense',
-      params: {
-        'p_id': const Uuid().v4(),
-        'p_date': DateTime.now().toIso8601String().substring(0, 10),
-        'p_category': _expenseCategory,
-        'p_amount': amount,
-        'p_cash_account_id': _cashAccountId,
-        'p_notes': _notes.text.trim(),
-      },
-    );
+    if (amount == null || amount <= 0) {
+      _showMessage('Enter a valid expense amount.');
+      return;
+    }
+    final params = {
+      'p_id': const Uuid().v4(),
+      'p_date': DateTime.now().toIso8601String().substring(0, 10),
+      'p_category': _expenseCategory,
+      'p_amount': amount,
+      'p_cash_account_id': _cashAccountId,
+      'p_notes': _notes.text.trim(),
+    };
+    if (_projectId == null) {
+      await _save('record_expense', params, 'Expense saved.');
+    } else {
+      await _save('record_project_expense', {
+        ...params,
+        'p_project_id': _projectId,
+      }, 'Project expense saved.');
+    }
+  }
+
+  Future<void> _save(
+    String function,
+    Map<String, dynamic> params,
+    String successMessage,
+  ) async {
+    try {
+      await Supabase.instance.client.rpc(function, params: params);
+      if (mounted) _showMessage(successMessage);
+    } catch (error) {
+      if (mounted) _showMessage('Save nahi hua: $error');
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Widget _cashAccountField() => DropdownButtonFormField<String>(
@@ -154,6 +210,13 @@ class _OperationsScreenState extends State<OperationsScreen>
         backgroundColor: AppColors.surface,
         elevation: 0,
         title: const Text('Purchases / Diesel / Expenses'),
+        actions: [
+          IconButton(
+            tooltip: 'Operations history',
+            onPressed: () => context.push('/operations/history'),
+            icon: const Icon(Icons.history),
+          ),
+        ],
         bottom: TabBar(
           controller: _tabs,
           tabs: const [
@@ -165,6 +228,25 @@ class _OperationsScreenState extends State<OperationsScreen>
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
+          : _loadError != null
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(_loadError!, textAlign: TextAlign.center),
+                  TextButton(
+                    onPressed: () {
+                      setState(() {
+                        _loading = true;
+                        _loadError = null;
+                      });
+                      _loadAccounts();
+                    },
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            )
           : TabBarView(
               controller: _tabs,
               children: [
@@ -252,6 +334,29 @@ class _OperationsScreenState extends State<OperationsScreen>
                     controller: _expenseAmount,
                     decoration: const InputDecoration(labelText: 'Amount'),
                   ),
+                  if (_projects.isNotEmpty)
+                    DropdownButtonFormField<String>(
+                      initialValue: _projectId ?? '',
+                      decoration: const InputDecoration(
+                        labelText: 'Project (optional)',
+                      ),
+                      items: [
+                        const DropdownMenuItem(
+                          value: '',
+                          child: Text('Not linked to a project'),
+                        ),
+                        for (final project in _projects)
+                          DropdownMenuItem(
+                            value: project['id'].toString(),
+                            child: Text(project['name'].toString()),
+                          ),
+                      ],
+                      onChanged: (value) => setState(
+                        () => _projectId = value == null || value.isEmpty
+                            ? null
+                            : value,
+                      ),
+                    ),
                   _cashAccountField(),
                   TextField(
                     controller: _notes,

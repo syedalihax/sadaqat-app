@@ -26,6 +26,7 @@ class _DeliveryEntryScreenState extends ConsumerState<DeliveryEntryScreen> {
   DateTime _date = businessToday;
   String? _customerId;
   String? _vehicleId;
+  String? _projectId;
   String? _itemId;
   String _unit = '';
   String _mark = '';
@@ -68,6 +69,7 @@ class _DeliveryEntryScreenState extends ConsumerState<DeliveryEntryScreen> {
             rate: rate,
             mark: _mark,
             variant: _variant,
+            projectId: _projectId,
           );
       ref.invalidate(deliveryListProvider);
       if (mounted) context.pop();
@@ -265,6 +267,33 @@ class _DeliveryEntryScreenState extends ConsumerState<DeliveryEntryScreen> {
                           : value,
                     ),
                   ),
+                  if (data.projects.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      initialValue: _projectId ?? '',
+                      decoration: const InputDecoration(
+                        labelText: 'Project (optional)',
+                        filled: true,
+                        fillColor: AppColors.surfaceCard,
+                      ),
+                      items: [
+                        const DropdownMenuItem(
+                          value: '',
+                          child: Text('Not linked to a project'),
+                        ),
+                        for (final project in data.projects)
+                          DropdownMenuItem(
+                            value: project.id,
+                            child: Text(project.name),
+                          ),
+                      ],
+                      onChanged: (value) => setState(
+                        () => _projectId = value == null || value.isEmpty
+                            ? null
+                            : value,
+                      ),
+                    ),
+                  ],
                   if (selectedItem?.name == 'Int') ...[
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(

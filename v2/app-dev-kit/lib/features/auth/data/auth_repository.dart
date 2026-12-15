@@ -16,5 +16,9 @@ class AuthRepository {
     );
   }
 
+  Future<void> resetPassword({required String email}) async {
+    await _supabase.auth.resetPasswordForEmail(email.trim());
+  }
+
   Future<void> signOut() => _supabase.auth.signOut();
 }

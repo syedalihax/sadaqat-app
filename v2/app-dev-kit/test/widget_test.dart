@@ -15,40 +15,34 @@ import 'package:sadaqat_app/features/deliveries/data/delivery_repository.dart';
 import 'package:sadaqat_app/features/deliveries/data/business_book_repository.dart';
 import 'package:sadaqat_app/features/settings/ui/yard_settings_screen.dart';
 import 'package:sadaqat_app/features/backup/data/csv_backup_file.dart';
+import 'package:sadaqat_app/features/cash/data/cash_repository.dart';
+import 'package:sadaqat_app/l10n/generated/app_localizations.dart';
+import 'package:sadaqat_app/core/utils/formatters.dart';
+
+Widget _localizedApp(Widget child) => ProviderScope(
+  child: MaterialApp(
+    locale: const Locale('ur'),
+    supportedLocales: AppLocalizations.supportedLocales,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    home: Directionality(textDirection: TextDirection.rtl, child: child),
+  ),
+);
 
 void main() {
   testWidgets('Login screen renders', (WidgetTester tester) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(
-          home: Directionality(
-            textDirection: TextDirection.rtl,
-            child: LoginScreen(),
-          ),
-        ),
-      ),
-    );
+    await tester.pumpWidget(_localizedApp(const LoginScreen()));
 
-    expect(find.text('Log in Karein'), findsOneWidget);
-    expect(find.text('Login'), findsOneWidget);
+    expect(find.text('لاگ ان کریں'), findsOneWidget);
+    expect(find.text('لاگ ان'), findsOneWidget);
   });
 
   testWidgets('Login requires email and password', (WidgetTester tester) async {
-    await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(
-          home: Directionality(
-            textDirection: TextDirection.rtl,
-            child: LoginScreen(),
-          ),
-        ),
-      ),
-    );
+    await tester.pumpWidget(_localizedApp(const LoginScreen()));
 
-    await tester.tap(find.text('Login'));
+    await tester.tap(find.text('لاگ ان'));
     await tester.pump();
 
-    expect(find.text('Email aur password likhein.'), findsOneWidget);
+    expect(find.text('ای میل اور پاس ورڈ درج کریں۔'), findsOneWidget);
   });
 
   test('Home dashboard parser preserves decimal values', () {
@@ -142,6 +136,19 @@ void main() {
     expect(clampToBusinessDate(DateTime(2027, 2, 3)), DateTime(2027, 2, 3));
   });
 
+  test('Urdu money, dates, and times use approved formats', () {
+    expect(formatMoney(Decimal.parse('142000.50')), 'روپے 1,42,000.5');
+    expect(formatMoney(Decimal.parse('-1234567.50')), 'روپے -12,34,567.5');
+    expect(formatUrduDate(DateTime(2026, 12, 12)), 'ہفتہ، 12 دسمبر 2026');
+    expect(formatShortUrduDate(DateTime(2026, 12, 12)), '12 دسمبر');
+    expect(formatDateInput(DateTime(2027, 1, 2)), '02/01/2027');
+    expect(formatUrduTime(DateTime(2026, 12, 12, 13, 10)), '1:10 دوپہر');
+    expect(formatUrduTime(DateTime(2026, 12, 12, 11, 59)), '11:59 صبح');
+    expect(formatUrduTime(DateTime(2026, 12, 12, 12)), '12:00 دوپہر');
+    expect(formatUrduTime(DateTime(2026, 12, 12, 16)), '4:00 شام');
+    expect(formatUrduTime(DateTime(2026, 12, 12, 19)), '7:00 رات');
+  });
+
   test('Delivery rate prefill prefers the item default unit', () {
     final item = DeliveryCatalogItem(
       id: 'ret-id',
@@ -185,6 +192,56 @@ void main() {
   test('Custom brick marks are trimmed and stored uppercase', () {
     expect(normalizeBrickMark('  nsr-786  '), 'NSR-786');
     expect(normalizeBrickMark('   '), isEmpty);
+  });
+
+  test('Cash transfer receipt requires a balanced pair of ledger entries', () {
+    final transfer = CashTransferRecord.fromEntries('transfer-1', [
+      {
+        'reference_id': 'transfer-1',
+        'entry_type': 'transfer_out',
+        'amount': '250.50',
+        'direction': -1,
+        'occurred_at': '2027-01-02T10:00:00Z',
+        'cash_account_id': 'business',
+        'cash_accounts': {'name': 'Business/Owner'},
+      },
+      {
+        'reference_id': 'transfer-1',
+        'entry_type': 'transfer_in',
+        'amount': '250.50',
+        'direction': 1,
+        'occurred_at': '2027-01-02T10:00:00Z',
+        'cash_account_id': 'driver',
+        'cash_accounts': {'name': 'Driver Syed Ahmed'},
+      },
+    ]);
+
+    expect(transfer.amount, Decimal.parse('250.50'));
+    expect(transfer.fromAccount, 'Business/Owner');
+    expect(transfer.toAccount, 'Driver Syed Ahmed');
+    expect(
+      () => CashTransferRecord.fromEntries('transfer-1', [
+        {
+          'reference_id': 'transfer-1',
+          'entry_type': 'transfer_out',
+          'amount': '250',
+          'direction': -1,
+          'occurred_at': '2027-01-02T10:00:00Z',
+          'cash_account_id': 'business',
+          'cash_accounts': {'name': 'Business/Owner'},
+        },
+        {
+          'reference_id': 'transfer-1',
+          'entry_type': 'transfer_in',
+          'amount': '249',
+          'direction': 1,
+          'occurred_at': '2027-01-02T10:00:00Z',
+          'cash_account_id': 'driver',
+          'cash_accounts': {'name': 'Driver Syed Ahmed'},
+        },
+      ]),
+      throwsStateError,
+    );
   });
 
   test('CSV cells preserve quotes and protect formula-like text', () {

@@ -121,6 +121,7 @@ const _backupTables = [
     'mark',
     'variant',
     'total',
+    'project_id',
   ]),
   _BackupTable('payments', 'payments', [
     'id',

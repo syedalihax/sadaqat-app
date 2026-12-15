@@ -1,38 +1,35 @@
-# Setup guide (Roman Urdu)
+# Naya kit (v2): Roman Urdu guide
 
-Ye kit naye project ka shuruaati folder hai. Is mein Copilot ke liye saare rules aur plan hain. Aap ko niche ke qadam ek baar karne hain.
+Pichli baar meri files ghalat thin: unhon ne English UI, ghalat navigation aur Google login ke baghair app banwa di. Ab ye kit aap ke **asli 25 Stitch designs** ko parh kar bana hai. Is mein designs pehle se sahi naam se rakhe hain (`design/html` aur `design/screenshots`), Urdu RTL ke rules, har screen ki tafseel, Google login, aur purani app ko theek karne ka plan hai.
 
-## Qadam 1: Folder tayyar karein
-1. Is zip ko extract karein aur folder ko `app-dev-kit` ya apni pasand ke naam se rakhein.
-2. Terminal mein us folder ke andar `git init` chalayen.
+## Qadam 1: Purani files hata kar nayi rakhein
+Apne **maujooda project folder** mein:
+1. Purana `docs/` folder, `AGENTS.md`, `.github/copilot-instructions.md` aur `design/` folder delete karein (ya kisi aur jagah backup kar lein).
+2. Is zip ke andar ke ye sab naye files wahan copy karein: `.github/`, `docs/`, `design/`, `AGENTS.md`, `README_URDU.md`, `env.example.json`, `CHANGELOG.md`, `.vscode/`.
+3. Apni `env.json` aur `.gitignore` ko mat chhedein (agar pehle se hain). Naye `env.example.json` mein `GOOGLE_WEB_CLIENT_ID` ka izafa hua hai.
+4. Agar app ka source code (`lib/`, `android/`, `pubspec.yaml`) wahan pehle se hai to usay mat hatayen. Agent usay theek karega.
 
-## Qadam 2: Designs rakhein
-1. Stitch ke har screen ka **screenshot** `design/screenshots/` mein rakhein. Naam: `01_home.png`, `02_customers.png`, ...
-2. Har screen ka **HTML/CSS code** `design/html/` mein rakhein. Naam wahi: `01_home.html`, `02_customers.html`, ...
-3. Screenshot aur HTML ka number aur naam bilkul ek jaisa hona chahiye.
-4. Agar apne icons (SVG) banwaye hain to `design/icons/` mein rakhein.
+## Qadam 2: Copilot ko kaam dein
+1. VS Code mein folder kholen, Copilot Chat mein **Agent mode** chunein.
+2. `docs/09_PROMPTS_FOR_COPILOT.md` kholen aur **Prompt A** copy kar ke chalayen.
+3. Agent pehle ek sawal poochega: "database mein asli data hai ya sirf testing?" Is ka jawab dein. Sirf testing ho to wo database naye sire se saaf bana sakta hai.
+4. Phir wo khud audit karega (`docs/GAP_REPORT.md`) aur screen by screen theek karta jayega. Har phase ke baad report dega.
 
-## Qadam 3: Supabase ki config (sirf ek baar)
-1. `env.example.json` ki copy bana kar uska naam `env.json` rakhein.
-2. Is mein Supabase project ka URL aur anon key likhein (Supabase dashboard, Project Settings, API se). Agent ko ye baar baar dene ki zaroorat nahi, wo `env.json` se khud parhega.
-3. `env.json` git mein nahi jayegi (`.gitignore` mein hai).
-4. Service role key kabhi bhi is mein ya agent ko na dein.
+## Qadam 3: Google login (aap ko khud karna hai)
+Ye kaam Google ki website par hota hai, agent nahi kar sakta. **Prompt G** chalayen, agent aap ko exact qadam Roman Urdu mein dega (package name aur SHA-1 wo khud nikalega). Mukhtasar:
+1. Google Cloud mein project aur OAuth consent screen banayen.
+2. Do OAuth clients banayen: **Web** aur **Android**.
+3. Web client ID aur secret Supabase dashboard mein Authentication, Providers, Google mein daalein.
+4. Web client ID `env.json` mein `GOOGLE_WEB_CLIENT_ID` ke saamne likhein.
+Safety: sirf wohi log app mein aa sakenge jo aap ne `profiles` mein manzoor kiye hon. Koi bhi Google account khud se andar nahi ja sakta.
 
-## Qadam 4: VS Code mein Copilot
-1. Folder ko VS Code mein kholen.
-2. Copilot Chat kholen aur **Agent mode** chunein. Sab se taqatwar model chunein jo aap ke plan mein ho.
-3. VS Code Settings mein "auto approve" search karein aur tools ki auto-approve option on karein, taake Copilot baar baar permission na maange. Naam VS Code ke version ke hisaab se alag ho sakta hai.
-4. `docs/06_PROMPTS_FOR_COPILOT.md` mein se **Prompt 2** chalayen (screenshots chat mein attach karein) taake `design/DESIGN_INDEX.md` bhar jaye.
-5. Phir **Prompt 1** chalayen. Ye Phase 0 aur Phase 1 khud karega.
-
-## Qadam 5: Har phase ke baad
-1. Copilot jab report de, phone ya emulator par app chala kar dekhein.
-2. Jo ghalat ho uska screenshot lein aur **Prompt 4** (visual problem) ya **Prompt 5** (bug) use karein.
-3. Theek ho to **Prompt 3** se agla phase shuru karwayen.
+## Qadam 4: Dekhna aur feedback
+- Phone ya emulator par app dekhein. Emulator Android Studio se chala kar rakhein, tab agent screenshot le kar design se khud milata hai.
+- Jo ghalat ho uska screenshot lein aur **Prompt D** use karein. Bug ho to **Prompt E**.
+- Agent sawal poochta rahe to **Prompt F**.
 
 ## Zaroori baatein
-- Agent phone par khud app nahi chala sakta jab tak emulator ya device connect na ho. Emulator Android Studio se chala kar rakhein, phir agent screenshot le kar design se mila sakta hai.
-- Agar agent phir bhi sawal poochta rahe to **Prompt 6** use karein.
-- App ka naam abhi final nahi, kit mein `kAppName` naam ka ek constant hai. Jab naam final ho jaye to sirf wahi ek jagah badalni hogi.
-- Rates (ret 300, int 20 wagaira) purane V1 ke hain. Live istemal se pehle walid se confirm kar lein.
-- 30 screens ek saath nahi, phase wise banwayen. Is se galtiyan kam hongi.
+- Designs ke saath aap ne 2 ghalat screenshots (ek game ki) bheji thin. Maine unhein shamil nahi kiya.
+- Designs mein jo naam aur raqam hain (حاجی اکبر, 92,500 wagaira) sirf namoona hain. Agent unhein asli data nahi banayega.
+- Ye cheezein designs mein nahi thin, isliye agent unhein saada rakh kar `docs/DECISIONS_LOG.md` mein likhega: Projects wali screen ka button, customer add karne ka form, tank stock ka hisaab. Aap wahan dekh kar faisla de dein.
+- Ret/bajri wagaira ke rates purane hain. Live istemal se pehle walid se confirm karein.

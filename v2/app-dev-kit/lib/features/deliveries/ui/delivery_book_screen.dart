@@ -5,12 +5,13 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart'
     show AuthException, AuthRetryableFetchException, PostgrestException;
 
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/business_dates.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../data/business_book_repository.dart';
 
 class BusinessBookScreen extends ConsumerStatefulWidget {
@@ -30,7 +31,6 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
   bool _loading = true;
 
   bool get _isDumper => widget.kind == BusinessBookKind.dumper;
-  String get _title => _isDumper ? 'Dumper Book' : 'General Book';
 
   @override
   void initState() {
@@ -93,12 +93,13 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
   }
 
   Future<void> _setPreset(String preset) async {
+    final strings = AppLocalizations.of(context);
     final today = businessToday;
     setState(() {
-      if (preset == 'Today') {
+      if (preset == strings.bookToday) {
         _start = today;
         _end = today;
-      } else if (preset == 'This month') {
+      } else if (preset == strings.bookThisMonth) {
         _start = clampToBusinessDate(DateTime(today.year, today.month));
         _end = today;
       } else {
@@ -111,16 +112,19 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     final snapshot = _snapshot;
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppBar(
         backgroundColor: AppColors.surface,
         elevation: 0,
-        title: Text(_title),
+        title: Text(
+          _isDumper ? strings.bookDumperTitle : strings.bookGeneralTitle,
+        ),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: strings.bookRefresh,
             onPressed: _loading ? null : _load,
             icon: const Icon(Icons.refresh),
           ),
@@ -129,33 +133,33 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-          ? _errorView()
+          ? _errorView(strings)
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
-                _cashCard(snapshot!),
+                _cashCard(snapshot!, strings),
                 const SizedBox(height: 16),
-                _actions(),
+                _actions(strings),
                 const SizedBox(height: 16),
-                _dateFilters(),
+                _dateFilters(strings),
                 const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
                       child: Text(
-                        'Records',
+                        strings.bookRecords,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),
                     Text(
-                      '${DateFormat('dd/MM/yyyy').format(_start)} – ${DateFormat('dd/MM/yyyy').format(_end)}',
+                      '${formatDateInput(_start)} – ${formatDateInput(_end)}',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 if (snapshot.records.isEmpty)
-                  _emptyState()
+                  _emptyState(strings)
                 else
                   ...snapshot.records.map(_recordTile),
               ],
@@ -163,7 +167,7 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
     );
   }
 
-  Widget _errorView() => Center(
+  Widget _errorView(AppLocalizations strings) => Center(
     child: Padding(
       padding: const EdgeInsets.all(24),
       child: Column(
@@ -175,91 +179,96 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
             size: 36,
           ),
           const SizedBox(height: 12),
-          const Text('Book data could not be loaded.'),
+          Text(strings.bookLoadFailed),
           const SizedBox(height: 8),
           Text(_error!, textAlign: TextAlign.center),
           const SizedBox(height: 12),
-          ElevatedButton(onPressed: _load, child: const Text('Retry')),
+          ElevatedButton(onPressed: _load, child: Text(strings.retry)),
         ],
       ),
     ),
   );
 
-  Widget _cashCard(BusinessBookSnapshot snapshot) => Container(
-    padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(
-      color: _isDumper ? AppColors.terracotta : AppColors.charcoal,
-      borderRadius: BorderRadius.circular(24),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Current cash held · ${snapshot.cashAccountName}',
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w700,
-          ),
+  Widget _cashCard(BusinessBookSnapshot snapshot, AppLocalizations strings) =>
+      Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: _isDumper ? AppColors.terracotta : AppColors.charcoal,
+          borderRadius: BorderRadius.circular(24),
         ),
-        const SizedBox(height: 10),
-        Text(
-          'Rs. ${snapshot.cashBalance}',
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 28,
-            fontWeight: FontWeight.w800,
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              strings.bookCurrentCashHeld(snapshot.cashAccountName),
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              formatMoney(snapshot.cashBalance),
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 28,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              strings.bookBalanceNotProfit,
+              style: TextStyle(color: Colors.white70, fontSize: 12),
+            ),
+          ],
         ),
-        const SizedBox(height: 4),
-        const Text(
-          'Balance supplied by the database; it is not profit.',
-          style: TextStyle(color: Colors.white70, fontSize: 12),
-        ),
-      ],
-    ),
-  );
+      );
 
-  Widget _actions() => Wrap(
+  Widget _actions(AppLocalizations strings) => Wrap(
     spacing: 8,
     runSpacing: 8,
     children: [
       FilledButton.icon(
         onPressed: () => context.push('/deliveries/new'),
         icon: const Icon(Icons.add),
-        label: const Text('New delivery'),
+        label: Text(strings.bookNewDelivery),
       ),
       OutlinedButton.icon(
         onPressed: () => context.push('/cash'),
         icon: const Icon(Icons.swap_horiz),
-        label: const Text('Cash handover'),
+        label: Text(strings.menuCashHandover),
       ),
       OutlinedButton.icon(
         onPressed: () => context.push('/operations'),
         icon: const Icon(Icons.receipt_long_outlined),
-        label: const Text('Expenses'),
+        label: Text(strings.bookExpenses),
       ),
       if (!_isDumper)
         OutlinedButton.icon(
           onPressed: () => context.push('/services'),
           icon: const Icon(Icons.handyman_outlined),
-          label: const Text('Services'),
+          label: Text(strings.bookServices),
         ),
     ],
   );
 
-  Widget _dateFilters() => Wrap(
+  Widget _dateFilters(AppLocalizations strings) => Wrap(
     spacing: 8,
     runSpacing: 8,
     children: [
-      for (final preset in ['Today', 'This month', 'All'])
+      for (final preset in [
+        (label: strings.bookToday, value: strings.bookToday),
+        (label: strings.bookThisMonth, value: strings.bookThisMonth),
+        (label: strings.bookAll, value: strings.bookAll),
+      ])
         OutlinedButton(
-          onPressed: () => _setPreset(preset),
-          child: Text(preset),
+          onPressed: () => _setPreset(preset.value),
+          child: Text(preset.label),
         ),
       OutlinedButton.icon(
         onPressed: _chooseRange,
         icon: const Icon(Icons.date_range),
-        label: const Text('Custom range'),
+        label: Text(strings.bookCustomRange),
       ),
     ],
   );
@@ -290,35 +299,34 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
         ),
         subtitle: Text(
           [
-            DateFormat(
-              record.kind == BusinessBookRecordKind.delivery ||
-                      record.kind == BusinessBookRecordKind.service
-                  ? 'dd/MM/yyyy'
-                  : 'dd/MM/yyyy · hh:mm a',
-            ).format(record.occurredAt),
+            record.kind == BusinessBookRecordKind.delivery ||
+                    record.kind == BusinessBookRecordKind.service
+                ? formatUrduDate(record.occurredAt)
+                : '${formatUrduDate(record.occurredAt)} · '
+                      '${formatUrduTime(record.occurredAt)}',
             record.detail,
           ].where((part) => part.isNotEmpty).join('\n'),
         ),
         isThreeLine: record.detail.isNotEmpty,
         trailing: Text(
-          '${sign}Rs. ${record.amount}',
+          '$sign${formatMoney(record.amount)}',
           style: TextStyle(color: color, fontWeight: FontWeight.w800),
         ),
       ),
     );
   }
 
-  Widget _emptyState() => Container(
+  Widget _emptyState(AppLocalizations strings) => Container(
     padding: const EdgeInsets.all(24),
     decoration: BoxDecoration(
       color: AppColors.surfaceCard,
       borderRadius: BorderRadius.circular(20),
     ),
-    child: const Column(
+    child: Column(
       children: [
-        Icon(Icons.inbox_outlined, size: 36, color: AppColors.inkMuted),
-        SizedBox(height: 8),
-        Text('No records for this period.'),
+        const Icon(Icons.inbox_outlined, size: 36, color: AppColors.inkMuted),
+        const SizedBox(height: 8),
+        Text(strings.bookNoRecords),
       ],
     ),
   );

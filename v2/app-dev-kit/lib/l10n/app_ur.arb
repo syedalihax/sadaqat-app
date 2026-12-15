@@ -1,0 +1,89 @@
+{
+  "@@locale": "ur",
+  "navHome": "ہوم",
+  "navDumper": "ڈمپر",
+  "navGeneral": "جنرل",
+  "navCustomers": "کسٹمرز",
+  "navMore": "مزید",
+  "moreTitle": "مزید اور رپورٹس",
+  "logoutTitle": "لاگ آؤٹ؟",
+  "logoutConfirm": "کیا آپ لاگ آؤٹ کرنا چاہتے ہیں؟",
+  "cancel": "منسوخ",
+  "logout": "لاگ آؤٹ",
+  "menuCashHandover": "کیش ہینڈ اوور",
+  "menuCashHistory": "کیش ہینڈ اوور کی تاریخ",
+  "menuOperations": "خریداری، ڈیزل اور اخراجات",
+  "menuOperationsHistory": "کاروباری اندراجات کی تاریخ",
+  "menuServices": "خدمات",
+  "menuProjects": "پروجیکٹس اور ڈیلز",
+  "menuReports": "تفصیلی رپورٹس",
+  "menuYardSettings": "گاڑیاں اور اینٹ بھٹہ مارکے",
+  "menuBackup": "CSV بیک اپ",
+  "loginTitle": "لاگ ان کریں",
+  "loginSubtitle": "صرف مجاز کاروباری اراکین کے لیے",
+  "loginEmailLabel": "ای میل ایڈریس",
+  "loginPasswordLabel": "پاس ورڈ",
+  "loginPasswordHint": "اپنا پاس ورڈ درج کریں",
+  "loginForgotPassword": "پاس ورڈ بھول گئے؟",
+  "loginButton": "لاگ ان",
+  "loginDivider": "یا",
+  "loginGoogle": "گوگل کے ساتھ جاری رکھیں",
+  "loginAccessNote": "عوامی سائن اپ بند ہے۔ اپنا اکاؤنٹ شامل کروانے کے لیے مالک سے رابطہ کریں۔",
+  "loginMissingCredentials": "ای میل اور پاس ورڈ درج کریں۔",
+  "loginFailed": "لاگ ان نہیں ہوا۔ اپنی تفصیلات چیک کر کے دوبارہ کوشش کریں۔",
+  "loginResetNeedsEmail": "پہلے اپنا ای میل ایڈریس درج کریں۔",
+  "loginResetSent": "پاس ورڈ ری سیٹ ای میل بھیج دی گئی ہے۔",
+  "loginResetFailed": "پاس ورڈ ری سیٹ ای میل نہیں بھیجی جا سکی۔",
+  "homeCashTitle": "آج کی وصول شدہ نقدی",
+  "homeOutstanding": "کسٹمر کی بقایا رقم",
+  "homeCashCustody": "نقدی کی تحویل",
+  "homeQuickActions": "فوری کام",
+  "homeTodayEntries": "آج کے اندراجات",
+  "homeNoCashAccounts": "کوئی نقدی کھاتہ ترتیب نہیں دیا گیا۔",
+  "homeEntriesLoadFailed": "آج کے اندراجات نہیں مل سکے۔",
+  "homeNoEntries": "آج کوئی اندراج نہیں۔",
+  "homeDashboardFailed": "ڈیش بورڈ نہیں کھل سکا۔",
+  "retry": "دوبارہ کوشش کریں",
+  "homePaymentsCount": "{count} ادائیگیاں",
+  "@homePaymentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeDeliveriesCount": "آج {count} چکر",
+  "@homeDeliveriesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homePaymentReceived": "رقم وصول ہوئی",
+  "homeDeliveryFallback": "ڈیلیوری",
+  "homeOwnerCash": "مالک کیش",
+  "homeDriverCash": "سید احمد کے پاس نقدی",
+  "bookDumperTitle": "ڈمپر بک",
+  "bookGeneralTitle": "جنرل بک",
+  "bookRefresh": "تازہ کریں",
+  "bookLoadFailed": "بک کا ڈیٹا نہیں کھل سکا۔",
+  "bookRecords": "اندراجات",
+  "bookCurrentCashHeld": "موجودہ نقدی · {account}",
+  "@bookCurrentCashHeld": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "bookBalanceNotProfit": "یہ بیلنس ڈیٹا بیس سے ہے، منافع نہیں۔",
+  "bookNewDelivery": "نئی ڈیلیوری",
+  "bookExpenses": "اخراجات",
+  "bookServices": "خدمات",
+  "bookToday": "آج",
+  "bookThisMonth": "یہ مہینہ",
+  "bookAll": "تمام",
+  "bookCustomRange": "مخصوص مدت",
+  "bookNoRecords": "اس مدت کے لیے کوئی اندراج نہیں۔"
+}

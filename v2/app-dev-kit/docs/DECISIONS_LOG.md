@@ -1,35 +1,52 @@
 # Decisions Log
 
-Agents append here. Format: `- YYYY-MM-DD: decision / assumption / conflict (reason)`.
+Agents append here: `- YYYY-MM-DD: decision / assumption / conflict (reason)`.
 
 ## Progress
-- [x] Phase 0 Setup
-- [x] Phase 1 Design system
-- [x] Phase 2 Shell and auth
-- [x] Phase 3 Home
-- [x] Phase 4 Customers
-- [x] Phase 5 Deliveries
-- [x] Phase 6 Payments and bills
-- [x] Phase 7 Cash custody
-- [x] Phase 8 Purchases, diesel, expenses
-- [x] Phase 9 Services and projects
-- [x] Phase 10 Reports and backup
-- [x] Phase 11 Polish and release
-- [x] Phase 12 Dumper and General books
-- [x] Phase 13 Yard reference settings
-- [x] Phase 14 Detailed reports
-- [x] Phase 15 Full CSV backup
+- [ ] R0-R1 Audit and gap report (existing app)
+- [ ] Phase 0 Setup
+- [ ] Phase 1 Foundation (Urdu RTL, theme, shell)
+- [ ] Phase 2 Auth (email + Google)
+- [ ] Phase 3 Database baseline
+- [ ] Phase 4 Home and books
+- [ ] Phase 5 Sales entries
+- [ ] Phase 6 Customers, payments, bills
+- [ ] Phase 7 Cash custody
+- [ ] Phase 8 Purchases, diesel, expenses
+- [ ] Phase 9 Rates, projects, settings, reports
+- [ ] Phase 10 Polish and release
 
-## Decisions and assumptions
-- Stack: Flutter (Android), Supabase direct, Riverpod, go_router, Decimal.
-- 2026-12-15: Initialized V2 under `v2/app-dev-kit` and renamed 25 screenshot/HTML pairs with matching numbered names.
-- 2026-12-15: Phase 0 setup completed. Flutter SDK was located at `C:\src\flutter`; the linked Supabase project is `wvjywzzywmvwlwtikqrs`.
-- 2026-12-15: Phase 2 QA auth user created in the linked project. `phosphor_flutter` was removed because it is incompatible with the installed Flutter 3.50 SDK; Material icon placeholders are used consistently until a compatible icon package or assets are chosen.
-- 2026-12-15: Phase 11 uses a separate atomic payment-and-cash RPC so cash receipts post to exactly one selected custodian while non-cash payments leave cash balances unchanged.
-- 2026-12-15: Business dates begin in 2027; date selection defaults and bounds clamp to that start date when the device clock is earlier.
-- 2026-12-15: Stages 12–15 complete the remaining book, settings, reporting, and backup designs. Keep account totals database-calculated, and keep billed, paid, and cash-custody figures separate.
-- 2026-12-15: Defer the full dumper trip-purpose workflow because transport/service/hired-work entries do not yet have confirmed payment, cash-custody, or customer-balance behavior.
-- 2026-12-15: Yard settings will manage vehicles and brick marks only. Keep the two confirmed cash accounts fixed and do not implement user-role/access controls until permissions are confirmed.
-- 2026-12-15: Published V2 testing APK 0.2.0+2 after verifying its signature, package ID, version, INTERNET permission, and production checksum. No Android device was attached to ADB, so physical installation testing remains pending.
+## Existing V2 implementation status
+The following work was completed before the new kit was applied. These checkmarks describe the existing V2 implementation, not verification against the new design kit:
+- [x] V2 Phases 0-11: setup, design foundation, auth, home, customers, deliveries, payments/bills, cash custody, operations, services/projects, reports/backup, and release polish.
+- [x] V2 Phases 12-15: Dumper/General books, yard reference settings, detailed reports, and full CSV backup.
+- [x] V2 Phases 16-20: operations history, services register, project tracking, cash handover history/receipts, and payment receipts.
+- Existing V2 release: `0.2.0+3`; signed APK and download checksum were previously verified. No Android device was attached for physical installation testing.
+- The Phase 18 project-tracking migration was previously applied to the linked Supabase project when the relevant business tables were empty. Do not reapply or edit that applied migration; add a new migration for future schema changes.
 
-## Needs owner confirmation (PENDING items hit during development)
+## Decisions and assumptions (pre-filled by the kit author)
+- Stack: Flutter (Android), Supabase direct, Riverpod, go_router, Decimal, Phosphor icons, Urdu RTL.
+- Receiver سید احمد -> driver cash account; سید محمد and سید علی -> owner cash account (assumption).
+- General Book cash sales -> owner cash account (assumption).
+- Syed Muhammed and Syed Ali have owner-level access; Syed Ahmed is driver-level (assumption from screen 25).
+- Entry point for Projects & Deals (24) not drawn: add a row in More (screen 20) styled like the others.
+- Report "income" shows billed totals until the owner defines it.
+- Tank stock litres (screen 21): see business rules PENDING.
+
+## Existing implementation conflicts to reconcile
+- The new kit's screen numbering is authoritative: screen 23 is Add Dumper Trip and screen 24 is Projects & Deals. The previous V2 design set used the reverse numbering; it has been replaced. Recheck routes and UI against the new HTML/screenshots rather than relying on old screen numbers.
+- The current V2 implementation previously removed `phosphor_flutter` due a reported incompatibility with its Flutter 3.50 SDK and used Material icon placeholders. The new kit requires Phosphor icons; verify current compatibility before changing the dependency or replacing icons.
+- The current V2 login is email/password only; Google sign-in from the new kit remains to be implemented and configured.
+- The existing V2 UI still contains English/Roman Urdu labels in places, while the new kit requires Urdu-only RTL. The new kit's R0-R1 audit and subsequent conformance work remain pending; do not treat the older V2 completion marks as proof of this requirement.
+- The previous V2 implementation left role/access controls pending. The new kit's access rules and assumptions now take precedence; review them against the current RLS before changing permissions.
+- Project summaries in the existing V2 implementation use linked deliveries and services as recorded/billed income minus linked expenses. Label this as recorded net, not cash profit, and do not include the unused `project_costs` table to avoid double counting.
+
+## Audit
+- 2026-12-15: Completed the source-level R1 gap audit in `docs/GAP_REPORT.md`. The existing worktree was already dirty with substantial changes; no broad safety snapshot commit was made to avoid committing unrelated work. The live Supabase schema/policies were not queried, and no database changes were made.
+- 2026-12-15: Kept only the five approved tabs inside the app shell; pushed flow screens now render without bottom navigation. Replaced the home quick action's broken `/ledger` target with the General Book route.
+- 2026-12-15: Started the new Urdu localization foundation with generated Urdu-only ARB resources and Material delegates. Login, bottom navigation, More, and logout prompt now use Urdu strings; remaining screens still require localization.
+- 2026-12-15: Finished the Home screen's key Urdu labels and money/date formatting; applied shared Urdu currency formatting to customer balances/history, cash handover, and business books. Added formatter coverage for Indian grouping, negative/fractional values, Urdu dates, and time-period boundaries. Analyze, tests, and the debug APK build pass.
+- 2026-12-15: Localized common Dumper/General Book controls, statuses, and dates; remaining record descriptions and other feature labels still require Urdu localization.
+- 2026-12-15: Prepared test release `0.2.1+4`, retaining the existing APK signing certificate for in-place upgrades. Deployed the release to the public Vercel download page and verified the downloaded APK checksum matches the local build.
+
+## Needs owner confirmation (agents add items here)

@@ -1,17 +1,24 @@
-# sadaqat_app
+# Sadaqat App (V2)
 
-A new Flutter project.
+Flutter and Supabase Android app for Sadaqat Material Suppliers.
 
-## Getting Started
+## Project layout
 
-This project is a starting point for a Flutter application.
+- `lib/`: Flutter application source.
+- `supabase/migrations/`: database migrations; never edit a migration that has already been applied.
+- `design/html/` and `design/screenshots/`: the 25 approved Urdu RTL screen references.
+- `docs/`: active project, business, design, localization, and implementation guidance.
+- `AGENTS.md` and `.github/copilot-instructions.md`: required instructions for coding agents.
 
-A few resources to get you started if this is your first Flutter project:
+Start with [README_URDU.md](README_URDU.md) for the kit workflow. Keep local credentials in the ignored `env.json`; use `env.example.json` only as a template.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Checks
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Run these from this directory:
+
+```powershell
+flutter pub get
+flutter analyze
+flutter test
+flutter build apk --debug --dart-define-from-file=env.json
+```

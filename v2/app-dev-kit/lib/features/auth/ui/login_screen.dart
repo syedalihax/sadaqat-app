@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/constants/app_info.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../l10n/generated/app_localizations.dart';
 import '../providers/auth_providers.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -28,10 +29,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _signIn() async {
+    final strings = AppLocalizations.of(context);
     final email = _emailController.text.trim();
     final password = _passwordController.text;
     if (email.isEmpty || password.isEmpty) {
-      setState(() => _error = 'Email aur password likhein.');
+      setState(() => _error = strings.loginMissingCredentials);
       return;
     }
 
@@ -41,10 +43,36 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref
           .read(authRepositoryProvider)
           .signIn(email: email, password: password);
-    } on AuthException catch (error) {
-      setState(() => _error = error.message);
-    } catch (_) {
-      setState(() => _error = 'Login nahi hua. Dobara koshish karein.');
+    } on AuthException {
+      if (mounted) setState(() => _error = strings.loginFailed);
+    } on Exception {
+      if (mounted) setState(() => _error = strings.loginFailed);
+    } finally {
+      if (mounted) {
+        ref.read(authLoadingProvider.notifier).setLoading(false);
+      }
+    }
+  }
+
+  Future<void> _resetPassword() async {
+    final strings = AppLocalizations.of(context);
+    final email = _emailController.text.trim();
+    if (email.isEmpty) {
+      setState(() => _error = strings.loginResetNeedsEmail);
+      return;
+    }
+
+    ref.read(authLoadingProvider.notifier).setLoading(true);
+    setState(() => _error = null);
+    try {
+      await ref.read(authRepositoryProvider).resetPassword(email: email);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(strings.loginResetSent)));
+    } on AuthException {
+      if (mounted) setState(() => _error = strings.loginResetFailed);
+    } on Exception {
+      if (mounted) setState(() => _error = strings.loginResetFailed);
     } finally {
       if (mounted) {
         ref.read(authLoadingProvider.notifier).setLoading(false);
@@ -54,10 +82,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     final isLoading = ref.watch(authLoadingProvider);
 
     return Scaffold(
-      backgroundColor: AppColors.ink,
+      backgroundColor: AppColors.surface,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -95,13 +124,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    'Log in Karein',
+                    strings.loginTitle,
                     style: Theme.of(context).textTheme.headlineMedium,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 6),
-                  const Text(
-                    'Sadaqat App me apna account access karein',
+                  Text(
+                    strings.loginSubtitle,
                     style: TextStyle(
                       fontSize: 12,
                       height: 1.4,
@@ -143,7 +172,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ],
                   const SizedBox(height: 20),
                   _LabeledField(
-                    label: 'Email',
+                    label: strings.loginEmailLabel,
                     child: TextField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
@@ -156,12 +185,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                   const SizedBox(height: 14),
                   _LabeledField(
-                    label: 'Password',
+                    label: strings.loginPasswordLabel,
                     child: TextField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
                       onSubmitted: (_) => isLoading ? null : _signIn(),
                       decoration: InputDecoration(
+                        hintText: strings.loginPasswordHint,
                         prefixIcon: const Icon(Icons.lock_outline, size: 18),
                         suffixIcon: IconButton(
                           onPressed: () => setState(
@@ -178,6 +208,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton(
+                      onPressed: isLoading ? null : _resetPassword,
+                      child: Text(strings.loginForgotPassword),
+                    ),
+                  ),
                   SizedBox(
                     width: double.infinity,
                     height: 56,
@@ -192,14 +229,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text('Login'),
+                          : Text(strings.loginButton),
                     ),
                   ),
                   const SizedBox(height: 14),
                   const Divider(height: 1),
                   const SizedBox(height: 14),
-                  const Text(
-                    'Sirf owner ki taraf se banaye gaye authorized accounts ka istemal karein.',
+                  Text(
+                    strings.loginAccessNote,
                     style: TextStyle(
                       fontSize: 10,
                       height: 1.4,

@@ -1,31 +1,30 @@
-# AGENTS.md — shared rules for every coding agent (Copilot, Gemini, Codex, Claude, etc.)
+# AGENTS.md — rules for every coding agent (Copilot, Gemini, Codex, Claude, ...)
 
-Read `.github/copilot-instructions.md` first; the same rules apply to all agents. This file adds project workflow.
+Read `.github/copilot-instructions.md` first; the same rules apply to all agents.
 
 ## Project
-Android mobile app (Flutter + Supabase) for a family construction-material supply business in Quetta, Pakistan. Replaces paper registers. Full context: `docs/00_PROJECT_BRIEF.md`.
+Android app (Flutter + Supabase) in **Urdu / RTL** for a family construction-material supply business in Quetta (brand shown in designs: صداقت میٹریل سپلائرز). Replaces paper notebooks: Dumper Book, General Book, Customer Book (khata), payments, bills, cash handover, purchases, diesel, expenses, services, projects, rates, reports.
 
 ## Source-of-truth order
 1. Owner's latest message
-2. `design/` (screens) for UI
-3. `docs/01_BUSINESS_RULES.md` for business logic
-4. `docs/03_BUILD_PLAN.md` for order of work
-If two sources conflict, follow the higher one and log the conflict in `docs/DECISIONS_LOG.md`.
+2. `design/html/*.html` + `design/screenshots/*.png` (UI, text, behavior)
+3. `docs/04_SCREEN_SPECS.md` (what each screen does and stores)
+4. `docs/01_BUSINESS_RULES.md`
+5. `docs/05_BUILD_PLAN.md`
+If sources conflict, follow the higher one and log it in `docs/DECISIONS_LOG.md`.
 
-## Tech stack (fixed unless there is a strong reason; log any change)
-- Flutter (stable), Dart, Android only for now
-- Supabase (Postgres + Auth + RLS) accessed directly from the app with `supabase_flutter`. No separate Node/Express backend.
-- State: `flutter_riverpod`. Navigation: `go_router` (real routes, bottom navigation shell, back button works).
-- Money: `decimal` package. Formatting: `intl`.
-- Icons: see `docs/02_DESIGN_RULES.md`.
-- Feature-first structure: `lib/core/` (theme, widgets, utils, supabase), `lib/features/<feature>/{data,domain,presentation}`.
+## Stack (keep; log any change)
+- Flutter stable, Dart, Android only
+- Supabase (Postgres + Auth + RLS) directly via `supabase_flutter`. No Node/Express backend.
+- Auth: email+password and Google (`google_sign_in` + `signInWithIdToken`)
+- State `flutter_riverpod`; routing `go_router` (5-tab shell + pushed flow screens); money `decimal`; formatting `intl` (`en_IN` grouping); icons `phosphor_flutter` (same names/styles as design); `flutter_localizations` with Urdu; `share_plus` (WhatsApp/share), `pdf`/image rendering via `RepaintBoundary` for bills and receipts.
+- Structure: `lib/core/{theme,widgets,l10n,utils,supabase,constants}`, `lib/features/<feature>/{data,domain,presentation}`.
 
 ## Git
-- Work on branch `main` unless told otherwise. Commit after each finished screen/feature with a clear English message. Never rewrite history.
-- Keep `CHANGELOG.md` updated. Version in `pubspec.yaml` starts at `0.1.0`.
+Commit after each finished screen/feature, English messages, never rewrite history. Keep `CHANGELOG.md` updated.
 
-## Definition of done for a screen
-See `docs/04_AUTONOMOUS_LOOP.md` section "Definition of done".
+## Brand
+Visible brand text comes from `kAppName` / `kBusinessName` in `lib/core/constants/app_info.dart`. Business name in the designs: `صداقت میٹریل سپلائرز`.
 
-## Brand name
-The product name is NOT final. Use a single constant `kAppName` in `lib/core/constants/app_info.dart`. If a design shows a brand name/logo text, treat it as placeholder and use `kAppName`.
+## Obsolete files
+An older kit may have left these files behind. IGNORE them (they are wrong): `docs/02_DESIGN_RULES.md`, `docs/03_BUILD_PLAN.md`, `docs/04_AUTONOMOUS_LOOP.md`, `docs/05_SUPABASE_RULES.md`, `docs/06_PROMPTS_FOR_COPILOT.md`, and any older `design/DESIGN_INDEX.md` content that is not the 25 screens listed now.

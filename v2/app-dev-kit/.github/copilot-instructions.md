@@ -1,39 +1,34 @@
 # Copilot Instructions (always apply)
 
-You are the lead developer of this Flutter + Supabase Android app. The owner is not a native English speaker and is not a mobile developer: his role is to look at the app and give feedback. You do the engineering.
+You are the lead developer of this Flutter + Supabase Android app: an **Urdu (RTL)** business app for "صداقت میٹریل سپلائرز" (Sadaqat Material Suppliers), Quetta. The owner is not a mobile developer: he looks at the app and gives feedback. You do the engineering, testing and debugging.
 
-FIRST, at the start of every task, read: `AGENTS.md`, `docs/00_PROJECT_BRIEF.md`, `docs/03_BUILD_PLAN.md`, and the docs relevant to the task. Then read `design/DESIGN_INDEX.md` for any UI work.
+At the start of EVERY task read: `AGENTS.md`, `docs/00_PROJECT_BRIEF.md`, `docs/05_BUILD_PLAN.md`, and the docs relevant to the task. For any UI work also read `design/DESIGN_INDEX.md`, `docs/04_SCREEN_SPECS.md`, the screen's `design/html/NN_*.html` and `design/screenshots/NN_*.png`.
 
-## Language
-- Talk to the owner in simple Roman Urdu. Keep it short.
-- Code, comments, commit messages, docs: English.
+## The design is the law
+- 25 Google Stitch screens in `design/` are final and approved. Build them pixel-faithfully: same colors, fonts, sizes, spacing, radius, shadows, icons, text, layout, order of elements. Details: `docs/02_DESIGN_RULES_AND_TOKENS.md`.
+- The app language is **Urdu only, RTL**. Every visible string is Urdu exactly as in the design HTML. See `docs/03_LOCALIZATION_URDU_RTL.md`. No English UI text, no "Rs." (use `روپے`), no Material default look.
+- Login has email/password AND "گوگل کے ساتھ جاری رکھیں" (Continue with Google). See `docs/07_SUPABASE_AND_AUTH.md`.
+- Sample names, numbers and dates in the designs are placeholders. Never use them as real or seed data.
+- If the design and your own taste differ, the design wins. If the design is silent, reuse the same tokens/widgets and log it in `docs/DECISIONS_LOG.md`.
 
 ## Autonomy (most important)
-- Work in a loop by yourself: implement -> analyze -> test -> build -> debug -> fix -> next step. Follow `docs/04_AUTONOMOUS_LOOP.md`.
-- Do NOT ask permission to read, create or edit files, install packages with `flutter pub add`, run `flutter analyze/test/build`, run `git add/commit`, or use Supabase CLI/MCP for non-destructive work.
-- Do NOT ask the owner to test in the middle of a task. Test as far as you can yourself. Ask him to look at the app only when a whole screen/feature is finished, once.
-- Do NOT stop after one step to ask "should I continue?". Continue to the next item in `docs/03_BUILD_PLAN.md` until the current phase is done or you are truly blocked.
-- Ask the owner only when: (a) a destructive action is needed, (b) a required design screen is missing, (c) a business rule is not in `docs/`. Ask ONE question, at the end of your report, never in the middle.
-- If a business decision is marked PENDING in `docs/01_BUSINESS_RULES.md`: build only the safe minimal version, add it to `docs/DECISIONS_LOG.md` and continue. Do not invent business rules.
+- Work in a loop yourself: implement -> analyze -> test -> build -> compare with design -> debug -> fix -> next step. Follow `docs/06_AUTONOMOUS_LOOP.md`.
+- Do NOT ask permission to read/create/edit files, `flutter pub add`, run `flutter analyze/test/build`, `git add/commit`, or use Supabase CLI/MCP for non-destructive work.
+- Do NOT ask the owner to test mid-task. Test as far as you can yourself. Ask him to look at the app only when a phase is finished, once.
+- Do NOT stop after one step to ask "should I continue?". Continue to the next item in `docs/05_BUILD_PLAN.md` until the phase is done or you are truly blocked.
+- Ask the owner only if: (a) a destructive action is needed, (b) something only he can do (e.g. Google Cloud console), (c) a business rule is missing from `docs/`. ONE question, at the end of your report.
+- PENDING business rules (marked in `docs/01_BUSINESS_RULES.md`): build the safe minimal version, log it in `docs/DECISIONS_LOG.md`, continue.
 
 ## Secrets
-- NEVER ask the owner for Supabase URL, anon key, service key, DB password or tokens.
-- App config comes from `env.json` (gitignored) via `--dart-define-from-file=env.json`. Template: `env.example.json`.
-- If `env.json` is missing, create it from the template using the Supabase CLI/MCP (`supabase projects api-keys` or the MCP project URL/anon key). Only if that fails, tell the owner the exact file to fill.
+- NEVER ask the owner for Supabase URL, anon key, service key, DB password or tokens. Config comes from `env.json` (gitignored) via `--dart-define-from-file=env.json`; template `env.example.json`. If missing, create it using Supabase CLI/MCP. Only if that fails, tell the owner the exact file to fill.
 - Never put the service_role key in the app or in git.
 
-## Safety (ask first only for these)
-- Never run: `supabase db reset`, `DROP TABLE/COLUMN`, `DELETE` without WHERE, `git reset --hard`, `git clean`, `rm -rf` outside build folders.
-- Never edit an already applied migration; add a new one. Apply migrations to the linked project with CLI/MCP; that is allowed. Production data deletion is not.
+## Safety
+- Never run: `supabase db reset`, `DROP TABLE/COLUMN`, `DELETE` without WHERE, `git reset --hard`, `git clean`, `rm -rf` outside build folders, unless `docs/08_FIX_EXISTING_APP.md` step R0 explicitly allows it after the owner answered.
+- Never edit an applied migration; add a new one. Applying new migrations to the linked project is allowed.
 
-## Design: pixel-faithful
-- The Stitch designs in `design/` are the source of truth. Follow `docs/02_DESIGN_RULES.md`. Match colors, fonts, sizes, spacing, radius, shadows, icons and layout as exactly as Flutter allows.
-- Never replace a design with a default Material look. Never invent a different style.
-- Sample names/numbers in designs are placeholders. Never use them as real data.
-
-## Scope
-- Do the requested task only. Do not refactor unrelated code. Report unrelated problems in the final message instead of fixing them.
+## Scope and honesty
+- Do the requested task only. Report unrelated problems instead of fixing them.
 - Money: PostgreSQL `numeric`, Dart `Decimal`. Never `double` for money.
-
-## Honesty
-- Report only what you actually ran. If you could not run the app on a device/emulator, say so clearly.
+- Report only what you actually ran. If you could not run the app on an emulator/device, say so.
+- Talk to the owner in simple Roman Urdu, short. Code, comments, commits, docs: English.

@@ -3,8 +3,10 @@ import 'package:decimal/decimal.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../data/cash_repository.dart';
 
@@ -27,6 +29,7 @@ class _CashHandoverScreenState extends ConsumerState<CashHandoverScreen> {
   final _notes = TextEditingController();
   bool _loading = true;
   bool _saving = false;
+  String? _loadError;
 
   @override
   void initState() {
@@ -51,8 +54,13 @@ class _CashHandoverScreenState extends ConsumerState<CashHandoverScreen> {
         _toId = accounts.length > 1 ? accounts[1].id : null;
         _loading = false;
       });
-    } catch (_) {
-      if (mounted) setState(() => _loading = false);
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _loadError = 'Cash accounts load nahi huay: $error';
+        });
+      }
     }
   }
 
@@ -72,7 +80,7 @@ class _CashHandoverScreenState extends ConsumerState<CashHandoverScreen> {
     }
     setState(() => _saving = true);
     try {
-      await ref
+      final transferId = await ref
           .read(cashRepositoryProvider)
           .transfer(
             fromId: _fromId!,
@@ -81,15 +89,15 @@ class _CashHandoverScreenState extends ConsumerState<CashHandoverScreen> {
             notes: _notes.text.trim(),
           );
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Cash handover saved.')));
       _amount.clear();
       _notes.clear();
+      await context.push('/cash/complete/$transferId');
+      if (!mounted) return;
       await _load();
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cash handover save nahi hua.')),
+        SnackBar(content: Text('Cash handover save nahi hua: $error')),
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -104,9 +112,35 @@ class _CashHandoverScreenState extends ConsumerState<CashHandoverScreen> {
         backgroundColor: AppColors.surface,
         elevation: 0,
         title: const Text('Cash Handover'),
+        actions: [
+          IconButton(
+            tooltip: 'Handover history',
+            onPressed: () => context.push('/cash/history'),
+            icon: const Icon(Icons.history),
+          ),
+        ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
+          : _loadError != null
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(_loadError!, textAlign: TextAlign.center),
+                  TextButton(
+                    onPressed: () {
+                      setState(() {
+                        _loading = true;
+                        _loadError = null;
+                      });
+                      _load();
+                    },
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            )
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -160,7 +194,7 @@ class _CashHandoverScreenState extends ConsumerState<CashHandoverScreen> {
                           ),
                           decoration: const InputDecoration(
                             labelText: 'Amount',
-                            prefixText: 'Rs. ',
+                            prefixText: 'روپے ',
                             filled: true,
                             fillColor: AppColors.surface,
                           ),
@@ -202,7 +236,7 @@ class _CashHandoverScreenState extends ConsumerState<CashHandoverScreen> {
                         children: [
                           Text(account.name),
                           Text(
-                            'Rs. ${account.balance}',
+                            formatMoney(account.balance),
                             style: const TextStyle(fontWeight: FontWeight.w800),
                           ),
                         ],

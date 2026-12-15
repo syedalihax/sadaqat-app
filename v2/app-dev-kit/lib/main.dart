@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config/env.dart';
 import 'core/constants/app_info.dart';
+import 'l10n/generated/app_localizations.dart';
 import 'core/theme/app_theme.dart';
 import 'app/router.dart';
 
@@ -30,6 +31,8 @@ class SadaqatApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(),
       locale: const Locale('ur'),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
       builder: (context, child) {
         return Directionality(
           textDirection: TextDirection.rtl,

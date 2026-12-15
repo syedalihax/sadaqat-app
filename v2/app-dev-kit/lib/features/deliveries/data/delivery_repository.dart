@@ -26,6 +26,7 @@ class DeliveryCatalog {
   const DeliveryCatalog({
     required this.customers,
     required this.vehicles,
+    required this.projects,
     required this.items,
     required this.marks,
     required this.rates,
@@ -33,6 +34,7 @@ class DeliveryCatalog {
 
   final List<DeliveryCatalogOption> customers;
   final List<DeliveryCatalogOption> vehicles;
+  final List<DeliveryCatalogOption> projects;
   final List<DeliveryCatalogItem> items;
   final List<DeliveryCatalogOption> marks;
   final List<DeliveryRate> rates;
@@ -109,6 +111,12 @@ class DeliveryRepository {
         .select('id,name')
         .eq('is_active', true)
         .order('name');
+    final projects = await _client
+        .from('projects')
+        .select('id,name')
+        .eq('is_active', true)
+        .isFilter('deleted_at', null)
+        .order('name');
     final items = await _client
         .from('items')
         .select('id,name,default_unit,default_rate')
@@ -135,6 +143,10 @@ class DeliveryRepository {
       ],
       vehicles: [
         for (final row in vehicles)
+          DeliveryCatalogOption(row['id'].toString(), row['name'].toString()),
+      ],
+      projects: [
+        for (final row in projects)
           DeliveryCatalogOption(row['id'].toString(), row['name'].toString()),
       ],
       items: [
@@ -174,12 +186,14 @@ class DeliveryRepository {
     required Decimal rate,
     required String mark,
     required String variant,
+    String? projectId,
   }) async {
     await _client.from('deliveries').insert({
       'delivery_date':
           '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
       'customer_id': customerId,
       'vehicle_id': vehicleId.isEmpty ? null : vehicleId,
+      'project_id': projectId,
       'item_id': itemId,
       'loads': loads,
       'quantity': quantity.toString(),

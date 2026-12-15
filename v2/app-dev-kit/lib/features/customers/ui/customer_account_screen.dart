@@ -2,8 +2,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
+import 'package:decimal/decimal.dart';
 
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../providers/customer_providers.dart';
 
@@ -115,7 +116,7 @@ class CustomerAccountScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Rs. ${_format(item.balance)}',
+                        formatMoney(item.balance),
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 36,
@@ -224,7 +225,7 @@ class CustomerAccountScreen extends ConsumerWidget {
                                   ),
                                   subtitle: Text(entry.subtitle),
                                   trailing: Text(
-                                    '${entry.isPayment ? '+' : ''} Rs. ${_format(entry.amount)}',
+                                    '${entry.isPayment ? '+' : ''} ${formatMoney(entry.amount)}',
                                     style: TextStyle(
                                       color: entry.isPayment
                                           ? AppColors.tealBrand
@@ -253,7 +254,7 @@ class _MiniTotal extends StatelessWidget {
   const _MiniTotal({required this.label, required this.value});
 
   final String label;
-  final dynamic value;
+  final Decimal value;
 
   @override
   Widget build(BuildContext context) {
@@ -271,7 +272,7 @@ class _MiniTotal extends StatelessWidget {
             style: const TextStyle(color: Colors.white, fontSize: 11),
           ),
           Text(
-            'Rs. ${_format(value)}',
+            formatMoney(value),
             style: const TextStyle(
               color: Colors.white,
               fontSize: 13,
@@ -282,9 +283,4 @@ class _MiniTotal extends StatelessWidget {
       ),
     );
   }
-}
-
-String _format(dynamic value) {
-  final number = int.tryParse(value.toStringAsFixed(0)) ?? 0;
-  return NumberFormat.decimalPattern('en_IN').format(number);
 }

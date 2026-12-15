@@ -2,9 +2,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:decimal/decimal.dart';
 
+import '../../../../core/utils/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../providers/customer_providers.dart';
 
@@ -200,7 +200,7 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
                                           CrossAxisAlignment.end,
                                       children: [
                                         Text(
-                                          'Rs. ${_format(customer.balance)}',
+                                          formatMoney(customer.balance),
                                           style: TextStyle(
                                             fontSize: 13,
                                             fontWeight: FontWeight.w800,
@@ -298,9 +298,4 @@ class _Avatar extends StatelessWidget {
       ),
     );
   }
-}
-
-String _format(dynamic value) {
-  final number = int.tryParse(value.toStringAsFixed(0)) ?? 0;
-  return NumberFormat.decimalPattern('en_IN').format(number);
 }

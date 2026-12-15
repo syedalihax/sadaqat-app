@@ -1,4 +1,26 @@
 # Changelog
+## 0.2.1+4 (testing)
+- Added a source-level gap report for the new approved Urdu RTL kit and the existing V2 app.
+- Moved pushed screens outside the five-tab shell so flow pages no longer render the bottom navigation.
+- Fixed the Home quick action that pointed to the unregistered `/ledger` route.
+- Added Urdu-only ARB localization scaffolding; localized login, tab labels, More, and logout prompt, and wired Supabase password-reset email.
+- Localized key Home dashboard labels and applied shared Urdu money formatting to Home, customer balances/history, cash handover, and business books.
+- Localized common Dumper and General Book controls and date displays.
+- Added Urdu money/date/time formatter tests; `flutter analyze`, all 12 tests, and the debug APK build pass.
+- Built APK `0.2.1+4` with the existing test signing certificate and deployed it to the public Vercel download page; the live APK checksum matches the local release build.
+
+## 0.2.0+3 (testing)
+
+- Completed Phase 16 date-filtered operations history for purchases, diesel, and expenses, with custodian and vehicle details.
+- Completed Phase 17 service entry and register with confirmed service categories, customer/vehicle/project links, manual totals, dates, and notes.
+- Completed Phase 18 project tracking. Linked deliveries, services, and direct expenses feed database-calculated project summaries; recorded net is clearly distinguished from cash profit.
+- Completed Phase 19 paired cash handover history and data-backed shareable receipts, explicitly classified as internal transfers.
+- Completed Phase 20 payment receipts with saved payment details, actual cash custodian for cash receipts, current customer balance labeling, and share action.
+- Added the project tracking database migration and included delivery project links in CSV backups.
+- Advanced the Android app version to 0.2.0+3 for the next testing release.
+- Built and verified the signed APK, package/version, and INTERNET permission; deployed it through Vercel. The production download matches the local APK checksum.
+- Applied the new approved Urdu RTL kit to the V2 app: replaced superseded design/docs, preserved the existing Flutter source and release history, and retained prior V2 decisions for reconciliation.
+
 ## 0.2.0+2 (testing)
 
 - Completed Phase 12 Dumper and General books with date filters, customer/service records, and custodian-specific cash activity.
