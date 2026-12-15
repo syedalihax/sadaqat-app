@@ -8,6 +8,7 @@
 - Completed Phase 3 home dashboard: real database summary RPC, two cash account balances, today's entries, quick actions, loading/error/empty states, and refresh.
 - Completed Phase 4 customers: add/edit customer, searchable/debt/settled list, account history, soft archive with restore, and Decimal-safe balances.
 - Completed Phase 5 deliveries: reference-data seed, step-style delivery entry, active delivery book, soft-delete, and editable rate list.
+- Completed Phase 6 payments and bills: allocation RPC payment entry, completion screen, date-range customer PDF generation, and share action.
 # Changelog
 ## 0.1.0 (unreleased)
 - Project started.

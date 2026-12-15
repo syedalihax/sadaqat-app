@@ -13,6 +13,7 @@ Agents append here. Format: `- YYYY-MM-DD: decision / assumption / conflict (rea
 - [ ] Phase 5 Deliveries
 - [x] Phase 5 Deliveries
 - [ ] Phase 6 Payments and bills
+- [x] Phase 6 Payments and bills
 - [ ] Phase 7 Cash custody
 - [ ] Phase 8 Purchases, diesel, expenses
 - [ ] Phase 9 Services and projects

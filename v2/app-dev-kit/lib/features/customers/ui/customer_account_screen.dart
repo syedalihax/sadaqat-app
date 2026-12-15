@@ -148,7 +148,9 @@ class CustomerAccountScreen extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: ElevatedButton.icon(
-                        onPressed: () => context.go('/ledger'),
+                        onPressed: () => context.push(
+                          '/payments/new?customerId=$customerId',
+                        ),
                         icon: const Icon(Icons.payments_outlined),
                         label: const Text('Receive Payment'),
                       ),
@@ -156,7 +158,7 @@ class CustomerAccountScreen extends ConsumerWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: ElevatedButton.icon(
-                        onPressed: () => context.go('/ledger'),
+                        onPressed: () => context.push('/bills/$customerId'),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.amberDark,
                         ),

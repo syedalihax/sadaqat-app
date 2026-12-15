@@ -13,10 +13,13 @@ import '../features/customers/ui/customer_account_screen.dart';
 import '../features/customers/ui/customer_archive_screen.dart';
 import '../features/customers/ui/customer_form_screen.dart';
 import '../features/customers/ui/customer_list_screen.dart';
+import '../features/bills/ui/customer_bill_screen.dart';
 import '../features/deliveries/ui/delivery_book_screen.dart';
 import '../features/deliveries/ui/delivery_entry_screen.dart';
 import '../features/deliveries/ui/rate_list_screen.dart';
 import '../features/home/ui/home_screen.dart';
+import '../features/payments/ui/payment_complete_screen.dart';
+import '../features/payments/ui/payment_entry_screen.dart';
 import 'shell_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
@@ -112,6 +115,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '/deliveries/rates',
             name: 'delivery-rates',
             builder: (context, state) => const RateListScreen(),
+          ),
+          GoRoute(
+            path: '/payments/new',
+            name: 'payment-new',
+            builder: (context, state) => PaymentEntryScreen(
+              customerId: state.uri.queryParameters['customerId'],
+            ),
+          ),
+          GoRoute(
+            path: '/payments/complete/:id',
+            name: 'payment-complete',
+            builder: (context, state) =>
+                PaymentCompleteScreen(paymentId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/bills/:id',
+            name: 'customer-bill',
+            builder: (context, state) =>
+                CustomerBillScreen(customerId: state.pathParameters['id']!),
           ),
           GoRoute(
             path: '/more',
