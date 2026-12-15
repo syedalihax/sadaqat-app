@@ -13,6 +13,9 @@ import '../features/customers/ui/customer_account_screen.dart';
 import '../features/customers/ui/customer_archive_screen.dart';
 import '../features/customers/ui/customer_form_screen.dart';
 import '../features/customers/ui/customer_list_screen.dart';
+import '../features/deliveries/ui/delivery_book_screen.dart';
+import '../features/deliveries/ui/delivery_entry_screen.dart';
+import '../features/deliveries/ui/rate_list_screen.dart';
 import '../features/home/ui/home_screen.dart';
 import 'shell_screen.dart';
 
@@ -93,18 +96,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/ledger',
             name: 'ledger',
-            builder: (context, state) => const PlaceholderScreen(
-              title: 'Khata',
-              subtitle: 'Customer ledger',
-            ),
+            builder: (context, state) => const CustomerListScreen(),
           ),
           GoRoute(
             path: '/dumper',
             name: 'dumper',
-            builder: (context, state) => const PlaceholderScreen(
-              title: 'Dumper',
-              subtitle: 'Dumper book',
-            ),
+            builder: (context, state) => const DeliveryBookScreen(),
+          ),
+          GoRoute(
+            path: '/deliveries/new',
+            name: 'delivery-new',
+            builder: (context, state) => const DeliveryEntryScreen(),
+          ),
+          GoRoute(
+            path: '/deliveries/rates',
+            name: 'delivery-rates',
+            builder: (context, state) => const RateListScreen(),
           ),
           GoRoute(
             path: '/more',

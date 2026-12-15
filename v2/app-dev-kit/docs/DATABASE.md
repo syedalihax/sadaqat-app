@@ -38,3 +38,5 @@ business tables. Application business rows were removed before V2 work:
 - Migration `20261215093000_v2_phase4_customers.sql` adds `deleted_at` and
   `deleted_by` audit columns to customers and excludes archived customers from
   `customer_balances`.
+- Delivery migrations seed two tractors, dumper, five materials/services,
+  five brick marks, and editable legacy prefill rates.
