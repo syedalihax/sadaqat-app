@@ -83,15 +83,14 @@ entries are not included in the CSV backup.
 
 ## APK download page
 
-The public download page is https://sadaqat-app-download.vercel.app/ and its
-static source is in `download-site/`. After building a configured release APK,
-place it there as `app.apk` and deploy the folder with
-`vercel --cwd download-site --prod`. The page links directly to that file.
-Anyone with the URL can download the APK. Build-time Supabase and bill settings
-must be supplied locally; never commit the APK's local build settings or
-private contact details. The current Android release uses the project's debug
-signing configuration and is intended for direct family installation, not
-Google Play distribution.
+The public download page is https://sadaqat-app-download.vercel.app/. Its
+current production source and V2 test APK are in `../v2/download-site/`.
+Deploy only from that folder; the V1 `download-site/` folder is retained as a
+historical copy and shares the same Vercel project, so deploying it would
+replace the V2 page. Build-time Supabase and bill settings must stay local;
+never commit the APK's local build settings or private contact details.
+The V2 APK uses a separate Android package ID and is intended for direct
+testing, not Google Play distribution.
 Keep `android.permission.INTERNET` in the main Android manifest so release
 builds can connect to Supabase.
 

@@ -16,3 +16,4 @@
 - Completed Phase 10 reports and backup: date-range delivery report RPC view and CSV share screen.
 - Completed Phase 11 polish and release: zero-issue analyze, seven tests passing, and 54.9 MB release APK build.
 - Fixed report JSON field mapping, clamped date pickers to the 2027 data start, added item/unit rate prefill and customer pickup, and linked cash payments atomically to the selected custodian.
+- Moved the V1 download-page design into `v2/download-site` and published the V2 testing APK at the existing Vercel download URL.
