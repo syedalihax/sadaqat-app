@@ -14,6 +14,7 @@ import '../features/customers/ui/customer_archive_screen.dart';
 import '../features/customers/ui/customer_form_screen.dart';
 import '../features/customers/ui/customer_list_screen.dart';
 import '../features/bills/ui/customer_bill_screen.dart';
+import '../features/cash/ui/cash_handover_screen.dart';
 import '../features/deliveries/ui/delivery_book_screen.dart';
 import '../features/deliveries/ui/delivery_entry_screen.dart';
 import '../features/deliveries/ui/rate_list_screen.dart';
@@ -134,6 +135,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             name: 'customer-bill',
             builder: (context, state) =>
                 CustomerBillScreen(customerId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/cash',
+            name: 'cash',
+            builder: (context, state) => const CashHandoverScreen(),
           ),
           GoRoute(
             path: '/more',

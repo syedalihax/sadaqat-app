@@ -9,6 +9,7 @@
 - Completed Phase 4 customers: add/edit customer, searchable/debt/settled list, account history, soft archive with restore, and Decimal-safe balances.
 - Completed Phase 5 deliveries: reference-data seed, step-style delivery entry, active delivery book, soft-delete, and editable rate list.
 - Completed Phase 6 payments and bills: allocation RPC payment entry, completion screen, date-range customer PDF generation, and share action.
+- Completed Phase 7 cash custody: exactly two accounts, atomic owner-to-driver transfer RPC, balances, and handover UI.
 # Changelog
 ## 0.1.0 (unreleased)
 - Project started.
