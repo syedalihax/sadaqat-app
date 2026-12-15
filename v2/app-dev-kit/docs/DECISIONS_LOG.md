@@ -9,6 +9,7 @@ Agents append here. Format: `- YYYY-MM-DD: decision / assumption / conflict (rea
 - [ ] Phase 3 Home
 - [x] Phase 3 Home
 - [ ] Phase 4 Customers
+- [x] Phase 4 Customers
 - [ ] Phase 5 Deliveries
 - [ ] Phase 6 Payments and bills
 - [ ] Phase 7 Cash custody

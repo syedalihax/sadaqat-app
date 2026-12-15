@@ -35,3 +35,6 @@ business tables. Application business rows were removed before V2 work:
 - `cash_account_balances` is a database view and
   `home_dashboard_summary(date)` is the authenticated RPC used by the home
   dashboard. Both exclude soft-deleted ledger entries and use numeric values.
+- Migration `20261215093000_v2_phase4_customers.sql` adds `deleted_at` and
+  `deleted_by` audit columns to customers and excludes archived customers from
+  `customer_balances`.

@@ -6,6 +6,7 @@ import 'package:decimal/decimal.dart';
 
 import 'package:sadaqat_app/features/auth/ui/login_screen.dart';
 import 'package:sadaqat_app/features/home/data/home_dashboard.dart';
+import 'package:sadaqat_app/features/customers/data/customer.dart';
 
 void main() {
   testWidgets('Login screen renders', (WidgetTester tester) async {
@@ -62,5 +63,20 @@ void main() {
     expect(summary.todayDeliveriesCount, 2);
     expect(summary.todayDeliveriesTotal, Decimal.parse('12500.50'));
     expect(summary.cashAccounts.single.balance, Decimal.parse('1000.00'));
+  });
+
+  test('Customer summary parser preserves account balances', () {
+    final customer = CustomerSummary.fromJson({
+      'customer_id': 'customer-1',
+      'name': 'QA Customer',
+      'phone': '03000000000',
+      'is_active': true,
+      'total_billed': '12500.50',
+      'total_paid': '3000.00',
+      'balance': '9500.50',
+    });
+
+    expect(customer.id, 'customer-1');
+    expect(customer.balance, Decimal.parse('9500.50'));
   });
 }

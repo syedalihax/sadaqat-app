@@ -9,6 +9,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/auth/providers/auth_providers.dart';
 import '../features/auth/ui/login_screen.dart';
+import '../features/customers/ui/customer_account_screen.dart';
+import '../features/customers/ui/customer_archive_screen.dart';
+import '../features/customers/ui/customer_form_screen.dart';
+import '../features/customers/ui/customer_list_screen.dart';
 import '../features/home/ui/home_screen.dart';
 import 'shell_screen.dart';
 
@@ -62,10 +66,29 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/customers',
             name: 'customers',
-            builder: (context, state) => const PlaceholderScreen(
-              title: 'Customers',
-              subtitle: 'Customer list',
-            ),
+            builder: (context, state) => const CustomerListScreen(),
+          ),
+          GoRoute(
+            path: '/customers/new',
+            name: 'customer-new',
+            builder: (context, state) => const CustomerFormScreen(),
+          ),
+          GoRoute(
+            path: '/customers/archive',
+            name: 'customer-archive',
+            builder: (context, state) => const CustomerArchiveScreen(),
+          ),
+          GoRoute(
+            path: '/customers/:id/edit',
+            name: 'customer-edit',
+            builder: (context, state) =>
+                CustomerFormScreen(customerId: state.pathParameters['id']),
+          ),
+          GoRoute(
+            path: '/customers/:id',
+            name: 'customer-account',
+            builder: (context, state) =>
+                CustomerAccountScreen(customerId: state.pathParameters['id']!),
           ),
           GoRoute(
             path: '/ledger',
