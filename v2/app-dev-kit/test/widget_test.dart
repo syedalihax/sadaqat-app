@@ -1,19 +1,42 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:sadaqat_app/main.dart';
+import 'package:sadaqat_app/features/auth/ui/login_screen.dart';
 
 void main() {
-  testWidgets('App name renders', (WidgetTester tester) async {
-    await tester.pumpWidget(const SadaqatApp());
+  testWidgets('Login screen renders', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: LoginScreen(),
+          ),
+        ),
+      ),
+    );
 
-    expect(find.text('Sadaqat App'), findsOneWidget);
+    expect(find.text('Log in Karein'), findsOneWidget);
+    expect(find.text('Login'), findsOneWidget);
   });
 
-  testWidgets('Debug design gallery opens', (WidgetTester tester) async {
-    await tester.pumpWidget(const SadaqatApp());
-    await tester.tap(find.text('Design Gallery'));
-    await tester.pumpAndSettle();
+  testWidgets('Login requires email and password', (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: LoginScreen(),
+          ),
+        ),
+      ),
+    );
 
-    expect(find.text('Clay Card'), findsOneWidget);
+    await tester.tap(find.text('Login'));
+    await tester.pump();
+
+    expect(find.text('Email aur password likhein.'), findsOneWidget);
   });
 }
