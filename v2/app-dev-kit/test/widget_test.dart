@@ -8,4 +8,12 @@ void main() {
 
     expect(find.text('Sadaqat App'), findsOneWidget);
   });
+
+  testWidgets('Debug design gallery opens', (WidgetTester tester) async {
+    await tester.pumpWidget(const SadaqatApp());
+    await tester.tap(find.text('Design Gallery'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Clay Card'), findsOneWidget);
+  });
 }

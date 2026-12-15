@@ -1,0 +1,20 @@
+// ignore: deprecated_member_use
+import 'package:flutter/material.dart';
+
+class AppColors {
+  const AppColors._();
+
+  static const surface = Color(0xFFF4F1EA);
+  static const surfaceCard = Color(0xFFFFFFFF);
+  static const surfaceSoft = Color(0xFFEAE6DC);
+  static const ink = Color(0xFF1F2329);
+  static const inkMuted = Color(0xFF525862);
+  static const charcoal = Color(0xFF252A34);
+  static const tealBrand = Color(0xFF0B7A65);
+  static const tealDeep = Color(0xFF085C4C);
+  static const tealClay = Color(0xFFDCF2EC);
+  static const terracotta = Color(0xFFB53B1A);
+  static const terracottaClay = Color(0xFFFCE7E0);
+  static const amberDark = Color(0xFF8F5900);
+  static const amberClay = Color(0xFFF6E6BE);
+}
