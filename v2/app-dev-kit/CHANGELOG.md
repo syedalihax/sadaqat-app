@@ -1,5 +1,14 @@
 # Changelog
-## 0.1.0 (unreleased)
+## 0.2.0+2 (testing)
+
+- Completed Phase 12 Dumper and General books with date filters, customer/service records, and custodian-specific cash activity.
+- Completed Phase 13 yard settings for vehicle activation and normalized custom brick marks; cash-account and user-access settings remain unchanged.
+- Completed Phase 14 detailed reports with a security-invoker database RPC, vehicle/operation breakdowns, and separate billed, paid, and current-cash figures.
+- Completed Phase 15 paginated CSV backup for all 18 app-owned tables, including inactive and soft-deleted records.
+- Added the Android INTERNET permission required by Supabase and advanced the app version to 0.2.0+2.
+- Built and verified the release APK, then published it to the existing V2 download page. The production download checksum matches the local APK.
+
+## 0.1.0+1 (previous testing build)
 
 - Organized the V2 design kit and numbered all 25 screenshots and HTML files.
 - Initialized the Flutter Android project and added the approved dependencies.

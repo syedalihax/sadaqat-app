@@ -44,6 +44,18 @@ Daily/monthly reports, vehicle/driver breakdown, CSV export, any other designed 
 ## Phase 11: Polish and release
 Empty/error states audit, performance, release APK build (`flutter build apk --release`), release notes.
 
+## Phase 12: Dumper and General books
+Implement the two designed books as separate views over saved deliveries, services, and cash-custody activity. Add date filtering and show only database-provided balances/totals; do not calculate business totals in Flutter. Keep trip-purpose entry out of scope until its cash and customer-account treatment is confirmed.
+
+## Phase 13: Yard reference settings
+Manage active vehicles and brick marks using existing authenticated database policies. Normalize custom marks by trimming and uppercasing. Do not change cash accounts or implement role/access controls while their rules are pending.
+
+## Phase 14: Detailed reports
+Expand reports with database-calculated delivery, payment, service, purchase, diesel, expense, vehicle, and cash-custody details. Keep billed totals, receipts, cash movement, and cash held clearly separate; do not label cash held or cash movement as profit.
+
+## Phase 15: Full CSV backup
+Export every app-owned business table in paginated CSV files, including inactive and soft-deleted records, and warn users that exports contain customer and business information.
+
 ## Rules for every phase
 - Database first: migration + RLS + constraints + tests, then app code.
 - Update `CHANGELOG.md` and tick the phase in `docs/DECISIONS_LOG.md` progress section.

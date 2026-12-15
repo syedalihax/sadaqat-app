@@ -9,12 +9,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/auth/providers/auth_providers.dart';
 import '../features/auth/ui/login_screen.dart';
+import '../features/backup/ui/csv_backup_screen.dart';
 import '../features/customers/ui/customer_account_screen.dart';
 import '../features/customers/ui/customer_archive_screen.dart';
 import '../features/customers/ui/customer_form_screen.dart';
 import '../features/customers/ui/customer_list_screen.dart';
 import '../features/bills/ui/customer_bill_screen.dart';
 import '../features/cash/ui/cash_handover_screen.dart';
+import '../features/deliveries/data/business_book_repository.dart';
 import '../features/deliveries/ui/delivery_book_screen.dart';
 import '../features/deliveries/ui/delivery_entry_screen.dart';
 import '../features/deliveries/ui/rate_list_screen.dart';
@@ -24,6 +26,7 @@ import '../features/operations/ui/services_projects_screen.dart';
 import '../features/payments/ui/payment_complete_screen.dart';
 import '../features/payments/ui/payment_entry_screen.dart';
 import '../features/reports/ui/reports_screen.dart';
+import '../features/settings/ui/yard_settings_screen.dart';
 import 'shell_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
@@ -108,7 +111,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/dumper',
             name: 'dumper',
-            builder: (context, state) => const DeliveryBookScreen(),
+            builder: (context, state) =>
+                const BusinessBookScreen(kind: BusinessBookKind.dumper),
+          ),
+          GoRoute(
+            path: '/general',
+            name: 'general',
+            builder: (context, state) =>
+                const BusinessBookScreen(kind: BusinessBookKind.general),
           ),
           GoRoute(
             path: '/deliveries/new',
@@ -158,6 +168,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '/reports',
             name: 'reports',
             builder: (context, state) => const ReportsScreen(),
+          ),
+          GoRoute(
+            path: '/yard-settings',
+            name: 'yard-settings',
+            builder: (context, state) => const YardSettingsScreen(),
+          ),
+          GoRoute(
+            path: '/backup',
+            name: 'backup',
+            builder: (context, state) => const CsvBackupScreen(),
           ),
           GoRoute(
             path: '/more',

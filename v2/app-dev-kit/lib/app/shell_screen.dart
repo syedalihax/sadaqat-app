@@ -17,15 +17,26 @@ class AppShell extends StatelessWidget {
   final Widget child;
 
   int get _selectedIndex {
-    if (currentLocation.startsWith('/customers')) return 1;
-    if (currentLocation.startsWith('/ledger')) return 2;
-    if (currentLocation.startsWith('/dumper')) return 3;
-    if (currentLocation.startsWith('/more')) return 4;
+    if (currentLocation.startsWith('/dumper')) return 1;
+    if (currentLocation.startsWith('/general')) return 2;
+    if (currentLocation.startsWith('/customers') ||
+        currentLocation.startsWith('/ledger')) {
+      return 3;
+    }
+    if (currentLocation.startsWith('/more') ||
+        currentLocation.startsWith('/cash') ||
+        currentLocation.startsWith('/operations') ||
+        currentLocation.startsWith('/services') ||
+        currentLocation.startsWith('/reports') ||
+        currentLocation.startsWith('/yard-settings') ||
+        currentLocation.startsWith('/backup')) {
+      return 4;
+    }
     return 0;
   }
 
   void _navigate(BuildContext context, int index) {
-    const paths = ['/home', '/customers', '/ledger', '/dumper', '/more'];
+    const paths = ['/home', '/dumper', '/general', '/customers', '/more'];
     context.go(paths[index]);
   }
 
@@ -61,19 +72,19 @@ class AppShell extends StatelessWidget {
                 label: 'Home',
               ),
               NavigationDestination(
-                icon: Icon(Icons.people_outline),
-                selectedIcon: Icon(Icons.people),
-                label: 'Customers',
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.description_outlined),
-                selectedIcon: Icon(Icons.description),
-                label: 'Ledger',
-              ),
-              NavigationDestination(
                 icon: Icon(Icons.local_shipping_outlined),
                 selectedIcon: Icon(Icons.local_shipping),
                 label: 'Dumper',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.menu_book_outlined),
+                selectedIcon: Icon(Icons.menu_book),
+                label: 'General',
+              ),
+              NavigationDestination(
+                icon: Icon(Icons.people_outline),
+                selectedIcon: Icon(Icons.people),
+                label: 'Customers',
               ),
               NavigationDestination(
                 icon: Icon(Icons.person_outline),
@@ -145,42 +156,49 @@ class MoreScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return SafeArea(
-      child: Padding(
+      child: ListView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('More', style: Theme.of(context).textTheme.titleLarge),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: () => context.push('/cash'),
-              child: const Text('Cash Handover'),
+        children: [
+          Text('More', style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: () => context.push('/cash'),
+            child: const Text('Cash Handover'),
+          ),
+          const SizedBox(height: 8),
+          ElevatedButton(
+            onPressed: () => context.push('/operations'),
+            child: const Text('Purchases / Diesel / Expenses'),
+          ),
+          const SizedBox(height: 8),
+          ElevatedButton(
+            onPressed: () => context.push('/services'),
+            child: const Text('Services / Projects'),
+          ),
+          const SizedBox(height: 8),
+          ElevatedButton(
+            onPressed: () => context.push('/reports'),
+            child: const Text('Reports'),
+          ),
+          const SizedBox(height: 8),
+          ElevatedButton(
+            onPressed: () => context.push('/yard-settings'),
+            child: const Text('Vehicles / Brick Marks'),
+          ),
+          const SizedBox(height: 8),
+          ElevatedButton(
+            onPressed: () => context.push('/backup'),
+            child: const Text('CSV Backup'),
+          ),
+          const SizedBox(height: 24),
+          ElevatedButton(
+            onPressed: () => _confirmLogout(context, ref),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.terracotta,
             ),
-            const SizedBox(height: 8),
-            ElevatedButton(
-              onPressed: () => context.push('/operations'),
-              child: const Text('Purchases / Diesel / Expenses'),
-            ),
-            const SizedBox(height: 8),
-            ElevatedButton(
-              onPressed: () => context.push('/services'),
-              child: const Text('Services / Projects'),
-            ),
-            const SizedBox(height: 8),
-            ElevatedButton(
-              onPressed: () => context.push('/reports'),
-              child: const Text('Reports / CSV'),
-            ),
-            const Spacer(),
-            ElevatedButton(
-              onPressed: () => _confirmLogout(context, ref),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.terracotta,
-              ),
-              child: const Text('Logout'),
-            ),
-          ],
-        ),
+            child: const Text('Logout'),
+          ),
+        ],
       ),
     );
   }
