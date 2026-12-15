@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="ur"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سائن ان — روزانہ کھاتہ</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#F4F1EA',
+            'surface-card': '#FFFFFF',
+            'surface-soft': '#EAE6DC',
+            'ink': '#1F2329',
+            'ink-muted': '#525862',
+            'teal-brand': '#0B7A65',
+            'terracotta': '#B53B1A',
+            'terracotta-clay': '#FCE7E0',
+          },
+          fontFamily: {
+            'body': ['"Noto Sans Arabic"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          borderRadius: {
+            'clay': '24px',
+            'clay-sm': '16px',
+          },
+          boxShadow: {
+            'clay': '0 12px 24px -8px rgba(31, 35, 41, 0.12), inset 0 2px 5px rgba(255, 255, 255, 0.85)',
+            'clay-teal': '0 14px 28px -8px rgba(11, 122, 101, 0.36), inset 0 2px 5px rgba(255, 255, 255, 0.28)',
+            'clay-terracotta': '0 12px 24px -8px rgba(181, 59, 26, 0.30), inset 0 2px 5px rgba(255, 255, 255, 0.28)',
+            'clay-inset': 'inset 0 2px 6px rgba(31, 35, 41, 0.06), 0 1px 0 rgba(255, 255, 255, 0.85)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-ink font-body antialiased">
+  <main dir="rtl" class="min-h-[884px] w-full max-w-md mx-auto bg-surface px-5 py-10 flex flex-col justify-center gap-7" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Welcome Block -->
+    <header class="flex flex-col items-center text-center gap-3">
+      <div class="w-16 h-16 rounded-full bg-terracotta text-white shadow-clay-terracotta flex items-center justify-center">
+        <i class="ph-duotone ph-book-open-text text-[32px]" aria-hidden="true"></i>
+      </div>
+      <div class="flex flex-col gap-1">
+        <h1 class="text-[26px] leading-tight font-extrabold text-ink tracking-tight">لاگ ان کریں</h1>
+        <p class="text-sm font-medium text-ink-muted">صرف مجاز کاروباری اراکین کے لیے</p>
+      </div>
+    </header>
+
+    <!-- Claymorphism Login Card -->
+    <section aria-label="لاگ ان فارم" class="bg-surface-card rounded-clay p-6 shadow-clay flex flex-col gap-5">
+      <div id="login-error-banner" role="alert" class="rounded-clay-sm bg-terracotta-clay px-4 py-3 flex items-start gap-2.5 text-terracotta">
+        <i class="ph-bold ph-warning-circle text-[18px] shrink-0 mt-0.5" aria-hidden="true"></i>
+        <p class="text-xs font-bold leading-relaxed">ای میل یا پاس ورڈ غلط ہے۔ براہ کرم تفصیلات چیک کر کے دوبارہ کوشش کریں۔</p>
+      </div>
+
+      <form class="flex flex-col gap-4" onsubmit="return false;">
+
+        <!-- Email Field -->
+        <div class="flex flex-col gap-1.5">
+          <label for="email" class="text-xs font-bold text-ink px-1">ای میل ایڈریس</label>
+          <div class="relative flex items-center">
+            <span class="absolute right-3.5 text-ink-muted pointer-events-none flex items-center">
+              <i class="ph-bold ph-envelope-simple text-[18px]" aria-hidden="true"></i>
+            </span>
+            <input id="email" type="email" autocomplete="email" placeholder="syed.ali@example.com" class="w-full min-h-12 pr-10 pl-4 py-3 rounded-clay-sm bg-surface-soft shadow-clay-inset border-0 text-sm font-semibold text-ink placeholder:text-ink-muted/70 focus:ring-2 focus:ring-teal-brand">
+          </div>
+        </div>
+
+        <!-- Password Field -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between px-1">
+            <label for="password" class="text-xs font-bold text-ink">پاس ورڈ</label>
+            <a href="#forgot-password" class="text-xs font-bold text-teal-brand hover:underline">پاس ورڈ بھول گئے؟</a>
+          </div>
+          <div class="relative flex items-center">
+            <span class="absolute right-3.5 text-ink-muted pointer-events-none flex items-center">
+              <i class="ph-bold ph-lock-simple text-[18px]" aria-hidden="true"></i>
+            </span>
+            <input id="password" type="password" autocomplete="current-password" placeholder="اپنا پاس ورڈ درج کریں" class="w-full min-h-12 pr-10 pl-12 py-3 rounded-clay-sm bg-surface-soft shadow-clay-inset border-0 text-sm font-semibold text-ink placeholder:text-ink-muted/70 focus:ring-2 focus:ring-teal-brand">
+            <button id="toggle-password-btn" type="button" aria-label="پاس ورڈ دکھائیں یا چھپائیں" class="absolute left-3 w-8 h-8 rounded-full text-ink-muted flex items-center justify-center hover:text-ink">
+              <i id="toggle-password-icon" class="ph-bold ph-eye text-[18px]" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sign In Primary Button -->
+        <button type="submit" class="mt-1 w-full min-h-12 px-5 py-3.5 rounded-clay-sm bg-teal-brand text-white text-[15px] font-extrabold shadow-clay-teal flex items-center justify-center gap-2 transition-transform active:scale-[0.98]">
+          <span>لاگ ان</span>
+          <i class="ph-bold ph-arrow-left text-[18px]" aria-hidden="true"></i>
+        </button>
+
+      </form>
+
+      <!-- Divider -->
+      <div class="flex items-center gap-3">
+        <div class="h-px flex-1 bg-surface-soft"></div>
+        <span class="text-xs font-bold text-ink-muted">یا</span>
+        <div class="h-px flex-1 bg-surface-soft"></div>
+      </div>
+
+      <!-- Google Sign-In Button -->
+      <button type="button" class="w-full min-h-12 px-5 py-3.5 rounded-clay-sm bg-surface-soft shadow-clay text-ink text-sm font-extrabold flex items-center justify-center gap-3 transition-transform active:scale-[0.98]">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"></path>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"></path>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"></path>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"></path>
+        </svg>
+        <span>گوگل کے ساتھ جاری رکھیں</span>
+      </button>
+    </section>
+
+    <!-- Private Access Notice -->
+    <footer class="text-center px-4">
+      <p class="text-xs font-semibold text-ink-muted">عوامی سائن اپ بند ہے۔ اپنا اکاؤنٹ شامل کروانے کے لیے مالک سے رابطہ کریں۔</p>
+    </footer>
+
+  </main>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('toggle-password-btn');
+      var icon = document.getElementById('toggle-password-icon');
+      var input = document.getElementById('password');
+      if (btn && input && icon) {
+        btn.addEventListener('click', function () {
+          var isPassword = input.type === 'password';
+          input.type = isPassword ? 'text' : 'password';
+          icon.className = isPassword ? 'ph-bold ph-eye-slash text-[18px]' : 'ph-bold ph-eye text-[18px]';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

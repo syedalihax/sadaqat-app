@@ -1,0 +1,314 @@
+<!DOCTYPE html><html lang="ur" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سید علی — ہوم</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#F4F1EA',
+            'surface-card': '#FFFFFF',
+            'surface-soft': '#EAE6DC',
+            'ink': '#1F2329',
+            'ink-muted': '#525862',
+            'charcoal': '#252A34',
+            'teal-brand': '#0B7A65',
+            'teal-clay': '#DCF2EC',
+            'terracotta': '#B53B1A',
+            'terracotta-clay': '#FCE7E0',
+            'amber-dark': '#8F5900',
+            'amber-clay': '#F6E6BE',
+          },
+          fontFamily: {
+            'body': ['"Noto Sans Arabic"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          borderRadius: {
+            'clay': '24px',
+            'clay-sm': '16px',
+          },
+          boxShadow: {
+            'clay': '0 12px 24px -8px rgba(31, 35, 41, 0.12), inset 0 2px 5px rgba(255, 255, 255, 0.85)',
+            'clay-dark': '0 14px 28px -8px rgba(31, 35, 41, 0.30), inset 0 2px 4px rgba(255, 255, 255, 0.22)',
+            'clay-teal': '0 14px 28px -8px rgba(11, 122, 101, 0.36), inset 0 2px 5px rgba(255, 255, 255, 0.28)',
+            'clay-terracotta': '0 14px 28px -8px rgba(181, 59, 26, 0.34), inset 0 2px 5px rgba(255, 255, 255, 0.28)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-ink font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <main class="px-4 pt-5 pb-8 flex flex-col gap-5">
+
+      <!-- Header -->
+      <header class="flex items-center justify-between gap-3 px-1">
+        <div class="flex flex-col gap-0.5">
+          <span class="text-xs font-semibold text-ink-muted">ہفتہ، 12 دسمبر 2026</span>
+          <h1 class="text-[22px] leading-tight font-extrabold text-ink tracking-tight">سید علی</h1>
+        </div>
+
+        <button type="button" aria-label="اطلاعات" class="w-11 h-11 rounded-full bg-surface-card text-ink shadow-clay flex items-center justify-center transition-transform active:scale-95">
+          <i class="ph-bold ph-bell text-[20px]" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <!-- Green Hero Card: Today's Cash Received + Privacy Toggle -->
+      <section aria-label="آج کی وصول شدہ نقدی" class="bg-teal-brand text-white rounded-clay p-6 shadow-clay-teal flex flex-col gap-5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-sm font-semibold text-white/95">آج کی وصول شدہ نقدی</span>
+          <button id="toggle-balance-btn" type="button" aria-label="رقم چھپائیں یا دکھائیں" aria-pressed="false" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/20 text-xs font-bold text-white transition-transform active:scale-95">
+            <i id="toggle-balance-icon" class="ph-bold ph-eye text-[15px]" aria-hidden="true"></i>
+            <span id="toggle-balance-label">چھپائیں</span>
+          </button>
+        </div>
+
+        <p id="hero-balance-value" class="text-[36px] leading-none font-extrabold text-white tabular-nums tracking-tight">روپے 92,500</p>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <div class="rounded-clay-sm bg-black/20 px-3.5 py-2.5 flex items-center gap-2">
+            <i class="ph-duotone ph-hand-coins text-[18px] text-white" aria-hidden="true"></i>
+            <span class="text-xs font-bold text-white tabular-nums">6 ادائیگیاں</span>
+          </div>
+          <div class="rounded-clay-sm bg-black/20 px-3.5 py-2.5 flex items-center gap-2">
+            <i class="ph-duotone ph-truck text-[18px] text-white" aria-hidden="true"></i>
+            <span class="text-xs font-bold text-white tabular-nums">آج 11 چکر</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Books Bento Section -->
+      <section aria-label="کھاتے" class="flex flex-col gap-3">
+        <h2 class="text-base font-extrabold text-ink px-1">کھاتے</h2>
+
+        <!-- Book 1: Dumper Book -->
+        <a href="#dumper-book" class="bg-terracotta text-white rounded-clay p-5 shadow-clay-terracotta flex flex-col gap-4 transition-transform active:scale-[0.99]">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-12 h-12 rounded-clay-sm bg-white text-terracotta shadow-clay flex items-center justify-center shrink-0">
+                <i class="ph-duotone ph-truck text-[26px]" aria-hidden="true"></i>
+              </span>
+              <h3 class="text-lg font-extrabold text-white">ڈمپر کھاتہ</h3>
+            </div>
+            <span class="w-9 h-9 rounded-full bg-black/20 text-white flex items-center justify-center shrink-0">
+              <i class="ph-bold ph-arrow-left text-[16px]" aria-hidden="true"></i>
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-clay-sm bg-black/20 p-3.5 flex flex-col gap-0.5">
+              <span class="text-[11px] font-semibold text-white/85">آج کے چکر</span>
+              <span class="text-lg font-extrabold text-white tabular-nums">4 لوڈ</span>
+            </div>
+            <div class="rounded-clay-sm bg-black/20 p-3.5 flex flex-col gap-0.5">
+              <span class="text-[11px] font-semibold text-white/85">ڈرائیور کے پاس نقدی</span>
+              <span class="text-lg font-extrabold text-white tabular-nums">روپے 24,200</span>
+            </div>
+          </div>
+        </a>
+
+        <!-- Book 2 & Book 3 Bento Row -->
+        <div class="grid grid-cols-2 gap-3 items-stretch">
+          <a href="#general-book" class="bg-charcoal text-white rounded-clay p-4 shadow-clay-dark flex flex-col justify-between gap-4 min-h-36 transition-transform active:scale-[0.98]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-11 h-11 rounded-full bg-white text-charcoal flex items-center justify-center shrink-0">
+                <i class="ph-duotone ph-notebook text-[22px]" aria-hidden="true"></i>
+              </span>
+              <i class="ph-bold ph-caret-left text-[18px] text-white/80" aria-hidden="true"></i>
+            </div>
+            <div class="flex flex-col gap-1">
+              <h3 class="text-base font-extrabold text-white">جنرل کھاتہ</h3>
+              <span class="text-xs font-bold text-white/85 tabular-nums">7 چکر · 2 خدمات</span>
+            </div>
+          </a>
+
+          <a href="#customer-book" class="bg-amber-clay text-ink rounded-clay p-4 shadow-clay flex flex-col justify-between gap-4 min-h-36 transition-transform active:scale-[0.98]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="w-11 h-11 rounded-full bg-ink text-white flex items-center justify-center shrink-0">
+                <i class="ph-duotone ph-address-book text-[22px]" aria-hidden="true"></i>
+              </span>
+              <i class="ph-bold ph-caret-left text-[18px] text-ink" aria-hidden="true"></i>
+            </div>
+            <div class="flex flex-col gap-1">
+              <h3 class="text-base font-extrabold text-ink">کسٹمر کھاتہ</h3>
+              <span class="text-xs font-bold text-amber-dark tabular-nums">18 فعال کھاتے</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Operations Bento -->
+      <section aria-label="کاروباری امور" class="flex flex-col gap-3">
+        <h2 class="text-base font-extrabold text-ink px-1">کاروباری امور</h2>
+
+        <div class="grid grid-cols-2 gap-3">
+          <a href="#diesel" class="bg-terracotta-clay rounded-clay p-4 shadow-clay flex items-center gap-3 min-h-16 transition-transform active:scale-[0.98]">
+            <span class="w-10 h-10 rounded-xl bg-terracotta text-white flex items-center justify-center shrink-0">
+              <i class="ph-duotone ph-gas-pump text-[22px]" aria-hidden="true"></i>
+            </span>
+            <span class="text-sm font-extrabold text-ink">تھوک ڈیزل</span>
+          </a>
+
+          <a href="#purchases" class="bg-amber-clay rounded-clay p-4 shadow-clay flex items-center gap-3 min-h-16 transition-transform active:scale-[0.98]">
+            <span class="w-10 h-10 rounded-xl bg-amber-dark text-white flex items-center justify-center shrink-0">
+              <i class="ph-duotone ph-package text-[22px]" aria-hidden="true"></i>
+            </span>
+            <span class="text-sm font-extrabold text-ink">خریداری</span>
+          </a>
+
+          <a href="#expenses" class="bg-teal-clay rounded-clay p-4 shadow-clay flex items-center gap-3 min-h-16 transition-transform active:scale-[0.98]">
+            <span class="w-10 h-10 rounded-xl bg-teal-brand text-white flex items-center justify-center shrink-0">
+              <i class="ph-duotone ph-wrench text-[22px]" aria-hidden="true"></i>
+            </span>
+            <span class="text-sm font-extrabold text-ink">اخراجات</span>
+          </a>
+
+          <a href="#rates" class="bg-surface-soft rounded-clay p-4 shadow-clay flex items-center gap-3 min-h-16 transition-transform active:scale-[0.98]">
+            <span class="w-10 h-10 rounded-xl bg-charcoal text-white flex items-center justify-center shrink-0">
+              <i class="ph-duotone ph-tag text-[22px]" aria-hidden="true"></i>
+            </span>
+            <span class="text-sm font-extrabold text-ink">ریٹ لسٹ</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Vehicles Today -->
+      <section aria-label="آج کی گاڑیاں" class="flex flex-col gap-3">
+        <h2 class="text-base font-extrabold text-ink px-1">آج کی گاڑیاں</h2>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-surface-card rounded-clay-sm p-3.5 shadow-clay flex flex-col items-center gap-1.5 text-center">
+            <i class="ph-duotone ph-truck text-[22px] text-terracotta" aria-hidden="true"></i>
+            <span class="text-xs font-bold text-ink">ڈمپر</span>
+            <span class="text-sm font-extrabold text-terracotta tabular-nums">4</span>
+          </div>
+
+          <div class="bg-surface-card rounded-clay-sm p-3.5 shadow-clay flex flex-col items-center gap-1.5 text-center">
+            <i class="ph-duotone ph-tractor text-[22px] text-teal-brand" aria-hidden="true"></i>
+            <span class="text-xs font-bold text-ink">ٹریکٹر</span>
+            <span class="text-sm font-extrabold text-teal-brand tabular-nums">7</span>
+          </div>
+
+          <div class="bg-surface-card rounded-clay-sm p-3.5 shadow-clay flex flex-col items-center gap-1.5 text-center">
+            <i class="ph-duotone ph-bulldozer text-[22px] text-amber-dark" aria-hidden="true"></i>
+            <span class="text-xs font-bold text-ink">لوڈر</span>
+            <span class="text-sm font-extrabold text-amber-dark tabular-nums">2</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Today's Entries -->
+      <section aria-label="آج کے اندراجات" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base font-extrabold text-ink">آج کے اندراجات</h2>
+          <a href="#all-entries" class="text-xs font-bold text-teal-brand">سب دیکھیں</a>
+        </div>
+
+        <div class="bg-surface-card rounded-clay p-2 shadow-clay flex flex-col gap-1">
+          <div class="p-3 rounded-clay-sm flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-full bg-terracotta text-white flex items-center justify-center shrink-0">
+                <i class="ph-duotone ph-truck text-[20px]" aria-hidden="true"></i>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span class="text-sm font-bold text-ink">حاجی اکبر · 2 ڈمپر بجری</span>
+                <span class="text-xs font-medium text-ink-muted">ڈمپر کھاتہ · 11:40 صبح</span>
+              </div>
+            </div>
+            <span class="text-sm font-extrabold text-ink tabular-nums shrink-0">روپے 28,000</span>
+          </div>
+
+          <div class="p-3 rounded-clay-sm flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-full bg-teal-brand text-white flex items-center justify-center shrink-0">
+                <i class="ph-duotone ph-hand-coins text-[20px]" aria-hidden="true"></i>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span class="text-sm font-bold text-ink">طارق محمود · نقد وصول</span>
+                <span class="text-xs font-medium text-ink-muted">جنرل کھاتہ · 10:15 صبح</span>
+              </div>
+            </div>
+            <span class="text-sm font-extrabold text-teal-brand tabular-nums shrink-0">+ روپے 15,000</span>
+          </div>
+
+          <div class="p-3 rounded-clay-sm flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-full bg-amber-dark text-white flex items-center justify-center shrink-0">
+                <i class="ph-duotone ph-tractor text-[20px]" aria-hidden="true"></i>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span class="text-sm font-bold text-ink">النور بلڈرز · 1 ٹریکٹر ریت</span>
+                <span class="text-xs font-medium text-ink-muted">جنرل کھاتہ · 08:45 صبح</span>
+              </div>
+            </div>
+            <span class="text-sm font-extrabold text-ink tabular-nums shrink-0">روپے 9,500</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 5-Button Bottom Navigation Bar -->
+    <nav aria-label="بنیادی مینو" class="sticky bottom-0 z-20 w-full bg-surface-card rounded-t-clay shadow-clay px-2 pt-2 pb-3">
+      <div class="grid grid-cols-5 items-center">
+        <button type="button" aria-current="page" class="flex flex-col items-center justify-center gap-1 min-h-12 text-teal-brand">
+          <i class="ph-fill ph-house text-[22px]" aria-hidden="true"></i>
+          <span class="text-[11px] font-extrabold">ہوم</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center justify-center gap-1 min-h-12 text-ink-muted hover:text-ink">
+          <i class="ph-bold ph-truck text-[22px]" aria-hidden="true"></i>
+          <span class="text-[11px] font-semibold">ڈمپر</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center justify-center gap-1 min-h-12 text-ink-muted hover:text-ink">
+          <i class="ph-bold ph-notebook text-[22px]" aria-hidden="true"></i>
+          <span class="text-[11px] font-semibold">جنرل</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center justify-center gap-1 min-h-12 text-ink-muted hover:text-ink">
+          <i class="ph-bold ph-address-book text-[22px]" aria-hidden="true"></i>
+          <span class="text-[11px] font-semibold">کسٹمرز</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center justify-center gap-1 min-h-12 text-ink-muted hover:text-ink">
+          <i class="ph-bold ph-squares-four text-[22px]" aria-hidden="true"></i>
+          <span class="text-[11px] font-semibold">مزید</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('toggle-balance-btn');
+      var icon = document.getElementById('toggle-balance-icon');
+      var label = document.getElementById('toggle-balance-label');
+      var valueEl = document.getElementById('hero-balance-value');
+      var isHidden = false;
+      var actualText = 'روپے 92,500';
+      var maskedText = 'روپے ••••••';
+
+      if (btn && valueEl) {
+        btn.addEventListener('click', function () {
+          isHidden = !isHidden;
+          valueEl.textContent = isHidden ? maskedText : actualText;
+          label.textContent = isHidden ? 'دکھائیں' : 'چھپائیں';
+          icon.className = isHidden ? 'ph-bold ph-eye-slash text-[15px]' : 'ph-bold ph-eye text-[15px]';
+          btn.setAttribute('aria-pressed', String(isHidden));
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html><html lang="ur"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>رقم وصولی مرحلہ 1 — کسٹمر منتخب کریں</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#F4F1EA',
+            'surface-card': '#FFFFFF',
+            'surface-soft': '#EAE6DC',
+            'ink': '#1F2329',
+            'ink-muted': '#525862',
+            'charcoal': '#252A34',
+            'teal-brand': '#0B7A65',
+            'teal-deep': '#085C4C',
+            'teal-clay': '#DCF2EC',
+            'terracotta': '#B53B1A',
+            'terracotta-clay': '#FCE7E0',
+            'amber-dark': '#8F5900',
+            'amber-clay': '#F6E6BE',
+          },
+          fontFamily: {
+            'body': ['"Noto Sans Arabic"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          borderRadius: {
+            'clay': '24px',
+            'clay-sm': '16px',
+          },
+          boxShadow: {
+            'clay': '0 12px 24px -8px rgba(31, 35, 41, 0.12), inset 0 2px 5px rgba(255, 255, 255, 0.85)',
+            'clay-teal': '0 14px 28px -8px rgba(11, 122, 101, 0.28), inset 0 2px 5px rgba(255, 255, 255, 0.28)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-ink font-body antialiased">
+  <div dir="rtl" class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col justify-between gap-4" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top White Clay Header with Custom Connected Stepper -->
+    <header class="bg-surface-card rounded-b-clay px-4 pt-5 pb-5 shadow-clay flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" aria-label="کسٹمر کھاتہ پر واپس جائیں" class="w-10 h-10 rounded-clay-sm bg-surface text-ink border border-surface-soft flex items-center justify-center shrink-0 transition-transform active:scale-95">
+          <i class="ph-bold ph-caret-right text-[18px]" aria-hidden="true"></i>
+        </button>
+
+        <!-- Custom Clay Stepper Capsule (Step 1 Active) -->
+        <nav aria-label="وصولی کے مراحل" class="inline-flex items-center gap-1.5 bg-surface p-1 rounded-full border border-surface-soft">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-charcoal text-white text-[11px] font-extrabold">
+            <i class="ph-bold ph-user text-[12px]" aria-hidden="true"></i>
+            <span>کسٹمر</span>
+          </span>
+          <span class="w-3 h-0.5 rounded-full bg-surface-soft" aria-hidden="true"></span>
+          <span class="w-6 h-6 rounded-full bg-surface-card text-ink-muted text-[11px] font-extrabold flex items-center justify-center">2</span>
+          <span class="w-3 h-0.5 rounded-full bg-surface-soft" aria-hidden="true"></span>
+          <span class="w-6 h-6 rounded-full bg-surface-card text-ink-muted text-[11px] font-extrabold flex items-center justify-center">3</span>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-0.5">
+        <h1 class="text-[26px] leading-tight font-extrabold text-ink tracking-tight">کسٹمر منتخب کریں</h1>
+        <p class="text-xs font-semibold text-ink-muted">منتخب کریں کہ آج کون ادائیگی کر رہا ہے</p>
+      </div>
+
+      <!-- Search Customer Box -->
+      <div class="bg-surface rounded-clay-sm px-3.5 py-2.5 border border-surface-soft flex items-center gap-2.5">
+        <i class="ph-bold ph-magnifying-glass text-[17px] text-ink-muted shrink-0" aria-hidden="true"></i>
+        <input id="customer-search" type="search" placeholder="نام یا فون نمبر سے کسٹمر تلاش کریں..." aria-label="کسٹمر تلاش کریں" class="w-full border-0 bg-transparent p-0 text-xs font-semibold text-ink placeholder:text-ink-muted focus:ring-0">
+      </div>
+    </header>
+
+    <!-- Recently Paid Customers List -->
+    <main class="flex-1 px-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between px-1">
+        <span class="text-xs font-extrabold text-ink">حالیہ وصولیاں</span>
+        <span id="recent-count" class="text-[11px] font-bold text-ink-muted">4 کسٹمرز</span>
+      </div>
+
+      <div id="customer-list" class="flex flex-col gap-2.5">
+        <!-- Customer 1 (Selected) -->
+        <button type="button" data-name="حاجی اکبر" data-phone="0300-8384120" class="customer-card w-full text-right bg-surface-card rounded-clay-sm p-3.5 shadow-clay border-2 border-teal-brand flex items-center justify-between gap-3 transition-transform active:scale-[0.99]">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-11 h-11 rounded-full bg-teal-clay text-teal-deep flex items-center justify-center shrink-0 text-xs font-extrabold">ح ا</span>
+            <div class="flex flex-col min-w-0">
+              <span class="text-sm font-extrabold text-ink">حاجی اکبر</span>
+              <span class="text-[11px] font-semibold text-ink-muted tabular-nums">آخری ادائیگی روپے 25,000 · 09 دسمبر</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-col items-end">
+              <span class="text-[10px] font-bold text-ink-muted">بقایا</span>
+              <span class="text-xs font-extrabold text-terracotta tabular-nums">روپے 30,000</span>
+            </div>
+            <i class="check-icon ph-fill ph-check-circle text-[20px] text-teal-brand" aria-hidden="true"></i>
+          </div>
+        </button>
+
+        <!-- Customer 2 -->
+        <button type="button" data-name="ملک کنسٹرکشن" data-phone="0321-8401920" class="customer-card w-full text-right bg-surface-card rounded-clay-sm p-3.5 shadow-clay border-2 border-transparent flex items-center justify-between gap-3 transition-transform active:scale-[0.99]">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-11 h-11 rounded-full bg-surface text-ink flex items-center justify-center shrink-0 text-xs font-extrabold">م ک</span>
+            <div class="flex flex-col min-w-0">
+              <span class="text-sm font-extrabold text-ink">ملک کنسٹرکشن</span>
+              <span class="text-[11px] font-semibold text-ink-muted tabular-nums">آخری ادائیگی روپے 50,000 · 08 دسمبر</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-col items-end">
+              <span class="text-[10px] font-bold text-ink-muted">بقایا</span>
+              <span class="text-xs font-extrabold text-terracotta tabular-nums">روپے 1,85,000</span>
+            </div>
+            <i class="check-icon ph-bold ph-circle text-[20px] text-surface-soft" aria-hidden="true"></i>
+          </div>
+        </button>
+
+        <!-- Customer 3 -->
+        <button type="button" data-name="سردار طارق سائٹ" data-phone="0333-7812045" class="customer-card w-full text-right bg-surface-card rounded-clay-sm p-3.5 shadow-clay border-2 border-transparent flex items-center justify-between gap-3 transition-transform active:scale-[0.99]">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-11 h-11 rounded-full bg-surface text-ink flex items-center justify-center shrink-0 text-xs font-extrabold">س ط</span>
+            <div class="flex flex-col min-w-0">
+              <span class="text-sm font-extrabold text-ink">سردار طارق سائٹ</span>
+              <span class="text-[11px] font-semibold text-ink-muted tabular-nums">آخری ادائیگی روپے 15,000 · 06 دسمبر</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-col items-end">
+              <span class="text-[10px] font-bold text-ink-muted">بقایا</span>
+              <span class="text-xs font-extrabold text-terracotta tabular-nums">روپے 92,500</span>
+            </div>
+            <i class="check-icon ph-bold ph-circle text-[20px] text-surface-soft" aria-hidden="true"></i>
+          </div>
+        </button>
+
+        <!-- Customer 4 -->
+        <button type="button" data-name="النور بلڈرز" data-phone="0345-8192034" class="customer-card w-full text-right bg-surface-card rounded-clay-sm p-3.5 shadow-clay border-2 border-transparent flex items-center justify-between gap-3 transition-transform active:scale-[0.99]">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-11 h-11 rounded-full bg-surface text-ink flex items-center justify-center shrink-0 text-xs font-extrabold">ا ب</span>
+            <div class="flex flex-col min-w-0">
+              <span class="text-sm font-extrabold text-ink">النور بلڈرز</span>
+              <span class="text-[11px] font-semibold text-ink-muted tabular-nums">آخری ادائیگی روپے 40,000 · 04 دسمبر</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="flex flex-col items-end">
+              <span class="text-[10px] font-bold text-ink-muted">بقایا</span>
+              <span class="text-xs font-extrabold text-terracotta tabular-nums">روپے 45,000</span>
+            </div>
+            <i class="check-icon ph-bold ph-circle text-[20px] text-surface-soft" aria-hidden="true"></i>
+          </div>
+        </button>
+      </div>
+
+      <p id="empty-search" hidden class="text-center text-xs font-semibold text-ink-muted py-6">
+        آپ کی تلاش کے مطابق کوئی کسٹمر نہیں ملا۔
+      </p>
+    </main>
+
+    <!-- Bottom Pinned Pill CTA -->
+    <footer class="px-5 pb-8 pt-2">
+      <button id="step1-next-btn" type="button" class="w-full py-4 px-5 rounded-full bg-teal-brand text-white text-sm font-extrabold shadow-clay-teal flex items-center justify-center gap-2 transition-transform active:scale-[0.98]">
+        <span id="step1-next-label">اگلا: رقم درج کریں (حاجی اکبر)</span>
+        <i class="ph-bold ph-arrow-left text-[18px]" aria-hidden="true"></i>
+      </button>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var searchInput = document.getElementById('customer-search');
+      var cards = document.querySelectorAll('.customer-card');
+      var emptyMsg = document.getElementById('empty-search');
+      var countEl = document.getElementById('recent-count');
+      var nextLabel = document.getElementById('step1-next-label');
+
+      cards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          cards.forEach(function (c) {
+            c.classList.remove('border-teal-brand');
+            c.classList.add('border-transparent');
+            var icon = c.querySelector('.check-icon');
+            if (icon) icon.className = 'check-icon ph-bold ph-circle text-[20px] text-surface-soft';
+          });
+          card.classList.remove('border-transparent');
+          card.classList.add('border-teal-brand');
+          var activeIcon = card.querySelector('.check-icon');
+          if (activeIcon) activeIcon.className = 'check-icon ph-fill ph-check-circle text-[20px] text-teal-brand';
+          var name = card.getAttribute('data-name') || 'کسٹمر';
+          if (nextLabel) nextLabel.textContent = 'اگلا: رقم درج کریں (' + name + ')';
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          var q = searchInput.value.trim().toLowerCase();
+          var visible = 0;
+          cards.forEach(function (card) {
+            var name = (card.getAttribute('data-name') || '').toLowerCase();
+            var phone = (card.getAttribute('data-phone') || '').toLowerCase();
+            var match = !q || name.indexOf(q) !== -1 || phone.indexOf(q) !== -1;
+            card.hidden = !match;
+            if (match) visible += 1;
+          });
+          if (emptyMsg) emptyMsg.hidden = visible > 0;
+          if (countEl) countEl.textContent = visible + ' کسٹمرز';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

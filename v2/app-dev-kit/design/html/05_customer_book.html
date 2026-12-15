@@ -1,0 +1,301 @@
+<!DOCTYPE html><html lang="ur"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>کسٹمر کھاتہ — مشترکہ کھاتہ</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#F4F1EA',
+            'surface-card': '#FFFFFF',
+            'surface-soft': '#EAE6DC',
+            'ink': '#1F2329',
+            'ink-muted': '#525862',
+            'charcoal': '#252A34',
+            'teal-brand': '#0B7A65',
+            'teal-clay': '#DCF2EC',
+            'terracotta': '#B53B1A',
+            'terracotta-clay': '#FCE7E0',
+            'amber-dark': '#8F5900',
+            'amber-clay': '#F6E6BE',
+          },
+          fontFamily: {
+            'body': ['"Noto Sans Arabic"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          borderRadius: {
+            'clay': '24px',
+            'clay-sm': '16px',
+          },
+          boxShadow: {
+            'clay': '0 12px 24px -8px rgba(31, 35, 41, 0.12), inset 0 2px 5px rgba(255, 255, 255, 0.85)',
+            'clay-amber': '0 14px 28px -8px rgba(143, 89, 0, 0.18), inset 0 2px 5px rgba(255, 255, 255, 0.65)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-ink font-body antialiased">
+  <div dir="rtl" class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <main class="px-4 pt-5 pb-8 flex flex-col gap-5">
+
+      <!-- Header -->
+      <header class="flex items-center justify-between gap-3 px-1">
+        <div class="flex flex-col gap-0.5">
+          <span class="text-xs font-semibold text-ink-muted">18 فعال پروجیکٹس</span>
+          <h1 class="text-[22px] leading-tight font-extrabold text-ink tracking-tight">کسٹمر کھاتہ</h1>
+        </div>
+
+        <button type="button" aria-label="نیا کسٹمر شامل کریں" class="w-11 h-11 rounded-full bg-charcoal text-white shadow-clay flex items-center justify-center transition-transform active:scale-95">
+          <i class="ph-bold ph-user-plus text-[20px]" aria-hidden="true"></i>
+        </button>
+      </header>
+
+      <!-- Search Bar -->
+      <div class="relative">
+        <i class="ph-bold ph-magnifying-glass text-[18px] text-ink-muted absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+        <input id="customer-search" type="search" placeholder="کسٹمر یا پروجیکٹ تلاش کریں..." aria-label="کسٹمر یا پروجیکٹ تلاش کریں" class="w-full pr-11 pl-4 py-3.5 rounded-clay border-0 bg-surface-card text-sm font-semibold text-ink placeholder:text-ink-muted shadow-clay focus:ring-2 focus:ring-amber-dark">
+      </div>
+
+      <!-- Quick Customer Action -->
+      <section aria-label="کسٹمر کارروائیاں">
+        <button type="button" class="w-full bg-teal-clay rounded-clay p-4 shadow-clay flex items-center justify-between gap-3 min-h-16 text-right transition-transform active:scale-[0.98]">
+          <div class="flex items-center gap-3">
+            <span class="w-10 h-10 rounded-2xl bg-teal-brand text-white flex items-center justify-center shrink-0">
+              <i class="ph-duotone ph-hand-coins text-[20px]" aria-hidden="true"></i>
+            </span>
+            <span class="text-sm font-extrabold text-ink">رقم وصول کریں</span>
+          </div>
+          <i class="ph-bold ph-plus text-[18px] text-teal-brand" aria-hidden="true"></i>
+        </button>
+      </section>
+
+      <!-- Customer Khata List -->
+      <section aria-label="کسٹمر کھاتہ فہرست" class="flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2 px-1">
+          <h2 class="text-base font-extrabold text-ink whitespace-nowrap">کسٹمر کھاتہ</h2>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" data-filter="all" class="cust-filter-btn px-2.5 py-1 rounded-full bg-charcoal text-white text-xs font-bold whitespace-nowrap">سب</button>
+            <button type="button" data-filter="qarzdar" class="cust-filter-btn px-2.5 py-1 rounded-full bg-surface-card text-ink-muted text-xs font-bold shadow-clay whitespace-nowrap">قرضدار</button>
+            <button type="button" data-filter="settled" class="cust-filter-btn px-2.5 py-1 rounded-full bg-surface-card text-ink-muted text-xs font-bold shadow-clay whitespace-nowrap">حساب ختم</button>
+          </div>
+        </div>
+
+        <div id="customer-list" class="bg-surface-card rounded-clay p-2 shadow-clay flex flex-col gap-0.5 max-h-[430px] overflow-y-auto [&amp;::-webkit-scrollbar]:w-1.5 [&amp;::-webkit-scrollbar-track]:bg-transparent [&amp;::-webkit-scrollbar-thumb]:rounded-full [&amp;::-webkit-scrollbar-thumb]:bg-ink-muted/25">
+          <div class="px-3 pt-2 pb-1 text-[11px] font-extrabold text-ink-muted">فعال پروجیکٹس</div>
+
+          <button type="button" data-status="qarzdar" data-name="حاجی اکبر" class="customer-row w-full px-3 py-2.5 rounded-clay-sm flex items-center justify-between gap-3 text-right hover:bg-surface/60 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-full bg-terracotta text-white text-xs font-extrabold flex items-center justify-center shrink-0">ح ا</span>
+              <span class="text-sm font-bold text-ink truncate">حاجی اکبر</span>
+            </div>
+            <div class="flex flex-col items-end shrink-0">
+              <span class="text-sm font-extrabold text-terracotta tabular-nums">روپے 1,42,000</span>
+              <span class="text-[11px] font-semibold text-ink-muted">قرضدار</span>
+            </div>
+          </button>
+
+          <button type="button" data-status="qarzdar" data-name="النور بلڈرز" class="customer-row w-full px-3 py-2.5 rounded-clay-sm flex items-center justify-between gap-3 text-right hover:bg-surface/60 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-full bg-charcoal text-white text-xs font-extrabold flex items-center justify-center shrink-0">ا ب</span>
+              <span class="text-sm font-bold text-ink truncate">النور بلڈرز</span>
+            </div>
+            <div class="flex flex-col items-end shrink-0">
+              <span class="text-sm font-extrabold text-terracotta tabular-nums">روپے 68,500</span>
+              <span class="text-[11px] font-semibold text-ink-muted">قرضدار</span>
+            </div>
+          </button>
+
+          <button type="button" data-status="qarzdar" data-name="کوئٹہ بلڈرز" class="customer-row w-full px-3 py-2.5 rounded-clay-sm flex items-center justify-between gap-3 text-right hover:bg-surface/60 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-full bg-amber-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">ک ب</span>
+              <span class="text-sm font-bold text-ink truncate">کوئٹہ بلڈرز</span>
+            </div>
+            <div class="flex flex-col items-end shrink-0">
+              <span class="text-sm font-extrabold text-terracotta tabular-nums">روپے 34,000</span>
+              <span class="text-[11px] font-semibold text-ink-muted">قرضدار</span>
+            </div>
+          </button>
+
+          <button type="button" data-status="qarzdar" data-name="صادق آباد سائٹ" class="customer-row w-full px-3 py-2.5 rounded-clay-sm flex items-center justify-between gap-3 text-right hover:bg-surface/60 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-full bg-terracotta text-white text-xs font-extrabold flex items-center justify-center shrink-0">ص س</span>
+              <span class="text-sm font-bold text-ink truncate">صادق آباد سائٹ</span>
+            </div>
+            <div class="flex flex-col items-end shrink-0">
+              <span class="text-sm font-extrabold text-terracotta tabular-nums">روپے 19,500</span>
+              <span class="text-[11px] font-semibold text-ink-muted">قرضدار</span>
+            </div>
+          </button>
+
+          <button type="button" data-status="qarzdar" data-name="چلتن ہارڈویئر" class="customer-row w-full px-3 py-2.5 rounded-clay-sm flex items-center justify-between gap-3 text-right hover:bg-surface/60 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-full bg-charcoal text-white text-xs font-extrabold flex items-center justify-center shrink-0">چ ہ</span>
+              <span class="text-sm font-bold text-ink truncate">چلتن ہارڈویئر</span>
+            </div>
+            <div class="flex flex-col items-end shrink-0">
+              <span class="text-sm font-extrabold text-terracotta tabular-nums">روپے 52,000</span>
+              <span class="text-[11px] font-semibold text-ink-muted">قرضدار</span>
+            </div>
+          </button>
+
+          <button type="button" data-status="qarzdar" data-name="بولان پلازہ" class="customer-row w-full px-3 py-2.5 rounded-clay-sm flex items-center justify-between gap-3 text-right hover:bg-surface/60 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-full bg-amber-dark text-white text-xs font-extrabold flex items-center justify-center shrink-0">ب پ</span>
+              <span class="text-sm font-bold text-ink truncate">بولان پلازہ</span>
+            </div>
+            <div class="flex flex-col items-end shrink-0">
+              <span class="text-sm font-extrabold text-terracotta tabular-nums">روپے 84,000</span>
+              <span class="text-[11px] font-semibold text-ink-muted">قرضدار</span>
+            </div>
+          </button>
+
+          <button type="button" data-status="qarzdar" data-name="جناح ٹاؤن بلاک سی" class="customer-row w-full px-3 py-2.5 rounded-clay-sm flex items-center justify-between gap-3 text-right hover:bg-surface/60 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-full bg-terracotta text-white text-xs font-extrabold flex items-center justify-center shrink-0">ج ٹ</span>
+              <span class="text-sm font-bold text-ink truncate">جناح ٹاؤن بلاک سی</span>
+            </div>
+            <div class="flex flex-col items-end shrink-0">
+              <span class="text-sm font-extrabold text-terracotta tabular-nums">روپے 41,200</span>
+              <span class="text-[11px] font-semibold text-ink-muted">قرضدار</span>
+            </div>
+          </button>
+
+          <button type="button" data-status="qarzdar" data-name="نواب کنسٹرکشنز" class="customer-row w-full px-3 py-2.5 rounded-clay-sm flex items-center justify-between gap-3 text-right hover:bg-surface/60 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-full bg-charcoal text-white text-xs font-extrabold flex items-center justify-center shrink-0">ن ک</span>
+              <span class="text-sm font-bold text-ink truncate">نواب کنسٹرکشنز</span>
+            </div>
+            <div class="flex flex-col items-end shrink-0">
+              <span class="text-sm font-extrabold text-terracotta tabular-nums">روپے 95,000</span>
+              <span class="text-[11px] font-semibold text-ink-muted">قرضدار</span>
+            </div>
+          </button>
+
+          <button type="button" data-status="settled" data-name="طارق محمود" class="customer-row w-full px-3 py-2.5 rounded-clay-sm flex items-center justify-between gap-3 text-right hover:bg-surface/60 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-full bg-teal-brand text-white text-xs font-extrabold flex items-center justify-center shrink-0">ط م</span>
+              <span class="text-sm font-bold text-ink truncate">طارق محمود</span>
+            </div>
+            <div class="flex flex-col items-end shrink-0">
+              <span class="text-sm font-extrabold text-teal-brand tabular-nums">روپے 0</span>
+              <span class="text-[11px] font-semibold text-teal-brand">حساب ختم</span>
+            </div>
+          </button>
+
+          <button type="button" data-status="settled" data-name="خالد ٹھیکیدار" class="customer-row w-full px-3 py-2.5 rounded-clay-sm flex items-center justify-between gap-3 text-right hover:bg-surface/60 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-full bg-teal-brand text-white text-xs font-extrabold flex items-center justify-center shrink-0">خ ٹ</span>
+              <span class="text-sm font-bold text-ink truncate">خالد ٹھیکیدار</span>
+            </div>
+            <div class="flex flex-col items-end shrink-0">
+              <span class="text-sm font-extrabold text-teal-brand tabular-nums">روپے 0</span>
+              <span class="text-[11px] font-semibold text-teal-brand">حساب ختم</span>
+            </div>
+          </button>
+
+          <div class="px-3 pt-3 pb-1 text-[11px] font-extrabold text-ink-muted border-t border-surface-soft mt-1">مکمل شدہ پروجیکٹس</div>
+
+          <button type="button" data-status="qarzdar" data-name="سمونگلی ہاؤسنگ" class="customer-row w-full px-3 py-2.5 rounded-clay-sm flex items-center justify-between gap-3 text-right hover:bg-surface/60 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-full bg-surface-soft text-ink text-xs font-extrabold flex items-center justify-center shrink-0">س ہ</span>
+              <span class="text-sm font-bold text-ink truncate">سمونگلی ہاؤسنگ</span>
+            </div>
+            <div class="flex flex-col items-end shrink-0">
+              <span class="text-sm font-extrabold text-terracotta tabular-nums">روپے 14,500</span>
+              <span class="text-[11px] font-semibold text-ink-muted">قرضدار</span>
+            </div>
+          </button>
+
+          <button type="button" data-status="settled" data-name="زرغون روڈ پلازہ" class="customer-row w-full px-3 py-2.5 rounded-clay-sm flex items-center justify-between gap-3 text-right hover:bg-surface/60 transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-10 h-10 rounded-full bg-surface-soft text-ink text-xs font-extrabold flex items-center justify-center shrink-0">ز ر</span>
+              <span class="text-sm font-bold text-ink truncate">زرغون روڈ پلازہ</span>
+            </div>
+            <div class="flex flex-col items-end shrink-0">
+              <span class="text-sm font-extrabold text-teal-brand tabular-nums">روپے 0</span>
+              <span class="text-[11px] font-semibold text-teal-brand">حساب ختم</span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 5-Button Bottom Navigation Bar -->
+    <nav aria-label="بنیادی مینو" class="sticky bottom-0 z-20 w-full bg-surface-card rounded-t-clay shadow-clay px-2 pt-2 pb-3">
+      <div class="grid grid-cols-5 items-center">
+        <button type="button" class="flex flex-col items-center justify-center gap-1 min-h-12 text-ink-muted hover:text-ink">
+          <i class="ph-bold ph-house text-[22px]" aria-hidden="true"></i>
+          <span class="text-[11px] font-semibold">ہوم</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center justify-center gap-1 min-h-12 text-ink-muted hover:text-ink">
+          <i class="ph-bold ph-truck text-[22px]" aria-hidden="true"></i>
+          <span class="text-[11px] font-semibold">ڈمپر</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center justify-center gap-1 min-h-12 text-ink-muted hover:text-ink">
+          <i class="ph-bold ph-notebook text-[22px]" aria-hidden="true"></i>
+          <span class="text-[11px] font-semibold">جنرل</span>
+        </button>
+
+        <button type="button" aria-current="page" class="flex flex-col items-center justify-center gap-1 min-h-12 text-amber-dark">
+          <i class="ph-fill ph-address-book text-[22px]" aria-hidden="true"></i>
+          <span class="text-[11px] font-extrabold">کسٹمرز</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center justify-center gap-1 min-h-12 text-ink-muted hover:text-ink">
+          <i class="ph-bold ph-squares-four text-[22px]" aria-hidden="true"></i>
+          <span class="text-[11px] font-semibold">مزید</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      var searchInput = document.getElementById('customer-search');
+      var filterBtns = document.querySelectorAll('.cust-filter-btn');
+      var rows = document.querySelectorAll('.customer-row');
+      var activeFilter = 'all';
+
+      function applyFilters() {
+        var query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+        rows.forEach(function (row) {
+          var name = row.getAttribute('data-name') || '';
+          var status = row.getAttribute('data-status') || '';
+          var matchesQuery = !query || name.indexOf(query) !== -1;
+          var matchesStatus = activeFilter === 'all' || status === activeFilter;
+          row.hidden = !(matchesQuery && matchesStatus);
+        });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applyFilters);
+      }
+
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeFilter = btn.getAttribute('data-filter') || 'all';
+          filterBtns.forEach(function (b) {
+            b.className = 'cust-filter-btn px-2.5 py-1 rounded-full bg-surface-card text-ink-muted text-xs font-bold shadow-clay whitespace-nowrap';
+          });
+          btn.className = 'cust-filter-btn px-2.5 py-1 rounded-full bg-charcoal text-white text-xs font-bold whitespace-nowrap';
+          applyFilters();
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
