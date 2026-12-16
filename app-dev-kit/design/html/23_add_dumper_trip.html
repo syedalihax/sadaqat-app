@@ -1,0 +1,279 @@
+<!DOCTYPE html><html lang="ur"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نیا ڈمپر چکر — صداقت میٹریل سپلائرز</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#F4F1EA',
+            'surface-card': '#FFFFFF',
+            'surface-soft': '#EAE6DC',
+            'ink': '#1F2329',
+            'ink-muted': '#525862',
+            'charcoal': '#252A34',
+            'teal-brand': '#0B7A65',
+            'teal-deep': '#085C4C',
+            'teal-clay': '#DCF2EC',
+            'terracotta': '#B53B1A',
+            'terracotta-clay': '#FCE7E0',
+            'amber-dark': '#8F5900',
+            'amber-clay': '#F6E6BE',
+          },
+          fontFamily: {
+            'body': ['"Noto Sans Arabic"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          borderRadius: {
+            'clay': '24px',
+            'clay-sm': '16px',
+          },
+          boxShadow: {
+            'clay': '0 12px 24px -8px rgba(31, 35, 41, 0.12), inset 0 2px 5px rgba(255, 255, 255, 0.85)',
+            'clay-terracotta': '0 14px 28px -8px rgba(181, 59, 26, 0.34), inset 0 2px 5px rgba(255, 255, 255, 0.28)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-ink font-body antialiased">
+  <div dir="rtl" class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col justify-between gap-4" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top White Clay Header -->
+    <header class="bg-surface-card rounded-b-clay px-4 pt-5 pb-4 shadow-clay flex items-center gap-3">
+      <button type="button" aria-label="ڈمپر کھاتہ پر واپس جائیں" class="w-10 h-10 rounded-clay-sm bg-surface text-ink border border-surface-soft flex items-center justify-center shrink-0 transition-transform active:scale-95">
+        <i class="ph-bold ph-caret-right text-[18px]" aria-hidden="true"></i>
+      </button>
+
+      <div class="flex flex-col gap-0.5 min-w-0">
+        <h1 class="text-[22px] leading-tight font-extrabold text-ink tracking-tight">نیا ڈمپر چکر</h1>
+        <p class="text-xs font-semibold text-ink-muted">10 ویلر ڈمپر ڈیلیوری · سید احمد</p>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 flex flex-col gap-4">
+
+      <!-- 1. Material Selector (4 Valid Materials) -->
+      <section aria-label="میٹریل منتخب کریں" class="grid grid-cols-4 gap-2">
+        <button type="button" data-mat="ret" class="mat-btn bg-surface-card text-ink rounded-clay-sm py-3 px-2 shadow-clay flex flex-col items-center gap-1 transition-transform active:scale-95">
+          <i class="ph-duotone ph-mountains text-[20px] text-amber-dark" aria-hidden="true"></i>
+          <span class="text-xs font-extrabold">ریت</span>
+        </button>
+
+        <button type="button" data-mat="int" class="mat-btn bg-surface-card text-ink rounded-clay-sm py-3 px-2 shadow-clay flex flex-col items-center gap-1 transition-transform active:scale-95">
+          <i class="ph-duotone ph-wall text-[20px] text-terracotta" aria-hidden="true"></i>
+          <span class="text-xs font-extrabold">اینٹ</span>
+        </button>
+
+        <button type="button" data-mat="bajri" class="mat-btn bg-charcoal text-white rounded-clay-sm py-3 px-2 shadow-clay flex flex-col items-center gap-1 transition-transform active:scale-95">
+          <i class="ph-duotone ph-circles-three text-[20px]" aria-hidden="true"></i>
+          <span class="text-xs font-extrabold">بجری</span>
+        </button>
+
+        <button type="button" data-mat="purana" class="mat-btn bg-surface-card text-ink rounded-clay-sm py-3 px-2 shadow-clay flex flex-col items-center gap-1 transition-transform active:scale-95">
+          <i class="ph-duotone ph-recycle text-[20px] text-teal-deep" aria-hidden="true"></i>
+          <span class="text-xs font-extrabold">پرانا مال</span>
+        </button>
+      </section>
+
+      <!-- Contextual Bajri / Brick Options -->
+      <section id="bajri-opts" aria-label="بجری کا سائز" class="bg-surface-card rounded-clay-sm p-3 shadow-clay flex flex-wrap items-center gap-1.5">
+        <span class="text-[11px] font-bold text-ink-muted ml-1">سائز:</span>
+        <button type="button" class="bajri-chip px-2.5 py-1 rounded-full bg-charcoal text-white text-[11px] font-extrabold">پونا</button>
+        <button type="button" class="bajri-chip px-2.5 py-1 rounded-full bg-surface text-ink border border-surface-soft text-[11px] font-bold">آدھا</button>
+        <button type="button" class="bajri-chip px-2.5 py-1 rounded-full bg-surface text-ink border border-surface-soft text-[11px] font-bold">زیرو</button>
+        <button type="button" class="bajri-chip px-2.5 py-1 rounded-full bg-surface text-ink border border-surface-soft text-[11px] font-bold">خاکہ</button>
+        <button type="button" class="bajri-chip px-2.5 py-1 rounded-full bg-surface text-ink border border-surface-soft text-[11px] font-bold">3/8</button>
+      </section>
+
+      <section id="brick-opts" hidden aria-label="اینٹ کا معیار" class="bg-surface-card rounded-clay-sm p-3 shadow-clay flex flex-wrap items-center gap-1.5">
+        <span class="text-[11px] font-bold text-ink-muted ml-1">معیار:</span>
+        <button type="button" class="brick-chip px-2.5 py-1 rounded-full bg-charcoal text-white text-[11px] font-extrabold">اول</button>
+        <button type="button" class="brick-chip px-2.5 py-1 rounded-full bg-surface text-ink border border-surface-soft text-[11px] font-bold">دوم</button>
+        <button type="button" class="brick-chip px-2.5 py-1 rounded-full bg-surface text-ink border border-surface-soft text-[11px] font-bold">کنکر</button>
+      </section>
+
+      <!-- 2. Load Size, Trips & Amount Well -->
+      <section aria-label="ڈمپر لوڈ اور رقم" class="bg-surface-card rounded-clay p-4 shadow-clay flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-rate="28000" class="trip-type-btn px-3 py-1.5 rounded-full bg-charcoal text-white text-[11px] font-extrabold">فل ڈمپر لوڈ</button>
+          <button type="button" data-rate="16500" class="trip-type-btn px-3 py-1.5 rounded-full bg-surface text-ink border border-surface-soft text-[11px] font-bold">ہاف لوڈ</button>
+          <button type="button" data-rate="9500" class="trip-type-btn px-3 py-1.5 rounded-full bg-surface text-ink border border-surface-soft text-[11px] font-bold">صرف کرایہ</button>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold text-ink-muted">چکر</span>
+            <div class="inline-flex items-center gap-1.5 bg-surface rounded-full p-1 border border-surface-soft">
+              <button id="trip-minus" type="button" aria-label="چکر کم کریں" class="w-6 h-6 rounded-full bg-surface-card text-ink text-xs font-extrabold flex items-center justify-center shadow-sm active:scale-95">-</button>
+              <span id="trip-val" class="px-2 text-xs font-extrabold text-ink tabular-nums">1</span>
+              <button id="trip-plus" type="button" aria-label="چکر بڑھائیں" class="w-6 h-6 rounded-full bg-charcoal text-white text-xs font-extrabold flex items-center justify-center active:scale-95">+</button>
+            </div>
+          </div>
+          <span id="trip-rate-pill" class="px-2.5 py-1 rounded-full bg-terracotta-clay text-terracotta text-[11px] font-extrabold tabular-nums">
+            ریٹ: روپے 28,000
+          </span>
+        </div>
+
+        <!-- Centered Recessed Amount Well -->
+        <div class="bg-surface rounded-clay-sm p-4 border border-surface-soft flex flex-col items-center gap-1.5">
+          <label for="trip-total" class="text-[11px] font-bold text-ink-muted">کل چکر رقم</label>
+          <div class="flex items-center justify-center gap-2">
+            <span class="text-lg font-extrabold text-terracotta">روپے</span>
+            <input id="trip-total" type="number" inputmode="numeric" value="28000" placeholder="0" dir="ltr" class="w-36 border-0 bg-transparent p-0 text-[34px] leading-none font-extrabold text-terracotta text-center tabular-nums focus:ring-0">
+          </div>
+        </div>
+
+        <!-- Optional Note & Date -->
+        <div class="flex items-center justify-between gap-2">
+          <button id="toggle-trip-note" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-surface-soft text-xs font-bold text-ink">
+            <i class="ph-bold ph-plus text-[13px] text-teal-deep" aria-hidden="true"></i>
+            <span>پمپ / سائٹ نوٹ</span>
+          </button>
+
+          <input id="trip-date" type="date" value="2026-12-14" class="border border-surface-soft bg-surface rounded-full px-3 py-1.5 text-xs font-extrabold text-ink focus:ring-0">
+        </div>
+
+        <input id="trip-note" type="text" hidden placeholder="مثلاً سریاب روڈ سائٹ پر اتارا گیا" class="w-full rounded-clay-sm border border-surface-soft bg-surface px-3 py-2 text-xs font-semibold text-ink placeholder:text-ink-muted focus:ring-2 focus:ring-teal-brand">
+      </section>
+
+      <!-- 3. Customer & Payment Chips -->
+      <section aria-label="کسٹمر اور ادائیگی" class="bg-surface-card rounded-clay p-4 shadow-clay flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-ink">کسٹمر</span>
+          <div class="inline-flex items-center gap-1 bg-surface p-0.5 rounded-full border border-surface-soft">
+            <button type="button" data-pay="credit" class="pay-mode-btn px-2.5 py-1 rounded-full bg-charcoal text-white text-[11px] font-extrabold">کھاتہ</button>
+            <button type="button" data-pay="cash" class="pay-mode-btn px-2.5 py-1 rounded-full text-ink-muted text-[11px] font-bold">نقد</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-cust="النور بلڈرز" class="cust-chip px-3 py-1.5 rounded-full bg-terracotta-clay text-terracotta text-xs font-extrabold">النور بلڈرز</button>
+          <button type="button" data-cust="حاجی اکبر" class="cust-chip px-3 py-1.5 rounded-full bg-surface text-ink border border-surface-soft text-xs font-bold">حاجی اکبر</button>
+          <button type="button" data-cust="صادق آباد سائٹ" class="cust-chip px-3 py-1.5 rounded-full bg-surface text-ink border border-surface-soft text-xs font-bold">صادق آباد سائٹ</button>
+          <button type="button" data-cust="طارق محمود" class="cust-chip px-3 py-1.5 rounded-full bg-surface text-ink border border-surface-soft text-xs font-bold">طارق محمود</button>
+          <button type="button" data-cust="نقد گاہک" class="cust-chip px-3 py-1.5 rounded-full bg-surface text-ink border border-surface-soft text-xs font-bold">نقد گاہک</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom CTA -->
+    <footer class="px-4 pb-6 pt-1 flex flex-col gap-2.5">
+      <div id="trip-toast" hidden role="status" class="rounded-clay-sm bg-charcoal text-white px-4 py-2.5 text-xs font-bold flex items-center justify-center gap-2 shadow-clay">
+        <i class="ph-bold ph-check-circle text-[16px] text-teal-clay" aria-hidden="true"></i>
+        <span id="trip-toast-text">ڈمپر چکر محفوظ ہو گیا</span>
+      </div>
+
+      <button id="save-trip-btn" type="button" class="w-full py-4 px-5 rounded-full bg-terracotta text-white text-sm font-extrabold shadow-clay-terracotta flex items-center justify-center gap-2 transition-transform active:scale-[0.98]">
+        <i class="ph-bold ph-truck text-[18px]" aria-hidden="true"></i>
+        <span>ڈمپر چکر محفوظ کریں</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var currentRate = 28000;
+      var trips = 1;
+      var currentCust = 'النور بلڈرز';
+      var currentPay = 'credit';
+
+      var tripVal = document.getElementById('trip-val');
+      var ratePill = document.getElementById('trip-rate-pill');
+      var totalInput = document.getElementById('trip-total');
+      var bajriOpts = document.getElementById('bajri-opts');
+      var brickOpts = document.getElementById('brick-opts');
+      var noteBtn = document.getElementById('toggle-trip-note');
+      var noteInput = document.getElementById('trip-note');
+      var toast = document.getElementById('trip-toast');
+      var toastText = document.getElementById('trip-toast-text');
+
+      function fmt(n) { return Number(n || 0).toLocaleString('en-IN'); }
+
+      function recalc() {
+        tripVal.textContent = String(trips);
+        ratePill.textContent = 'ریٹ: روپے ' + fmt(currentRate);
+        totalInput.value = String(trips * currentRate);
+      }
+
+      document.querySelectorAll('.mat-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var m = btn.getAttribute('data-mat');
+          document.querySelectorAll('.mat-btn').forEach(function (b) {
+            b.className = b === btn
+              ? 'mat-btn bg-charcoal text-white rounded-clay-sm py-3 px-2 shadow-clay flex flex-col items-center gap-1 transition-transform active:scale-95'
+              : 'mat-btn bg-surface-card text-ink rounded-clay-sm py-3 px-2 shadow-clay flex flex-col items-center gap-1 transition-transform active:scale-95';
+          });
+          bajriOpts.hidden = m !== 'bajri';
+          brickOpts.hidden = m !== 'int';
+        });
+      });
+
+      document.querySelectorAll('.trip-type-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          currentRate = parseInt(btn.getAttribute('data-rate'), 10) || 28000;
+          document.querySelectorAll('.trip-type-btn').forEach(function (b) {
+            b.className = b === btn
+              ? 'trip-type-btn px-3 py-1.5 rounded-full bg-charcoal text-white text-[11px] font-extrabold'
+              : 'trip-type-btn px-3 py-1.5 rounded-full bg-surface text-ink border border-surface-soft text-[11px] font-bold';
+          });
+          recalc();
+        });
+      });
+
+      document.getElementById('trip-minus').addEventListener('click', function () {
+        trips = Math.max(1, trips - 1);
+        recalc();
+      });
+      document.getElementById('trip-plus').addEventListener('click', function () {
+        trips += 1;
+        recalc();
+      });
+
+      document.querySelectorAll('.cust-chip').forEach(function (c) {
+        c.addEventListener('click', function () {
+          currentCust = c.getAttribute('data-cust');
+          document.querySelectorAll('.cust-chip').forEach(function (x) {
+            x.className = x === c
+              ? 'cust-chip px-3 py-1.5 rounded-full bg-terracotta-clay text-terracotta text-xs font-extrabold'
+              : 'cust-chip px-3 py-1.5 rounded-full bg-surface text-ink border border-surface-soft text-xs font-bold';
+          });
+        });
+      });
+
+      document.querySelectorAll('.pay-mode-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          currentPay = b.getAttribute('data-pay');
+          document.querySelectorAll('.pay-mode-btn').forEach(function (x) {
+            x.className = x === b
+              ? 'pay-mode-btn px-2.5 py-1 rounded-full bg-charcoal text-white text-[11px] font-extrabold'
+              : 'pay-mode-btn px-2.5 py-1 rounded-full text-ink-muted text-[11px] font-bold';
+          });
+        });
+      });
+
+      noteBtn.addEventListener('click', function () {
+        noteInput.hidden = !noteInput.hidden;
+        if (!noteInput.hidden) noteInput.focus();
+      });
+
+      document.getElementById('save-trip-btn').addEventListener('click', function () {
+        var amt = parseInt(totalInput.value || '0', 10) || 0;
+        toastText.textContent = currentCust + ' · روپے ' + fmt(amt) + ' (' + (currentPay === 'credit' ? 'کھاتہ' : 'نقد') + ') محفوظ ہو گیا';
+        toast.hidden = false;
+        setTimeout(function () { toast.hidden = true; }, 2500);
+      });
+    })();
+  </script>
+
+
+</body></html>

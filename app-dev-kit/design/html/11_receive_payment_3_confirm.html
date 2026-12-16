@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang="ur"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>رقم وصولی مرحلہ 3 — ادائیگی کی تصدیق</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#F4F1EA',
+            'surface-card': '#FFFFFF',
+            'surface-soft': '#EAE6DC',
+            'ink': '#1F2329',
+            'ink-muted': '#525862',
+            'charcoal': '#252A34',
+            'teal-brand': '#0B7A65',
+            'teal-deep': '#085C4C',
+            'teal-clay': '#DCF2EC',
+            'terracotta': '#B53B1A',
+            'terracotta-clay': '#FCE7E0',
+            'amber-dark': '#8F5900',
+            'amber-clay': '#F6E6BE',
+          },
+          fontFamily: {
+            'body': ['"Noto Sans Arabic"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          borderRadius: {
+            'clay': '24px',
+            'clay-sm': '16px',
+          },
+          boxShadow: {
+            'clay': '0 12px 24px -8px rgba(31, 35, 41, 0.12), inset 0 2px 5px rgba(255, 255, 255, 0.85)',
+            'clay-teal': '0 14px 28px -8px rgba(11, 122, 101, 0.28), inset 0 2px 5px rgba(255, 255, 255, 0.28)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-ink font-body antialiased">
+  <div dir="rtl" class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col justify-between gap-5" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top White Clay Header with Custom Connected Stepper -->
+    <header class="bg-surface-card rounded-b-clay px-4 pt-5 pb-5 shadow-clay flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-3">
+        <button type="button" aria-label="رقم درج کرنے پر واپس جائیں" class="w-10 h-10 rounded-clay-sm bg-surface text-ink border border-surface-soft flex items-center justify-center shrink-0 transition-transform active:scale-95">
+          <i class="ph-bold ph-caret-right text-[18px]" aria-hidden="true"></i>
+        </button>
+
+        <!-- Custom Clay Stepper Capsule (Step 3 Active) -->
+        <nav aria-label="وصولی کے مراحل" class="inline-flex items-center gap-1.5 bg-surface p-1 rounded-full border border-surface-soft">
+          <span class="w-6 h-6 rounded-full bg-teal-brand text-white flex items-center justify-center" aria-label="مرحلہ 1 مکمل">
+            <i class="ph-bold ph-check text-[12px]" aria-hidden="true"></i>
+          </span>
+          <span class="w-3 h-0.5 rounded-full bg-teal-brand" aria-hidden="true"></span>
+          <span class="w-6 h-6 rounded-full bg-teal-brand text-white flex items-center justify-center" aria-label="مرحلہ 2 مکمل">
+            <i class="ph-bold ph-check text-[12px]" aria-hidden="true"></i>
+          </span>
+          <span class="w-3 h-0.5 rounded-full bg-teal-brand" aria-hidden="true"></span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-charcoal text-white text-[11px] font-extrabold">
+            <i class="ph-bold ph-check-circle text-[12px]" aria-hidden="true"></i>
+            <span>تصدیق</span>
+          </span>
+        </nav>
+      </div>
+
+      <h1 class="text-[26px] leading-tight font-extrabold text-ink tracking-tight">ادائیگی کی تصدیق</h1>
+    </header>
+
+    <!-- Main Bento Sections -->
+    <main class="flex-1 px-4 flex flex-col gap-4">
+
+      <!-- 1. Receive Via & Received By -->
+      <section aria-label="ادائیگی کا طریقہ اور وصول کنندہ" class="flex flex-col gap-2">
+        <span class="text-xs font-extrabold text-ink px-1">وصولی کا طریقہ</span>
+        <div class="bg-surface-card rounded-clay p-4 shadow-clay flex flex-col gap-3.5">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-method="نقد" class="method-btn py-2.5 px-3 rounded-clay-sm bg-charcoal text-white text-xs font-extrabold flex items-center justify-center gap-1.5">
+              <i class="ph-bold ph-money text-[15px]" aria-hidden="true"></i>
+              <span>نقد</span>
+            </button>
+            <button type="button" data-method="ایزی پیسہ" class="method-btn py-2.5 px-3 rounded-clay-sm bg-surface text-ink text-xs font-bold flex items-center justify-center gap-1.5">
+              <i class="ph-bold ph-device-mobile text-[15px]" aria-hidden="true"></i>
+              <span>ایزی پیسہ</span>
+            </button>
+            <button type="button" data-method="جاز کیش" class="method-btn py-2.5 px-3 rounded-clay-sm bg-surface text-ink text-xs font-bold flex items-center justify-center gap-1.5">
+              <i class="ph-bold ph-wallet text-[15px]" aria-hidden="true"></i>
+              <span>جاز کیش</span>
+            </button>
+            <button type="button" data-method="بینک ٹرانسفر" class="method-btn py-2.5 px-3 rounded-clay-sm bg-surface text-ink text-xs font-bold flex items-center justify-center gap-1.5">
+              <i class="ph-bold ph-bank text-[15px]" aria-hidden="true"></i>
+              <span>بینک ٹرانسفر</span>
+            </button>
+          </div>
+
+          <div class="h-px bg-surface-soft"></div>
+
+          <div class="flex flex-col gap-2">
+            <span class="text-[11px] font-bold text-ink-muted">وصول کنندہ</span>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-receiver="سید احمد" class="receiver-btn px-3 py-1.5 rounded-full bg-charcoal text-white text-xs font-extrabold">سید احمد</button>
+              <button type="button" data-receiver="سید محمد" class="receiver-btn px-3 py-1.5 rounded-full bg-surface text-ink text-xs font-bold">سید محمد</button>
+              <button type="button" data-receiver="سید علی" class="receiver-btn px-3 py-1.5 rounded-full bg-surface text-ink text-xs font-bold">سید علی</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Customer Card -->
+      <section aria-label="کسٹمر" class="flex flex-col gap-2">
+        <span class="text-xs font-extrabold text-ink px-1">وصولی از</span>
+        <div class="bg-surface-card rounded-clay p-4 shadow-clay flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-full bg-teal-clay text-teal-deep flex items-center justify-center shrink-0 text-xs font-extrabold">
+              ح ا
+            </div>
+            <div class="flex flex-col min-w-0">
+              <span class="text-sm font-extrabold text-ink">حاجی اکبر</span>
+              <span class="text-xs font-semibold text-ink-muted tabular-nums" dir="ltr">0300-8384120</span>
+            </div>
+          </div>
+          <i class="ph-bold ph-check-circle text-[22px] text-teal-deep shrink-0" aria-hidden="true"></i>
+        </div>
+      </section>
+
+      <!-- 3. Payment Summary -->
+      <section aria-label="ادائیگی کا خلاصہ" class="flex flex-col gap-2">
+        <span class="text-xs font-extrabold text-ink px-1">ادائیگی کا خلاصہ</span>
+        <div class="bg-surface-card rounded-clay p-4 shadow-clay flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-ink-muted">وصول شدہ رقم</span>
+            <span class="font-extrabold text-teal-deep tabular-nums">روپے 30,000</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-ink-muted">تاریخ</span>
+            <input id="step3-date" type="date" value="2026-12-12" aria-label="ادائیگی کی تاریخ" class="border-0 bg-surface rounded-lg px-2.5 py-1 text-xs font-extrabold text-ink focus:ring-0">
+          </div>
+          <div class="h-px bg-surface-soft"></div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-extrabold text-ink">بقایا</span>
+            <span class="text-lg font-extrabold text-ink tabular-nums">روپے 0</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Pinned Green Pill CTA -->
+    <footer class="px-5 pb-8 pt-2 flex flex-col gap-3">
+      <button id="step3-save-btn" type="button" class="w-full py-4 px-5 rounded-full bg-teal-brand text-white text-sm font-extrabold shadow-clay-teal flex items-center justify-center gap-2 transition-transform active:scale-[0.98]">
+        <span>ادائیگی محفوظ کریں</span>
+      </button>
+
+      <div id="step3-toast" hidden role="status" class="rounded-clay-sm bg-charcoal text-white px-4 py-3 text-xs font-bold shadow-clay flex items-center justify-center gap-2">
+        <i class="ph-bold ph-check-circle text-[16px] text-white" aria-hidden="true"></i>
+        <span id="step3-toast-text">ادائیگی محفوظ ہو گئی</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var methodBtns = document.querySelectorAll('.method-btn');
+      var receiverBtns = document.querySelectorAll('.receiver-btn');
+      var saveBtn = document.getElementById('step3-save-btn');
+      var toast = document.getElementById('step3-toast');
+      var toastText = document.getElementById('step3-toast-text');
+      var selectedMethod = 'نقد';
+      var selectedReceiver = 'سید احمد';
+      var timer = null;
+
+      methodBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedMethod = btn.getAttribute('data-method') || 'نقد';
+          methodBtns.forEach(function (b) {
+            b.className = 'method-btn py-2.5 px-3 rounded-clay-sm bg-surface text-ink text-xs font-bold flex items-center justify-center gap-1.5';
+          });
+          btn.className = 'method-btn py-2.5 px-3 rounded-clay-sm bg-charcoal text-white text-xs font-extrabold flex items-center justify-center gap-1.5';
+        });
+      });
+
+      receiverBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedReceiver = btn.getAttribute('data-receiver') || 'سید احمد';
+          receiverBtns.forEach(function (b) {
+            b.className = 'receiver-btn px-3 py-1.5 rounded-full bg-surface text-ink text-xs font-bold';
+          });
+          btn.className = 'receiver-btn px-3 py-1.5 rounded-full bg-charcoal text-white text-xs font-extrabold';
+        });
+      });
+
+      if (saveBtn && toast && toastText) {
+        saveBtn.addEventListener('click', function () {
+          toastText.textContent = 'روپے 30,000 (' + selectedMethod + ') — ' + selectedReceiver + ' نے وصول کیے';
+          toast.hidden = false;
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(function () {
+            toast.hidden = true;
+          }, 3000);
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

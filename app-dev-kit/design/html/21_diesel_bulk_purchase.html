@@ -1,0 +1,287 @@
+<!DOCTYPE html><html lang="ur"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تھوک ڈیزل خریداری — صداقت میٹریل سپلائرز</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#F4F1EA',
+            'surface-card': '#FFFFFF',
+            'surface-soft': '#EAE6DC',
+            'ink': '#1F2329',
+            'ink-muted': '#525862',
+            'charcoal': '#252A34',
+            'teal-brand': '#0B7A65',
+            'teal-deep': '#085C4C',
+            'teal-clay': '#DCF2EC',
+            'terracotta': '#B53B1A',
+            'terracotta-clay': '#FCE7E0',
+            'amber-dark': '#8F5900',
+            'amber-clay': '#F6E6BE',
+          },
+          fontFamily: {
+            'body': ['"Noto Sans Arabic"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          borderRadius: {
+            'clay': '24px',
+            'clay-sm': '16px',
+          },
+          boxShadow: {
+            'clay': '0 12px 24px -8px rgba(31, 35, 41, 0.12), inset 0 2px 5px rgba(255, 255, 255, 0.85)',
+            'clay-teal': '0 14px 28px -8px rgba(11, 122, 101, 0.28), inset 0 2px 5px rgba(255, 255, 255, 0.28)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-ink font-body antialiased">
+  <div dir="rtl" class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col justify-between gap-4" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top White Clay Header -->
+    <header class="bg-surface-card rounded-b-clay px-4 pt-5 pb-4 shadow-clay flex items-center gap-3">
+      <button type="button" aria-label="اخراجات پر واپس جائیں" class="w-10 h-10 rounded-clay-sm bg-surface text-ink border border-surface-soft flex items-center justify-center shrink-0 transition-transform active:scale-95">
+        <i class="ph-bold ph-caret-right text-[18px]" aria-hidden="true"></i>
+      </button>
+
+      <div class="flex flex-col gap-0.5 min-w-0">
+        <h1 class="text-[22px] leading-tight font-extrabold text-ink tracking-tight">تھوک ڈیزل خریداری</h1>
+        <p class="text-xs font-semibold text-ink-muted">اڈہ ٹینک اور ڈیزل پمپ ریکارڈ</p>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 flex flex-col gap-4">
+
+      <!-- 1. Current Diesel Stock Summary Card -->
+      <section aria-label="موجودہ ڈیزل اسٹاک" class="bg-charcoal text-white rounded-clay p-4 shadow-clay flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <span class="w-11 h-11 rounded-clay-sm bg-white/15 text-amber-clay flex items-center justify-center shrink-0">
+            <i class="ph-duotone ph-gas-pump text-[22px]" aria-hidden="true"></i>
+          </span>
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <span class="text-xs font-semibold text-white/75">اڈہ ٹینک اسٹاک</span>
+            <span id="tank-stock" class="text-lg font-extrabold text-white tabular-nums">420 لیٹر موجود</span>
+          </div>
+        </div>
+        <div class="text-left shrink-0">
+          <span class="text-[11px] font-semibold text-white/70 block">آخری خریداری</span>
+          <span class="text-xs font-extrabold text-teal-clay tabular-nums">روپے 290/لیٹر</span>
+        </div>
+      </section>
+
+      <!-- 2. Fuel Station Chips -->
+      <section aria-label="پمپ منتخب کریں" class="bg-surface-card rounded-clay p-4 shadow-clay flex flex-col gap-2.5">
+        <span class="text-xs font-extrabold text-ink">ڈیزل پمپ / سپلائر</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" data-pump="شیل پمپ کوئٹہ" class="pump-btn px-3 py-1.5 rounded-full bg-charcoal text-white text-xs font-extrabold">شیل پمپ کوئٹہ</button>
+          <button type="button" data-pump="پی ایس او اسٹیشن" class="pump-btn px-3 py-1.5 rounded-full bg-surface text-ink border border-surface-soft text-xs font-bold">پی ایس او اسٹیشن</button>
+          <button type="button" data-pump="اٹک فیول" class="pump-btn px-3 py-1.5 rounded-full bg-surface text-ink border border-surface-soft text-xs font-bold">اٹک فیول</button>
+        </div>
+      </section>
+
+      <!-- 3. Litres, Rate & Total Well -->
+      <section aria-label="لیٹر اور رقم" class="bg-surface-card rounded-clay p-4 shadow-clay flex flex-col gap-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-ink-muted">لیٹر</span>
+            <div class="inline-flex items-center gap-1.5 bg-surface rounded-full p-1 border border-surface-soft">
+              <button id="ltr-minus" type="button" aria-label="لیٹر کم کریں" class="w-7 h-7 rounded-full bg-surface-card text-ink text-xs font-extrabold flex items-center justify-center shadow-sm active:scale-95">-</button>
+              <span id="ltr-val" class="px-2 text-sm font-extrabold text-ink tabular-nums">300</span>
+              <button id="ltr-plus" type="button" aria-label="لیٹر بڑھائیں" class="w-7 h-7 rounded-full bg-charcoal text-white text-xs font-extrabold flex items-center justify-center active:scale-95">+</button>
+            </div>
+          </div>
+
+          <div class="inline-flex items-center gap-1.5 bg-surface rounded-full px-3 py-1 border border-surface-soft">
+            <span class="text-[11px] font-bold text-ink-muted">فی لیٹر:</span>
+            <input id="rate-input" type="number" inputmode="numeric" value="290" aria-label="فی لیٹر ریٹ" dir="ltr" class="w-12 bg-transparent border-0 p-0 text-xs font-extrabold text-teal-deep text-center tabular-nums focus:ring-0">
+          </div>
+        </div>
+
+        <!-- Quick Litre Pills -->
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-ltr="100" class="qltr-btn px-2.5 py-1 rounded-full bg-surface text-ink border border-surface-soft text-[11px] font-bold tabular-nums">100 لیٹر</button>
+          <button type="button" data-ltr="200" class="qltr-btn px-2.5 py-1 rounded-full bg-surface text-ink border border-surface-soft text-[11px] font-bold tabular-nums">200 لیٹر</button>
+          <button type="button" data-ltr="300" class="qltr-btn px-2.5 py-1 rounded-full bg-teal-clay text-teal-deep text-[11px] font-extrabold tabular-nums">300 لیٹر</button>
+          <button type="button" data-ltr="500" class="qltr-btn px-2.5 py-1 rounded-full bg-surface text-ink border border-surface-soft text-[11px] font-bold tabular-nums">500 لیٹر</button>
+        </div>
+
+        <!-- Centered Amount Well -->
+        <div class="bg-surface rounded-clay-sm p-4 border border-surface-soft flex flex-col items-center gap-1.5">
+          <label for="diesel-total" class="text-[11px] font-bold text-ink-muted">کل ڈیزل رقم</label>
+          <div class="flex items-center justify-center gap-2">
+            <span class="text-lg font-extrabold text-terracotta">روپے</span>
+            <input id="diesel-total" type="number" inputmode="numeric" value="87000" placeholder="0" dir="ltr" class="w-36 border-0 bg-transparent p-0 text-[34px] leading-none font-extrabold text-terracotta text-center tabular-nums focus:ring-0">
+          </div>
+        </div>
+
+        <!-- Note & Date -->
+        <div class="flex items-center justify-between gap-2">
+          <button id="toggle-note-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-surface-soft text-xs font-bold text-ink">
+            <i class="ph-bold ph-plus text-[12px] text-teal-deep" aria-hidden="true"></i>
+            <span>پمپ پرچی / نوٹ</span>
+          </button>
+
+          <input id="diesel-date" type="date" value="2026-12-14" class="border border-surface-soft bg-surface rounded-full px-3 py-1.5 text-xs font-extrabold text-ink focus:ring-0">
+        </div>
+
+        <input id="note-input" type="text" hidden placeholder="مثلاً ڈرم نمبر 2 اور 3 بھرے گئے" class="w-full rounded-clay-sm bg-surface border border-surface-soft px-3 py-2 text-xs font-semibold text-ink placeholder:text-ink-muted focus:ring-2 focus:ring-teal-brand">
+      </section>
+
+      <!-- 4. Paid From Custody -->
+      <section aria-label="ادائیگی کس کھاتے سے ہوئی" class="bg-surface-card rounded-clay p-4 shadow-clay flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold text-ink">ادائیگی بذریعہ</span>
+          <span id="after-pill" class="px-2.5 py-0.5 rounded-full bg-terracotta-clay text-terracotta text-[11px] font-extrabold tabular-nums">
+            بعد میں: روپے 38,000
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-acc="owner" class="acc-btn bg-charcoal text-white rounded-clay-sm p-2.5 flex flex-col gap-0.5 text-right transition-transform active:scale-95">
+            <span class="text-xs font-extrabold">مالک کیش</span>
+            <span class="text-[11px] font-semibold text-white/80 tabular-nums">روپے 1,25,000</span>
+          </button>
+
+          <button type="button" data-acc="syed" class="acc-btn bg-surface text-ink rounded-clay-sm p-2.5 flex flex-col gap-0.5 text-right transition-transform active:scale-95">
+            <span class="text-xs font-extrabold">سید احمد</span>
+            <span class="text-[11px] font-semibold text-ink-muted tabular-nums">روپے 32,000</span>
+          </button>
+
+          <button type="button" data-acc="bank" class="acc-btn bg-surface text-ink rounded-clay-sm p-2.5 flex flex-col gap-0.5 text-right transition-transform active:scale-95">
+            <span class="text-xs font-extrabold">بینک / آن لائن</span>
+            <span class="text-[11px] font-semibold text-ink-muted">غیر نقد</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Action -->
+    <footer class="px-4 pb-6 pt-1 flex flex-col gap-2.5">
+      <div id="diesel-toast" hidden role="status" class="rounded-clay-sm bg-charcoal text-white px-4 py-2.5 text-xs font-bold flex items-center justify-center gap-2 shadow-clay">
+        <i class="ph-bold ph-check-circle text-[16px] text-teal-clay" aria-hidden="true"></i>
+        <span id="diesel-toast-text">ڈیزل خریداری محفوظ ہو گئی</span>
+      </div>
+
+      <button id="save-diesel-btn" type="button" class="w-full py-4 px-5 rounded-full bg-terracotta text-white text-sm font-extrabold shadow-clay flex items-center justify-center gap-2 transition-transform active:scale-[0.98]">
+        <i class="ph-bold ph-gas-pump text-[18px]" aria-hidden="true"></i>
+        <span>ڈیزل خریداری محفوظ کریں</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var litres = 300;
+      var activeAcc = 'owner';
+      var activePump = 'شیل پمپ کوئٹہ';
+      var accBalances = { owner: 125000, syed: 32000, bank: 0 };
+
+      var ltrVal = document.getElementById('ltr-val');
+      var rateInput = document.getElementById('rate-input');
+      var totalInput = document.getElementById('diesel-total');
+      var afterPill = document.getElementById('after-pill');
+      var tankStock = document.getElementById('tank-stock');
+      var noteBtn = document.getElementById('toggle-note-btn');
+      var noteInput = document.getElementById('note-input');
+      var saveBtn = document.getElementById('save-diesel-btn');
+      var toast = document.getElementById('diesel-toast');
+      var toastText = document.getElementById('diesel-toast-text');
+
+      function fmt(n) { return Number(n || 0).toLocaleString('en-IN'); }
+
+      function updateCustody() {
+        var amt = parseInt(totalInput.value || '0', 10) || 0;
+        if (activeAcc === 'bank') {
+          afterPill.textContent = 'غیر نقد ٹرانسفر';
+        } else {
+          afterPill.textContent = 'بعد میں: روپے ' + fmt(accBalances[activeAcc] - amt);
+        }
+      }
+
+      function recalc() {
+        var rate = parseInt(rateInput.value || '290', 10) || 0;
+        ltrVal.textContent = String(litres);
+        totalInput.value = String(litres * rate);
+        updateCustody();
+      }
+
+      document.getElementById('ltr-minus').addEventListener('click', function () {
+        litres = Math.max(50, litres - 50);
+        recalc();
+      });
+      document.getElementById('ltr-plus').addEventListener('click', function () {
+        litres += 50;
+        recalc();
+      });
+      rateInput.addEventListener('input', recalc);
+      totalInput.addEventListener('input', updateCustody);
+
+      document.querySelectorAll('.qltr-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          litres = parseInt(btn.getAttribute('data-ltr'), 10) || 300;
+          document.querySelectorAll('.qltr-btn').forEach(function (b) {
+            b.className = b === btn
+              ? 'qltr-btn px-2.5 py-1 rounded-full bg-teal-clay text-teal-deep text-[11px] font-extrabold tabular-nums'
+              : 'qltr-btn px-2.5 py-1 rounded-full bg-surface text-ink border border-surface-soft text-[11px] font-bold tabular-nums';
+          });
+          recalc();
+        });
+      });
+
+      document.querySelectorAll('.pump-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activePump = btn.getAttribute('data-pump');
+          document.querySelectorAll('.pump-btn').forEach(function (b) {
+            b.className = b === btn
+              ? 'pump-btn px-3 py-1.5 rounded-full bg-charcoal text-white text-xs font-extrabold'
+              : 'pump-btn px-3 py-1.5 rounded-full bg-surface text-ink border border-surface-soft text-xs font-bold';
+          });
+        });
+      });
+
+      document.querySelectorAll('.acc-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeAcc = btn.getAttribute('data-acc');
+          document.querySelectorAll('.acc-btn').forEach(function (b) {
+            var isAct = b === btn;
+            b.className = isAct
+              ? 'acc-btn bg-charcoal text-white rounded-clay-sm p-2.5 flex flex-col gap-0.5 text-right transition-transform active:scale-95'
+              : 'acc-btn bg-surface text-ink rounded-clay-sm p-2.5 flex flex-col gap-0.5 text-right transition-transform active:scale-95';
+            var sub = b.querySelectorAll('span')[1];
+            if (sub) {
+              sub.className = isAct
+                ? 'text-[11px] font-semibold text-white/80 tabular-nums'
+                : 'text-[11px] font-semibold text-ink-muted tabular-nums';
+            }
+          });
+          updateCustody();
+        });
+      });
+
+      noteBtn.addEventListener('click', function () {
+        noteInput.hidden = !noteInput.hidden;
+        if (!noteInput.hidden) noteInput.focus();
+      });
+
+      saveBtn.addEventListener('click', function () {
+        var amt = parseInt(totalInput.value || '0', 10) || 0;
+        tankStock.textContent = (420 + litres) + ' لیٹر موجود';
+        toastText.textContent = activePump + ' · ' + litres + ' لیٹر (روپے ' + fmt(amt) + ') محفوظ ہو گیا';
+        toast.hidden = false;
+        setTimeout(function () { toast.hidden = true; }, 2600);
+      });
+    })();
+  </script>
+
+
+</body></html>

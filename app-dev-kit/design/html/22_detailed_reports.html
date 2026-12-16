@@ -1,0 +1,211 @@
+<!DOCTYPE html><html lang="ur"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تفصیلی رپورٹس — صداقت میٹریل سپلائرز</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#F4F1EA',
+            'surface-card': '#FFFFFF',
+            'surface-soft': '#EAE6DC',
+            'ink': '#1F2329',
+            'ink-muted': '#525862',
+            'charcoal': '#252A34',
+            'teal-brand': '#0B7A65',
+            'teal-deep': '#085C4C',
+            'teal-clay': '#DCF2EC',
+            'terracotta': '#B53B1A',
+            'terracotta-clay': '#FCE7E0',
+            'amber-dark': '#8F5900',
+            'amber-clay': '#F6E6BE',
+          },
+          fontFamily: {
+            'body': ['"Noto Sans Arabic"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          borderRadius: {
+            'clay': '24px',
+            'clay-sm': '16px',
+          },
+          boxShadow: {
+            'clay': '0 12px 24px -8px rgba(31, 35, 41, 0.12), inset 0 2px 5px rgba(255, 255, 255, 0.85)',
+            'clay-teal': '0 14px 28px -8px rgba(11, 122, 101, 0.28), inset 0 2px 5px rgba(255, 255, 255, 0.28)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-ink font-body antialiased">
+  <div dir="rtl" class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col justify-between gap-4" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top White Clay Header -->
+    <header class="bg-surface-card rounded-b-clay px-4 pt-5 pb-4 shadow-clay flex items-center gap-3">
+      <button type="button" aria-label="مزید پر واپس جائیں" class="w-10 h-10 rounded-clay-sm bg-surface text-ink border border-surface-soft flex items-center justify-center shrink-0 transition-transform active:scale-95">
+        <i class="ph-bold ph-caret-right text-[18px]" aria-hidden="true"></i>
+      </button>
+
+      <div class="flex flex-col gap-0.5 min-w-0">
+        <h1 class="text-[22px] leading-tight font-extrabold text-ink tracking-tight">تفصیلی رپورٹس</h1>
+        <p class="text-xs font-semibold text-ink-muted">آمد، اخراجات، خریداری اور نقد تحویل</p>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-4 flex flex-col gap-4">
+
+      <!-- Period Filter Pills -->
+      <section aria-label="مدت منتخب کریں" class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button type="button" data-period="today" data-net="روپے 38,500" data-in="روپے 54,000" data-out="روپے 15,500" class="period-btn px-3.5 py-1.5 rounded-full bg-surface-card text-ink text-xs font-bold shadow-sm shrink-0">آج</button>
+        <button type="button" data-period="week" data-net="روپے 1,42,000" data-in="روپے 2,18,000" data-out="روپے 76,000" class="period-btn px-3.5 py-1.5 rounded-full bg-surface-card text-ink text-xs font-bold shadow-sm shrink-0">اس ہفتے</button>
+        <button type="button" data-period="month" data-net="روپے 4,82,500" data-in="روپے 7,15,000" data-out="روپے 2,32,500" class="period-btn px-3.5 py-1.5 rounded-full bg-charcoal text-white text-xs font-bold shrink-0">دسمبر 2026</button>
+        <button type="button" data-period="all" data-net="روپے 18,90,000" data-in="روپے 26,40,000" data-out="روپے 7,50,000" class="period-btn px-3.5 py-1.5 rounded-full bg-surface-card text-ink text-xs font-bold shadow-sm shrink-0">مکمل</button>
+      </section>
+
+      <!-- Net Cashflow Hero Charcoal Card -->
+      <section aria-label="خالص آمدنی کا خلاصہ" class="bg-charcoal text-white rounded-clay p-5 shadow-clay flex flex-col gap-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-sm font-semibold text-white/85">خالص آمدنی</span>
+          <span id="period-label" class="text-xs font-bold text-teal-clay">دسمبر 2026</span>
+        </div>
+
+        <p id="net-val" class="text-[34px] leading-none font-extrabold text-white tabular-nums tracking-tight">روپے 4,82,500</p>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <div class="rounded-clay-sm bg-white/10 px-3.5 py-2.5 flex flex-col gap-0.5">
+            <span class="text-[11px] font-semibold text-white/75">کل آمد</span>
+            <span id="in-val" class="text-sm font-extrabold text-teal-clay tabular-nums">روپے 7,15,000</span>
+          </div>
+          <div class="rounded-clay-sm bg-white/10 px-3.5 py-2.5 flex flex-col gap-0.5">
+            <span class="text-[11px] font-semibold text-white/75">کل خرچ و خریداری</span>
+            <span id="out-val" class="text-sm font-extrabold text-terracotta-clay tabular-nums">روپے 2,32,500</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ledger Breakdown Bento -->
+      <section aria-label="کھاتہ وار خلاصہ" class="flex flex-col gap-2.5">
+        <h2 class="text-sm font-extrabold text-ink px-1">کھاتہ وار تفصیل</h2>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-surface-card rounded-clay p-4 shadow-clay flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="w-9 h-9 rounded-xl bg-terracotta-clay text-terracotta flex items-center justify-center">
+                <i class="ph-duotone ph-truck text-[18px]" aria-hidden="true"></i>
+              </span>
+              <span class="text-[11px] font-bold text-ink-muted tabular-nums">12 چکر</span>
+            </div>
+            <span class="text-xs font-bold text-ink-muted">ڈمپر کھاتہ</span>
+            <span class="text-base font-extrabold text-ink tabular-nums">روپے 3,40,000</span>
+          </div>
+
+          <div class="bg-surface-card rounded-clay p-4 shadow-clay flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="w-9 h-9 rounded-xl bg-teal-clay text-teal-deep flex items-center justify-center">
+                <i class="ph-duotone ph-notebook text-[18px]" aria-hidden="true"></i>
+              </span>
+              <span class="text-[11px] font-bold text-ink-muted tabular-nums">28 لوڈز</span>
+            </div>
+            <span class="text-xs font-bold text-ink-muted">جنرل بک</span>
+            <span class="text-base font-extrabold text-ink tabular-nums">روپے 2,18,000</span>
+          </div>
+
+          <div class="bg-surface-card rounded-clay p-4 shadow-clay flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="w-9 h-9 rounded-xl bg-amber-clay text-amber-dark flex items-center justify-center">
+                <i class="ph-duotone ph-bulldozer text-[18px]" aria-hidden="true"></i>
+              </span>
+              <span class="text-[11px] font-bold text-ink-muted tabular-nums">9 کام</span>
+            </div>
+            <span class="text-xs font-bold text-ink-muted">خدمات آمدن</span>
+            <span class="text-base font-extrabold text-ink tabular-nums">روپے 64,500</span>
+          </div>
+
+          <div class="bg-surface-card rounded-clay p-4 shadow-clay flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="w-9 h-9 rounded-xl bg-surface-soft text-ink flex items-center justify-center">
+                <i class="ph-duotone ph-gas-pump text-[18px]" aria-hidden="true"></i>
+              </span>
+              <span class="text-[11px] font-bold text-ink-muted tabular-nums">خرچ</span>
+            </div>
+            <span class="text-xs font-bold text-ink-muted">خریداری و ڈیزل</span>
+            <span class="text-base font-extrabold text-terracotta tabular-nums">روپے 1,68,000</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cash Custody Reconciliation -->
+      <section aria-label="نقد تحویل کا حساب" class="bg-surface-card rounded-clay p-4 shadow-clay flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-ink">نقد تحویل مطابقت</h2>
+          <span class="text-xs font-extrabold text-teal-deep tabular-nums">کل روپے 1,57,000</span>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <div class="rounded-clay-sm bg-surface px-3.5 py-2.5 flex items-center justify-between">
+            <span class="text-xs font-bold text-ink">مالک کیش</span>
+            <span class="text-xs font-extrabold text-ink tabular-nums">روپے 1,25,000</span>
+          </div>
+          <div class="rounded-clay-sm bg-surface px-3.5 py-2.5 flex items-center justify-between">
+            <span class="text-xs font-bold text-ink">سید احمد</span>
+            <span class="text-xs font-extrabold text-teal-deep tabular-nums">روپے 32,000</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Action -->
+    <footer class="px-4 pb-6 pt-1 flex flex-col gap-2.5">
+      <div id="rep-toast" hidden role="status" class="rounded-clay-sm bg-charcoal text-white px-4 py-2.5 text-xs font-bold flex items-center justify-center gap-2 shadow-clay">
+        <i class="ph-bold ph-check-circle text-[16px] text-teal-clay" aria-hidden="true"></i>
+        <span id="rep-toast-text">رپورٹ CSV تیار ہو گئی</span>
+      </div>
+
+      <button id="export-rep-btn" type="button" class="w-full py-4 px-5 rounded-full bg-teal-brand text-white text-sm font-extrabold shadow-clay-teal flex items-center justify-center gap-2 transition-transform active:scale-[0.98]">
+        <i class="ph-bold ph-file-csv text-[18px]" aria-hidden="true"></i>
+        <span>مکمل رپورٹ CSV تیار کریں</span>
+      </button>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var netVal = document.getElementById('net-val');
+      var inVal = document.getElementById('in-val');
+      var outVal = document.getElementById('out-val');
+      var periodLabel = document.getElementById('period-label');
+      var toast = document.getElementById('rep-toast');
+      var toastText = document.getElementById('rep-toast-text');
+
+      document.querySelectorAll('.period-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.period-btn').forEach(function (b) {
+            b.className = b === btn
+              ? 'period-btn px-3.5 py-1.5 rounded-full bg-charcoal text-white text-xs font-bold shrink-0'
+              : 'period-btn px-3.5 py-1.5 rounded-full bg-surface-card text-ink text-xs font-bold shadow-sm shrink-0';
+          });
+          netVal.textContent = btn.getAttribute('data-net');
+          inVal.textContent = btn.getAttribute('data-in');
+          outVal.textContent = btn.getAttribute('data-out');
+          periodLabel.textContent = btn.textContent;
+        });
+      });
+
+      document.getElementById('export-rep-btn').addEventListener('click', function () {
+        toastText.textContent = periodLabel.textContent + ' کی مکمل CSV رپورٹ تیار ہے';
+        toast.hidden = false;
+        setTimeout(function () { toast.hidden = true; }, 2500);
+      });
+    })();
+  </script>
+
+
+</body></html>

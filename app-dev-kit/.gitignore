@@ -1,0 +1,22 @@
+# secrets
+env.json
+.env
+*.jks
+*.keystore
+key.properties
+
+# flutter / dart
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+local.properties
+android/.gradle/
+android/captures/
+
+# misc
+.DS_Store
+build/shots/
