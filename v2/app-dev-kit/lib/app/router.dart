@@ -9,6 +9,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/auth/providers/auth_providers.dart';
 import '../features/auth/ui/login_screen.dart';
+import '../features/auth/ui/password_reset_screen.dart';
 import '../features/backup/ui/csv_backup_screen.dart';
 import '../features/customers/ui/customer_account_screen.dart';
 import '../features/customers/ui/customer_archive_screen.dart';
@@ -35,8 +36,20 @@ import 'shell_screen.dart';
 
 class AuthRefreshNotifier extends ChangeNotifier {
   AuthRefreshNotifier(Stream<AuthState> stream) {
-    _subscription = stream.listen((_) => notifyListeners());
+    _subscription = stream.listen((state) {
+      if (state.event == AuthChangeEvent.passwordRecovery) {
+        _isPasswordRecovery = true;
+      } else if (state.event == AuthChangeEvent.signedIn ||
+          state.event == AuthChangeEvent.signedOut ||
+          state.event == AuthChangeEvent.userUpdated) {
+        _isPasswordRecovery = false;
+      }
+      notifyListeners();
+    });
   }
+
+  bool _isPasswordRecovery = false;
+  bool get isPasswordRecovery => _isPasswordRecovery;
 
   late final StreamSubscription<AuthState> _subscription;
 
@@ -61,6 +74,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       final signedIn = authRepository.currentSession != null;
       final loggingIn = state.matchedLocation == '/login';
 
+      if (refreshNotifier.isPasswordRecovery) {
+        return state.matchedLocation == '/reset-password'
+            ? null
+            : '/reset-password';
+      }
+      if (state.matchedLocation == '/reset-password') {
+        return signedIn ? '/home' : '/login';
+      }
       if (!signedIn && !loggingIn) return '/login';
       if (signedIn && loggingIn) return '/home';
       return null;
@@ -70,6 +91,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/login',
         name: 'login',
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/reset-password',
+        name: 'reset-password',
+        builder: (context, state) => const PasswordResetScreen(),
       ),
       ShellRoute(
         builder: (context, state, child) =>
@@ -174,7 +200,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/operations',
         name: 'operations',
-        builder: (context, state) => const OperationsScreen(),
+        builder: (context, state) => OperationsScreen(
+          initialTabIndex:
+              int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0,
+        ),
       ),
       GoRoute(
         path: '/operations/history',

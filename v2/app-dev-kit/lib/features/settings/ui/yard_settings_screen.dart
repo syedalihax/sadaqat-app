@@ -11,6 +11,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
         Supabase;
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_notification.dart';
 
 String normalizeBrickMark(String value) => value.trim().toUpperCase();
 
@@ -165,7 +166,10 @@ class _YardSettingsScreenState extends State<YardSettingsScreen> {
   Future<void> _addMark() async {
     final name = normalizeBrickMark(_markController.text);
     if (name.isEmpty) {
-      _showMessage('Enter a brick mark first.');
+      _showMessage(
+        'Enter a brick mark first.',
+        type: AppNotificationType.warning,
+      );
       return;
     }
     setState(() => _savingMark = true);
@@ -184,9 +188,15 @@ class _YardSettingsScreenState extends State<YardSettingsScreen> {
               .eq('id', id);
           await _load();
           _markController.clear();
-          _showMessage('Existing mark reactivated.');
+          _showMessage(
+            'Existing mark reactivated.',
+            type: AppNotificationType.success,
+          );
         } else {
-          _showMessage('This mark is already active.');
+          _showMessage(
+            'This mark is already active.',
+            type: AppNotificationType.warning,
+          );
         }
         return;
       }
@@ -194,7 +204,7 @@ class _YardSettingsScreenState extends State<YardSettingsScreen> {
       await _client.from('brick_marks').insert({'name': name});
       _markController.clear();
       await _load();
-      _showMessage('Brick mark added.');
+      _showMessage('Brick mark added.', type: AppNotificationType.success);
     } on AuthRetryableFetchException catch (error) {
       _showMessage('Connection failed while saving brick mark: $error');
     } on SocketException catch (error) {
@@ -210,10 +220,12 @@ class _YardSettingsScreenState extends State<YardSettingsScreen> {
     }
   }
 
-  void _showMessage(String message) {
+  void _showMessage(
+    String message, {
+    AppNotificationType type = AppNotificationType.error,
+  }) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    AppNotification.show(context, message, type: type);
   }
 
   @override

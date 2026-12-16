@@ -1,4 +1,10 @@
 # Changelog
+## Unreleased
+- Redesigned the login screen to match the supplied bilingual reference and routed password-reset email links back into the app.
+- Redesigned the Urdu RTL login screen to match the approved clay-style reference.
+- Added native Google Sign-In with Supabase ID-token exchange; it uses `GOOGLE_WEB_CLIENT_ID` from `env.json`.
+- Reworked Home to match the approved dashboard: removed the owner-cash/outstanding cards and added books, operations, vehicle counts, and recent entries.
+
 ## 0.2.1+4 (testing)
 - Added a source-level gap report for the new approved Urdu RTL kit and the existing V2 app.
 - Moved pushed screens outside the five-tab shell so flow pages no longer render the bottom navigation.

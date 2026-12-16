@@ -211,7 +211,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginTitle.
   ///
   /// In ur, this message translates to:
-  /// **'لاگ ان کریں'**
+  /// **'Welcome (خوش آمدید)'**
   String get loginTitle;
 
   /// No description provided for @loginSubtitle.
@@ -220,53 +220,107 @@ abstract class AppLocalizations {
   /// **'صرف مجاز کاروباری اراکین کے لیے'**
   String get loginSubtitle;
 
+  /// No description provided for @loginBrandEnglish.
+  ///
+  /// In ur, this message translates to:
+  /// **'Sadaqat Suppliers'**
+  String get loginBrandEnglish;
+
+  /// No description provided for @loginBrandUrdu.
+  ///
+  /// In ur, this message translates to:
+  /// **'صداقت میٹیریل سپلائرز'**
+  String get loginBrandUrdu;
+
+  /// No description provided for @loginDescriptionEnglish.
+  ///
+  /// In ur, this message translates to:
+  /// **'Daily Khata, Dumper Trips, Customer Billing & Cash Custody'**
+  String get loginDescriptionEnglish;
+
+  /// No description provided for @loginDescriptionUrdu.
+  ///
+  /// In ur, this message translates to:
+  /// **'روزانہ کھاتہ، ڈمپر ٹرپس، کسٹمر بلنگ اور کیش تحویل'**
+  String get loginDescriptionUrdu;
+
   /// No description provided for @loginEmailLabel.
   ///
   /// In ur, this message translates to:
-  /// **'ای میل ایڈریس'**
+  /// **'Email Address (ای میل ایڈریس)'**
   String get loginEmailLabel;
 
   /// No description provided for @loginPasswordLabel.
   ///
   /// In ur, this message translates to:
-  /// **'پاس ورڈ'**
+  /// **'Password'**
   String get loginPasswordLabel;
 
   /// No description provided for @loginPasswordHint.
   ///
   /// In ur, this message translates to:
-  /// **'اپنا پاس ورڈ درج کریں'**
+  /// **'Password (پاس ورڈ درج کریں)'**
   String get loginPasswordHint;
 
   /// No description provided for @loginForgotPassword.
   ///
   /// In ur, this message translates to:
-  /// **'پاس ورڈ بھول گئے؟'**
+  /// **'Forgot Password? (پاس ورڈ بھول گئے؟)'**
   String get loginForgotPassword;
 
   /// No description provided for @loginButton.
   ///
   /// In ur, this message translates to:
-  /// **'لاگ ان'**
+  /// **'Login (لاگ ان)'**
   String get loginButton;
 
   /// No description provided for @loginDivider.
   ///
   /// In ur, this message translates to:
-  /// **'یا'**
+  /// **'OR (یا)'**
   String get loginDivider;
 
   /// No description provided for @loginGoogle.
   ///
   /// In ur, this message translates to:
-  /// **'گوگل کے ساتھ جاری رکھیں'**
+  /// **'Continue with Google'**
   String get loginGoogle;
+
+  /// No description provided for @loginGoogleNotConfigured.
+  ///
+  /// In ur, this message translates to:
+  /// **'گوگل لاگ ان ابھی ترتیب نہیں دیا گیا۔'**
+  String get loginGoogleNotConfigured;
+
+  /// No description provided for @loginGoogleFailed.
+  ///
+  /// In ur, this message translates to:
+  /// **'گوگل کے ذریعے لاگ ان نہیں ہو سکا۔ دوبارہ کوشش کریں۔'**
+  String get loginGoogleFailed;
 
   /// No description provided for @loginAccessNote.
   ///
   /// In ur, this message translates to:
-  /// **'عوامی سائن اپ بند ہے۔ اپنا اکاؤنٹ شامل کروانے کے لیے مالک سے رابطہ کریں۔'**
+  /// **'Private Business App? Contact Owner\nنئے اکاؤنٹ کے لیے مالک سے رابطہ کریں'**
   String get loginAccessNote;
+
+  /// No description provided for @loginPrivacyPolicy.
+  ///
+  /// In ur, this message translates to:
+  /// **'Privacy Policy (پرائیویسی پالیسی)'**
+  String get loginPrivacyPolicy;
+
+  /// No description provided for @loginCopyright.
+  ///
+  /// In ur, this message translates to:
+  /// **'Copyright © Sadaqat Material Suppliers 2026. All Rights Reserved.'**
+  String get loginCopyright;
+
+  /// No description provided for @loginVersion.
+  ///
+  /// In ur, this message translates to:
+  /// **'Version 2.0'**
+  String get loginVersion;
 
   /// No description provided for @loginMissingCredentials.
   ///
@@ -298,11 +352,191 @@ abstract class AppLocalizations {
   /// **'پاس ورڈ ری سیٹ ای میل نہیں بھیجی جا سکی۔'**
   String get loginResetFailed;
 
+  /// No description provided for @resetPasswordTitle.
+  ///
+  /// In ur, this message translates to:
+  /// **'Reset Password (پاس ورڈ تبدیل کریں)'**
+  String get resetPasswordTitle;
+
+  /// No description provided for @resetPasswordSubtitle.
+  ///
+  /// In ur, this message translates to:
+  /// **'اپنے اکاؤنٹ کے لیے نیا پاس ورڈ درج کریں۔'**
+  String get resetPasswordSubtitle;
+
+  /// No description provided for @resetPasswordNewPasswordHint.
+  ///
+  /// In ur, this message translates to:
+  /// **'New Password (نیا پاس ورڈ)'**
+  String get resetPasswordNewPasswordHint;
+
+  /// No description provided for @resetPasswordConfirmPasswordHint.
+  ///
+  /// In ur, this message translates to:
+  /// **'Confirm Password (پاس ورڈ دوبارہ درج کریں)'**
+  String get resetPasswordConfirmPasswordHint;
+
+  /// No description provided for @resetPasswordUpdate.
+  ///
+  /// In ur, this message translates to:
+  /// **'Update Password (پاس ورڈ محفوظ کریں)'**
+  String get resetPasswordUpdate;
+
+  /// No description provided for @resetPasswordMismatch.
+  ///
+  /// In ur, this message translates to:
+  /// **'دونوں پاس ورڈ ایک جیسے نہیں ہیں۔'**
+  String get resetPasswordMismatch;
+
+  /// No description provided for @resetPasswordTooShort.
+  ///
+  /// In ur, this message translates to:
+  /// **'پاس ورڈ کم از کم 6 حروف کا ہونا چاہیے۔'**
+  String get resetPasswordTooShort;
+
+  /// No description provided for @resetPasswordSuccess.
+  ///
+  /// In ur, this message translates to:
+  /// **'پاس ورڈ کامیابی سے تبدیل ہو گیا۔'**
+  String get resetPasswordSuccess;
+
+  /// No description provided for @resetPasswordFailed.
+  ///
+  /// In ur, this message translates to:
+  /// **'پاس ورڈ تبدیل نہیں ہو سکا۔ دوبارہ کوشش کریں۔'**
+  String get resetPasswordFailed;
+
   /// No description provided for @homeCashTitle.
   ///
   /// In ur, this message translates to:
   /// **'آج کی وصول شدہ نقدی'**
   String get homeCashTitle;
+
+  /// No description provided for @homeBooks.
+  ///
+  /// In ur, this message translates to:
+  /// **'کھاتے'**
+  String get homeBooks;
+
+  /// No description provided for @homeDumperBook.
+  ///
+  /// In ur, this message translates to:
+  /// **'ڈمپر کھاتہ'**
+  String get homeDumperBook;
+
+  /// No description provided for @homeGeneralBook.
+  ///
+  /// In ur, this message translates to:
+  /// **'جنرل کھاتہ'**
+  String get homeGeneralBook;
+
+  /// No description provided for @homeCustomerBook.
+  ///
+  /// In ur, this message translates to:
+  /// **'کسٹمر کھاتہ'**
+  String get homeCustomerBook;
+
+  /// No description provided for @homeOperationsTitle.
+  ///
+  /// In ur, this message translates to:
+  /// **'کاروباری امور'**
+  String get homeOperationsTitle;
+
+  /// No description provided for @homeTodayTrips.
+  ///
+  /// In ur, this message translates to:
+  /// **'آج کے چکر'**
+  String get homeTodayTrips;
+
+  /// No description provided for @homeDriverCashLabel.
+  ///
+  /// In ur, this message translates to:
+  /// **'ڈرائیور کے پاس نقدی'**
+  String get homeDriverCashLabel;
+
+  /// No description provided for @homeTripsLabel.
+  ///
+  /// In ur, this message translates to:
+  /// **'چکر'**
+  String get homeTripsLabel;
+
+  /// No description provided for @homeServicesLabel.
+  ///
+  /// In ur, this message translates to:
+  /// **'خدمات'**
+  String get homeServicesLabel;
+
+  /// No description provided for @homeActiveAccounts.
+  ///
+  /// In ur, this message translates to:
+  /// **'{count} فعال کھاتے'**
+  String homeActiveAccounts(int count);
+
+  /// No description provided for @homeLoadsCount.
+  ///
+  /// In ur, this message translates to:
+  /// **'{count} لوڈ'**
+  String homeLoadsCount(int count);
+
+  /// No description provided for @homeBulkDiesel.
+  ///
+  /// In ur, this message translates to:
+  /// **'تھوک ڈیزل'**
+  String get homeBulkDiesel;
+
+  /// No description provided for @homePurchases.
+  ///
+  /// In ur, this message translates to:
+  /// **'خریداری'**
+  String get homePurchases;
+
+  /// No description provided for @homeExpenses.
+  ///
+  /// In ur, this message translates to:
+  /// **'اخراجات'**
+  String get homeExpenses;
+
+  /// No description provided for @homeRates.
+  ///
+  /// In ur, this message translates to:
+  /// **'ریٹ لسٹ'**
+  String get homeRates;
+
+  /// No description provided for @homeTodayVehicles.
+  ///
+  /// In ur, this message translates to:
+  /// **'آج کی گاڑیاں'**
+  String get homeTodayVehicles;
+
+  /// No description provided for @homeTractor.
+  ///
+  /// In ur, this message translates to:
+  /// **'ٹریکٹر'**
+  String get homeTractor;
+
+  /// No description provided for @homeLoader.
+  ///
+  /// In ur, this message translates to:
+  /// **'لوڈر'**
+  String get homeLoader;
+
+  /// No description provided for @homeAllEntries.
+  ///
+  /// In ur, this message translates to:
+  /// **'سب دیکھیں'**
+  String get homeAllEntries;
+
+  /// No description provided for @homeHideBalance.
+  ///
+  /// In ur, this message translates to:
+  /// **'چھپائیں'**
+  String get homeHideBalance;
+
+  /// No description provided for @homeShowBalance.
+  ///
+  /// In ur, this message translates to:
+  /// **'دکھائیں'**
+  String get homeShowBalance;
 
   /// No description provided for @homeOutstanding.
   ///

@@ -42,6 +42,7 @@ The following work was completed before the new kit was applied. These checkmark
 - Project summaries in the existing V2 implementation use linked deliveries and services as recorded/billed income minus linked expenses. Label this as recorded net, not cash profit, and do not include the unused `project_costs` table to avoid double counting.
 
 ## Audit
+- 2026-12-16: Followed the owner's newest bilingual login screenshot over the older Urdu-only screen-01 kit and routed Supabase password recovery to an in-app password update page.
 - 2026-12-15: Completed the source-level R1 gap audit in `docs/GAP_REPORT.md`. The existing worktree was already dirty with substantial changes; no broad safety snapshot commit was made to avoid committing unrelated work. The live Supabase schema/policies were not queried, and no database changes were made.
 - 2026-12-15: Kept only the five approved tabs inside the app shell; pushed flow screens now render without bottom navigation. Replaced the home quick action's broken `/ledger` target with the General Book route.
 - 2026-12-15: Started the new Urdu localization foundation with generated Urdu-only ARB resources and Material delegates. Login, bottom navigation, More, and logout prompt now use Urdu strings; remaining screens still require localization.

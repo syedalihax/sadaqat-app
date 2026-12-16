@@ -22,6 +22,11 @@ class HomeDashboardSummary {
     required this.todayPaymentsTotal,
     required this.customerOutstandingTotal,
     required this.cashAccounts,
+    required this.todayDumperDeliveriesCount,
+    required this.todayGeneralDeliveriesCount,
+    required this.todayGeneralServicesCount,
+    required this.activeCustomersCount,
+    required this.vehicleCounts,
   });
 
   final int todayDeliveriesCount;
@@ -30,6 +35,18 @@ class HomeDashboardSummary {
   final Decimal todayPaymentsTotal;
   final Decimal customerOutstandingTotal;
   final List<CashAccountSummary> cashAccounts;
+  final int todayDumperDeliveriesCount;
+  final int todayGeneralDeliveriesCount;
+  final int todayGeneralServicesCount;
+  final int activeCustomersCount;
+  final Map<String, int> vehicleCounts;
+
+  Decimal get driverCashBalance {
+    for (final account in cashAccounts) {
+      if (account.kind == 'driver') return account.balance;
+    }
+    return Decimal.zero;
+  }
 
   factory HomeDashboardSummary.fromJson(Map<String, dynamic> json) {
     final cashJson = json['cash_accounts'];
@@ -44,6 +61,13 @@ class HomeDashboardSummary {
             );
           }).toList()
         : <CashAccountSummary>[];
+    final vehicleCountsJson = json['vehicle_counts'];
+    final vehicleCounts = vehicleCountsJson is Map
+        ? {
+            for (final entry in vehicleCountsJson.entries)
+              entry.key.toString(): _int(entry.value),
+          }
+        : <String, int>{};
 
     return HomeDashboardSummary(
       todayDeliveriesCount: _int(json['today_deliveries_count']),
@@ -52,6 +76,11 @@ class HomeDashboardSummary {
       todayPaymentsTotal: _decimal(json['today_payments_total']),
       customerOutstandingTotal: _decimal(json['customer_outstanding_total']),
       cashAccounts: cashAccounts,
+      todayDumperDeliveriesCount: _int(json['today_dumper_deliveries_count']),
+      todayGeneralDeliveriesCount: _int(json['today_general_deliveries_count']),
+      todayGeneralServicesCount: _int(json['today_general_services_count']),
+      activeCustomersCount: _int(json['active_customers_count']),
+      vehicleCounts: vehicleCounts,
     );
   }
 
@@ -66,6 +95,8 @@ class HomeEntry {
     required this.id,
     required this.title,
     required this.subtitle,
+    required this.book,
+    required this.occurredAt,
     required this.amount,
     required this.isPayment,
   });
@@ -73,6 +104,8 @@ class HomeEntry {
   final String id;
   final String title;
   final String subtitle;
+  final String book;
+  final DateTime occurredAt;
   final Decimal amount;
   final bool isPayment;
 }

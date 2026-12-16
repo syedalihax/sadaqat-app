@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/business_dates.dart';
+import '../../../../core/widgets/app_notification.dart';
 import '../data/payment_repository.dart';
 import '../providers/payment_providers.dart';
 
@@ -82,19 +83,26 @@ class _PaymentEntryScreenState extends ConsumerState<PaymentEntryScreen> {
   Future<void> _save() async {
     final amount = Decimal.tryParse(_amount.text.trim());
     if (_customerId == null) {
-      ScaffoldMessenger.of(
+      AppNotification.show(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Customer select karein.')));
+        'Customer select karein.',
+        type: AppNotificationType.warning,
+      );
       return;
     }
     if (amount == null || amount.compareTo(Decimal.zero) <= 0) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Valid amount likhein.')));
+      AppNotification.show(
+        context,
+        'Valid amount likhein.',
+        type: AppNotificationType.warning,
+      );
       return;
     }
     if (_method == 'cash' && _cashAccountId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Cash kis ke paas hai select karein.')),
+      AppNotification.show(
+        context,
+        'Cash kis ke paas hai select karein.',
+        type: AppNotificationType.warning,
       );
       return;
     }
@@ -114,9 +122,11 @@ class _PaymentEntryScreenState extends ConsumerState<PaymentEntryScreen> {
       if (mounted) context.go('/payments/complete/$id');
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
+      AppNotification.show(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Payment save nahi hui.')));
+        'Payment save nahi hui.',
+        type: AppNotificationType.error,
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }

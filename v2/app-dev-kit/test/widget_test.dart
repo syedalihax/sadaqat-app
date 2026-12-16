@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 // ignore: deprecated_member_use
@@ -5,9 +6,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:decimal/decimal.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:sadaqat_app/features/auth/ui/login_screen.dart';
+import 'package:sadaqat_app/features/auth/ui/password_reset_screen.dart';
+import 'package:sadaqat_app/app/router.dart';
 import 'package:sadaqat_app/features/home/data/home_dashboard.dart';
+import 'package:sadaqat_app/features/home/providers/home_providers.dart';
+import 'package:sadaqat_app/features/home/ui/home_screen.dart';
 import 'package:sadaqat_app/features/customers/data/customer.dart';
 import 'package:sadaqat_app/core/utils/business_dates.dart';
 import 'package:sadaqat_app/features/reports/data/delivery_report_summary.dart';
@@ -16,6 +22,7 @@ import 'package:sadaqat_app/features/deliveries/data/business_book_repository.da
 import 'package:sadaqat_app/features/settings/ui/yard_settings_screen.dart';
 import 'package:sadaqat_app/features/backup/data/csv_backup_file.dart';
 import 'package:sadaqat_app/features/cash/data/cash_repository.dart';
+import 'package:sadaqat_app/core/widgets/app_notification.dart';
 import 'package:sadaqat_app/l10n/generated/app_localizations.dart';
 import 'package:sadaqat_app/core/utils/formatters.dart';
 
@@ -29,20 +36,187 @@ Widget _localizedApp(Widget child) => ProviderScope(
 );
 
 void main() {
+  testWidgets('App notifications use the custom top popup', (
+    WidgetTester tester,
+  ) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (contextFromPage) {
+            context = contextFromPage;
+            return const Scaffold(body: Center(child: Text('Page content')));
+          },
+        ),
+      ),
+    );
+
+    AppNotification.show(
+      context,
+      'Saved successfully.',
+      type: AppNotificationType.success,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 250));
+
+    final popup = find.byKey(const ValueKey('appNotification'));
+    expect(popup, findsOneWidget);
+    expect(find.text('Saved successfully.'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+    expect(tester.getTopLeft(popup).dy, lessThan(100));
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump();
+    expect(popup, findsNothing);
+  });
+
   testWidgets('Login screen renders', (WidgetTester tester) async {
     await tester.pumpWidget(_localizedApp(const LoginScreen()));
 
-    expect(find.text('لاگ ان کریں'), findsOneWidget);
-    expect(find.text('لاگ ان'), findsOneWidget);
+    expect(find.text('Welcome (خوش آمدید)'), findsOneWidget);
+    expect(find.text('Sadaqat Suppliers'), findsOneWidget);
+    expect(find.text('Version 2.0'), findsOneWidget);
+    expect(find.text('Login (لاگ ان)'), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('گوگل لاگ ان ابھی ترتیب نہیں دیا گیا۔'), findsNothing);
+  });
+
+  testWidgets('Google sign-in reports missing client configuration', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(_localizedApp(const LoginScreen()));
+
+    await tester.tap(find.text('Continue with Google'));
+    await tester.pump();
+
+    expect(find.text('گوگل لاگ ان ابھی ترتیب نہیں دیا گیا۔'), findsOneWidget);
+  });
+
+  testWidgets('Login matches the reference phone dimensions', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(357, 816);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(_localizedApp(const LoginScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.textContaining('All Rights Reserved.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Login requires email and password', (WidgetTester tester) async {
     await tester.pumpWidget(_localizedApp(const LoginScreen()));
 
-    await tester.tap(find.text('لاگ ان'));
+    await tester.tap(find.text('Login (لاگ ان)'));
     await tester.pump();
 
     expect(find.text('ای میل اور پاس ورڈ درج کریں۔'), findsOneWidget);
+  });
+
+  testWidgets('Password reset rejects mismatched passwords', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(_localizedApp(const PasswordResetScreen()));
+
+    await tester.enterText(find.byType(TextField).first, 'secret1');
+    await tester.enterText(find.byType(TextField).last, 'secret2');
+    await tester.tap(find.text('Update Password (پاس ورڈ محفوظ کریں)'));
+    await tester.pump();
+
+    expect(find.text('دونوں پاس ورڈ ایک جیسے نہیں ہیں۔'), findsOneWidget);
+  });
+
+  test(
+    'Auth refresh tracks password recovery until the password is updated',
+    () async {
+      final events = StreamController<AuthState>.broadcast();
+      final notifier = AuthRefreshNotifier(events.stream);
+
+      events.add(const AuthState(AuthChangeEvent.passwordRecovery, null));
+      await Future<void>.delayed(Duration.zero);
+      expect(notifier.isPasswordRecovery, isTrue);
+
+      events.add(const AuthState(AuthChangeEvent.userUpdated, null));
+      await Future<void>.delayed(Duration.zero);
+      expect(notifier.isPasswordRecovery, isFalse);
+
+      notifier.dispose();
+      await events.close();
+    },
+  );
+
+  testWidgets('Home follows the requested dashboard without owner cash', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(340, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final summary = HomeDashboardSummary.fromJson({
+      'today_deliveries_count': 11,
+      'today_deliveries_total': '180000',
+      'today_payments_count': 6,
+      'today_payments_total': '92500',
+      'customer_outstanding_total': '540000',
+      'cash_accounts': [
+        {
+          'id': 'owner',
+          'name': 'Business/Owner',
+          'kind': 'business',
+          'balance': '990000',
+        },
+        {
+          'id': 'driver',
+          'name': 'Driver Syed Ahmed',
+          'kind': 'driver',
+          'balance': '24200',
+        },
+      ],
+      'today_dumper_deliveries_count': 4,
+      'today_general_deliveries_count': 7,
+      'today_general_services_count': 2,
+      'active_customers_count': 18,
+      'vehicle_counts': {'dumper': 4, 'tractor': 7, 'loader': 2},
+    });
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          homeDashboardProvider.overrideWith((ref) async => summary),
+          homeEntriesProvider.overrideWith((ref) async => <HomeEntry>[]),
+          homeDisplayNameProvider.overrideWith((ref) async => 'سید علی'),
+        ],
+        child: MaterialApp(
+          locale: const Locale('ur'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const Directionality(
+            textDirection: TextDirection.rtl,
+            child: HomeScreen(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('کھاتے'), findsOneWidget);
+    expect(find.text('ڈمپر کھاتہ'), findsOneWidget);
+    expect(find.text('جنرل کھاتہ'), findsOneWidget);
+    expect(find.text('کسٹمر کھاتہ'), findsOneWidget);
+    expect(find.text('مالک کیش'), findsNothing);
+    expect(find.text('روپے 9,90,000'), findsNothing);
+    expect(find.text('روپے 24,200'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('چھپائیں'));
+    await tester.pump();
+    expect(find.text('روپے ••••••'), findsOneWidget);
   });
 
   test('Home dashboard parser preserves decimal values', () {
@@ -54,17 +228,28 @@ void main() {
       'customer_outstanding_total': '9542.25',
       'cash_accounts': [
         {
-          'id': 'business-id',
-          'name': 'Business/Owner',
-          'kind': 'business',
+          'id': 'driver-id',
+          'name': 'Driver Syed Ahmed',
+          'kind': 'driver',
           'balance': '1000.00',
         },
       ],
+      'today_dumper_deliveries_count': 1,
+      'today_general_deliveries_count': 1,
+      'today_general_services_count': 2,
+      'active_customers_count': 3,
+      'vehicle_counts': {'dumper': 1, 'tractor': 2, 'loader': 3},
     });
 
     expect(summary.todayDeliveriesCount, 2);
     expect(summary.todayDeliveriesTotal, Decimal.parse('12500.50'));
     expect(summary.cashAccounts.single.balance, Decimal.parse('1000.00'));
+    expect(summary.driverCashBalance, Decimal.parse('1000.00'));
+    expect(summary.todayDumperDeliveriesCount, 1);
+    expect(summary.todayGeneralDeliveriesCount, 1);
+    expect(summary.todayGeneralServicesCount, 2);
+    expect(summary.activeCustomersCount, 3);
+    expect(summary.vehicleCounts['loader'], 3);
   });
 
   test('Customer summary parser preserves account balances', () {

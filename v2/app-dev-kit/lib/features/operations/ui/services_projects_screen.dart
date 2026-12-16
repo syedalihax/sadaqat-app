@@ -8,6 +8,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/business_dates.dart';
+import '../../../../core/widgets/app_notification.dart';
 
 const _serviceCategories = [
   'Kachra pickup',
@@ -160,8 +161,10 @@ class _ServicesProjectsScreenState extends State<ServicesProjectsScreen>
   Future<void> _saveService() async {
     final total = Decimal.tryParse(_total.text.trim());
     if (total == null || total.compareTo(Decimal.zero) < 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter a valid service total.')),
+      AppNotification.show(
+        context,
+        'Enter a valid service total.',
+        type: AppNotificationType.warning,
       );
       return;
     }
@@ -180,14 +183,19 @@ class _ServicesProjectsScreenState extends State<ServicesProjectsScreen>
       _total.clear();
       _notes.clear();
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Service saved.')));
+      AppNotification.show(
+        context,
+        'Service saved.',
+        type: AppNotificationType.success,
+      );
       await _load();
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
+      AppNotification.show(
         context,
-      ).showSnackBar(SnackBar(content: Text('Service save nahi hui: $error')));
+        'Service save nahi hui: $error',
+        type: AppNotificationType.error,
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -196,9 +204,11 @@ class _ServicesProjectsScreenState extends State<ServicesProjectsScreen>
   Future<void> _saveProject() async {
     final name = _projectName.text.trim();
     if (name.isEmpty) {
-      ScaffoldMessenger.of(
+      AppNotification.show(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Project name required.')));
+        'Project name required.',
+        type: AppNotificationType.warning,
+      );
       return;
     }
     setState(() => _saving = true);
@@ -214,14 +224,19 @@ class _ServicesProjectsScreenState extends State<ServicesProjectsScreen>
       _projectName.clear();
       _projectNotes.clear();
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Project saved.')));
+      AppNotification.show(
+        context,
+        'Project saved.',
+        type: AppNotificationType.success,
+      );
       await _load();
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
+      AppNotification.show(
         context,
-      ).showSnackBar(SnackBar(content: Text('Project save nahi hua: $error')));
+        'Project save nahi hua: $error',
+        type: AppNotificationType.error,
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }

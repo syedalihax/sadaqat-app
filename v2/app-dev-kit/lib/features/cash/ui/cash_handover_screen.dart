@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_notification.dart';
 import '../data/cash_repository.dart';
 
 final cashRepositoryProvider = Provider<CashRepository>(
@@ -71,10 +72,10 @@ class _CashHandoverScreenState extends ConsumerState<CashHandoverScreen> {
         amount == null ||
         amount.compareTo(Decimal.zero) <= 0 ||
         _fromId == _toId) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Valid source, destination, and amount required.'),
-        ),
+      AppNotification.show(
+        context,
+        'Valid source, destination, and amount required.',
+        type: AppNotificationType.warning,
       );
       return;
     }
@@ -96,8 +97,10 @@ class _CashHandoverScreenState extends ConsumerState<CashHandoverScreen> {
       await _load();
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Cash handover save nahi hua: $error')),
+      AppNotification.show(
+        context,
+        'Cash handover save nahi hua: $error',
+        type: AppNotificationType.error,
       );
     } finally {
       if (mounted) setState(() => _saving = false);

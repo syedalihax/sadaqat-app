@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_notification.dart';
 import '../data/payment_repository.dart';
 
 class PaymentCompleteScreen extends StatefulWidget {
@@ -75,9 +76,11 @@ class _PaymentCompleteScreenState extends State<PaymentCompleteScreen> {
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
+      AppNotification.show(
         context,
-      ).showSnackBar(SnackBar(content: Text('Receipt share nahi hui: $error')));
+        'Receipt share nahi hui: $error',
+        type: AppNotificationType.error,
+      );
     }
   }
 

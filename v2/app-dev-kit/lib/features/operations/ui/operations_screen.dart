@@ -5,9 +5,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_notification.dart';
 
 class OperationsScreen extends StatefulWidget {
-  const OperationsScreen({super.key});
+  const OperationsScreen({super.key, this.initialTabIndex = 0})
+    : assert(initialTabIndex >= 0 && initialTabIndex < 3);
+
+  final int initialTabIndex;
 
   @override
   State<OperationsScreen> createState() => _OperationsScreenState();
@@ -15,7 +19,7 @@ class OperationsScreen extends StatefulWidget {
 
 class _OperationsScreenState extends State<OperationsScreen>
     with SingleTickerProviderStateMixin {
-  late final TabController _tabs = TabController(length: 3, vsync: this);
+  late final TabController _tabs;
   final _supplier = TextEditingController();
   final _material = TextEditingController();
   final _quantity = TextEditingController();
@@ -37,6 +41,11 @@ class _OperationsScreenState extends State<OperationsScreen>
   @override
   void initState() {
     super.initState();
+    _tabs = TabController(
+      length: 3,
+      initialIndex: widget.initialTabIndex,
+      vsync: this,
+    );
     _loadAccounts();
   }
 
@@ -100,7 +109,10 @@ class _OperationsScreenState extends State<OperationsScreen>
   Future<void> _savePurchase() async {
     final total = num.tryParse(_purchaseTotal.text.trim());
     if (total == null || total <= 0) {
-      _showMessage('Enter a valid purchase total.');
+      _showMessage(
+        'Enter a valid purchase total.',
+        type: AppNotificationType.warning,
+      );
       return;
     }
     await _save('record_purchase', {
@@ -127,7 +139,10 @@ class _OperationsScreenState extends State<OperationsScreen>
         rate <= 0 ||
         total == null ||
         total <= 0) {
-      _showMessage('Enter valid litres, rate, and total.');
+      _showMessage(
+        'Enter valid litres, rate, and total.',
+        type: AppNotificationType.warning,
+      );
       return;
     }
     await _save('record_diesel', {
@@ -146,7 +161,10 @@ class _OperationsScreenState extends State<OperationsScreen>
   Future<void> _saveExpense() async {
     final amount = num.tryParse(_expenseAmount.text.trim());
     if (amount == null || amount <= 0) {
-      _showMessage('Enter a valid expense amount.');
+      _showMessage(
+        'Enter a valid expense amount.',
+        type: AppNotificationType.warning,
+      );
       return;
     }
     final params = {
@@ -174,15 +192,21 @@ class _OperationsScreenState extends State<OperationsScreen>
   ) async {
     try {
       await Supabase.instance.client.rpc(function, params: params);
-      if (mounted) _showMessage(successMessage);
+      if (mounted) {
+        _showMessage(successMessage, type: AppNotificationType.success);
+      }
     } catch (error) {
-      if (mounted) _showMessage('Save nahi hua: $error');
+      if (mounted) {
+        _showMessage('Save nahi hua: $error', type: AppNotificationType.error);
+      }
     }
   }
 
-  void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+  void _showMessage(
+    String message, {
+    AppNotificationType type = AppNotificationType.info,
+  }) {
+    AppNotification.show(context, message, type: type);
   }
 
   Widget _cashAccountField() => DropdownButtonFormField<String>(

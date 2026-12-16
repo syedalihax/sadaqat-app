@@ -65,23 +65,79 @@ class HomeScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                _OutstandingCard(
-                  title: strings.homeOutstanding,
-                  amount: data.customerOutstandingTotal,
+                _SectionTitle(title: strings.homeBooks),
+                const SizedBox(height: 10),
+                _DumperBookCard(
+                  trips: data.todayDumperDeliveriesCount,
+                  driverCash: data.driverCashBalance,
+                  onTap: () => context.go('/dumper'),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _BookSummaryCard(
+                        title: strings.homeGeneralBook,
+                        subtitle:
+                            '${data.todayGeneralDeliveriesCount} ${strings.homeTripsLabel} · '
+                            '${data.todayGeneralServicesCount} ${strings.homeServicesLabel}',
+                        icon: Icons.menu_book_outlined,
+                        background: AppColors.charcoal,
+                        foreground: Colors.white,
+                        iconBackground: AppColors.surfaceCard,
+                        iconForeground: AppColors.charcoal,
+                        onTap: () => context.go('/general'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _BookSummaryCard(
+                        title: strings.homeCustomerBook,
+                        subtitle: strings.homeActiveAccounts(
+                          data.activeCustomersCount,
+                        ),
+                        icon: Icons.contact_page_outlined,
+                        background: AppColors.amberClay,
+                        foreground: AppColors.ink,
+                        iconBackground: AppColors.charcoal,
+                        iconForeground: Colors.white,
+                        subtitleColor: AppColors.amberDark,
+                        onTap: () => context.go('/customers'),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
-                _SectionTitle(title: strings.homeCashCustody),
-                const SizedBox(height: 8),
-                _CashGrid(
-                  accounts: data.cashAccounts,
-                  emptyText: strings.homeNoCashAccounts,
-                ),
-                const SizedBox(height: 16),
-                _SectionTitle(title: strings.homeQuickActions),
-                const SizedBox(height: 8),
+                _SectionTitle(title: strings.homeOperationsTitle),
+                const SizedBox(height: 10),
                 _QuickActionsGrid(strings: strings),
                 const SizedBox(height: 16),
-                _SectionTitle(title: strings.homeTodayEntries),
+                _SectionTitle(title: strings.homeTodayVehicles),
+                const SizedBox(height: 10),
+                _VehicleCountsRow(
+                  dumperCount: data.vehicleCounts['dumper'] ?? 0,
+                  tractorCount: data.vehicleCounts['tractor'] ?? 0,
+                  loaderCount: data.vehicleCounts['loader'] ?? 0,
+                  strings: strings,
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _SectionTitle(title: strings.homeTodayEntries),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        strings.homeAllEntries,
+                        style: const TextStyle(
+                          color: AppColors.tealBrand,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 8),
                 entries.when(
                   loading: () => const Padding(
@@ -92,14 +148,7 @@ class HomeScreen extends ConsumerWidget {
                       _EmptyCard(text: strings.homeEntriesLoadFailed),
                   data: (items) => items.isEmpty
                       ? _EmptyCard(text: strings.homeNoEntries)
-                      : Column(
-                          children: [
-                            for (final entry in items) ...[
-                              _EntryTile(entry: entry, strings: strings),
-                              const SizedBox(height: 8),
-                            ],
-                          ],
-                        ),
+                      : _EntriesCard(entries: items, strings: strings),
                 ),
               ],
             ),
@@ -165,7 +214,7 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _HeroCard extends StatelessWidget {
+class _HeroCard extends StatefulWidget {
   const _HeroCard({
     required this.title,
     required this.amount,
@@ -179,7 +228,15 @@ class _HeroCard extends StatelessWidget {
   final String deliveryLabel;
 
   @override
+  State<_HeroCard> createState() => _HeroCardState();
+}
+
+class _HeroCardState extends State<_HeroCard> {
+  bool _hideBalance = false;
+
+  @override
   Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -197,17 +254,62 @@ class _HeroCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  widget.title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Material(
+                color: const Color(0x33000000),
+                borderRadius: BorderRadius.circular(20),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: () => setState(() => _hideBalance = !_hideBalance),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          _hideBalance
+                              ? Icons.visibility_off_outlined
+                              : Icons.visibility_outlined,
+                          size: 15,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          _hideBalance
+                              ? strings.homeShowBalance
+                              : strings.homeHideBalance,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
           Text(
-            formatMoney(amount),
+            _hideBalance ? 'روپے ••••••' : formatMoney(widget.amount),
             style: const TextStyle(
               color: Colors.white,
               fontSize: 36,
@@ -221,14 +323,14 @@ class _HeroCard extends StatelessWidget {
               Expanded(
                 child: _HeroMini(
                   icon: Icons.payments_outlined,
-                  text: countLabel,
+                  text: widget.countLabel,
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: _HeroMini(
                   icon: Icons.local_shipping_outlined,
-                  text: deliveryLabel,
+                  text: widget.deliveryLabel,
                 ),
               ),
             ],
@@ -248,7 +350,7 @@ class _HeroMini extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 44,
+      height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
         color: const Color(0x33000000),
@@ -277,51 +379,235 @@ class _HeroMini extends StatelessWidget {
   }
 }
 
-class _OutstandingCard extends StatelessWidget {
-  const _OutstandingCard({required this.title, required this.amount});
+class _DumperBookCard extends StatelessWidget {
+  const _DumperBookCard({
+    required this.trips,
+    required this.driverCash,
+    required this.onTap,
+  });
+
+  final int trips;
+  final Decimal driverCash;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppLocalizations.of(context);
+    return Material(
+      color: AppColors.terracotta,
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceCard,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(
+                      Icons.local_shipping_outlined,
+                      color: AppColors.terracotta,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      strings.homeDumperBook,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: const BoxDecoration(
+                      color: Color(0x33000000),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Icon(
+                        Icons.arrow_back,
+                        size: 17,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _DumperStat(
+                      title: strings.homeTodayTrips,
+                      value: strings.homeLoadsCount(trips),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _DumperStat(
+                      title: strings.homeDriverCashLabel,
+                      value: formatMoney(driverCash),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _DumperStat extends StatelessWidget {
+  const _DumperStat({required this.title, required this.value});
 
   final String title;
-  final Decimal amount;
+  final String value;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 92,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      constraints: const BoxConstraints(minHeight: 66),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
-        color: AppColors.terracotta,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x57B53B1A),
-            blurRadius: 28,
-            offset: Offset(0, 14),
-            spreadRadius: -8,
-          ),
-        ],
+        color: const Color(0x33000000),
+        borderRadius: BorderRadius.circular(16),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Expanded(
-            child: Text(
-              title,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13,
-                height: 1.25,
-                fontWeight: FontWeight.w700,
-              ),
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Color(0xD9FFFFFF),
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
             ),
           ),
+          const SizedBox(height: 2),
           Text(
-            formatMoney(amount),
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 26,
+              fontSize: 15,
               fontWeight: FontWeight.w800,
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _BookSummaryCard extends StatelessWidget {
+  const _BookSummaryCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.background,
+    required this.foreground,
+    required this.iconBackground,
+    required this.iconForeground,
+    required this.onTap,
+    this.subtitleColor,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color background;
+  final Color foreground;
+  final Color iconBackground;
+  final Color iconForeground;
+  final Color? subtitleColor;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: background,
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(24),
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 124),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x1F1F2329),
+                blurRadius: 20,
+                offset: Offset(0, 8),
+                spreadRadius: -8,
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: iconBackground,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(icon, size: 21, color: iconForeground),
+                  ),
+                  Icon(Icons.chevron_left, size: 19, color: foreground),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: foreground,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: subtitleColor ?? foreground.withValues(alpha: 0.85),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -341,62 +627,108 @@ class _SectionTitle extends StatelessWidget {
   }
 }
 
-class _CashGrid extends StatelessWidget {
-  const _CashGrid({required this.accounts, required this.emptyText});
+class _VehicleCountsRow extends StatelessWidget {
+  const _VehicleCountsRow({
+    required this.dumperCount,
+    required this.tractorCount,
+    required this.loaderCount,
+    required this.strings,
+  });
 
-  final List<CashAccountSummary> accounts;
-  final String emptyText;
+  final int dumperCount;
+  final int tractorCount;
+  final int loaderCount;
+  final AppLocalizations strings;
 
   @override
   Widget build(BuildContext context) {
-    if (accounts.isEmpty) {
-      return _EmptyCard(text: emptyText);
-    }
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 10,
-      crossAxisSpacing: 10,
-      childAspectRatio: 1.5,
+    return Row(
       children: [
-        for (final account in accounts)
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: account.kind == 'driver'
-                  ? AppColors.terracotta
-                  : AppColors.charcoal,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  account.kind == 'driver'
-                      ? AppLocalizations.of(context).homeDriverCash
-                      : AppLocalizations.of(context).homeOwnerCash,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                Text(
-                  formatMoney(account.balance),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
+        Expanded(
+          child: _VehicleCountCard(
+            label: strings.navDumper,
+            count: dumperCount,
+            icon: Icons.local_shipping_outlined,
+            color: AppColors.terracotta,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _VehicleCountCard(
+            label: strings.homeTractor,
+            count: tractorCount,
+            icon: Icons.agriculture,
+            color: AppColors.tealBrand,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: _VehicleCountCard(
+            label: strings.homeLoader,
+            count: loaderCount,
+            icon: Icons.precision_manufacturing_outlined,
+            color: AppColors.amberDark,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _VehicleCountCard extends StatelessWidget {
+  const _VehicleCountCard({
+    required this.label,
+    required this.count,
+    required this.icon,
+    required this.color,
+  });
+
+  final String label;
+  final int count;
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceCard,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1F1F2329),
+            blurRadius: 18,
+            offset: Offset(0, 7),
+            spreadRadius: -8,
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Icon(icon, size: 20, color: color),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.ink,
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
             ),
           ),
-      ],
+          const SizedBox(height: 2),
+          Text(
+            count.toString(),
+            style: TextStyle(
+              color: color,
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -409,10 +741,34 @@ class _QuickActionsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final actions = [
-      (strings.navCustomers, Icons.people_outline, '/customers'),
-      (strings.navGeneral, Icons.menu_book_outlined, '/general'),
-      (strings.navDumper, Icons.local_shipping_outlined, '/dumper'),
-      (strings.navMore, Icons.grid_view_outlined, '/more'),
+      (
+        strings.homeBulkDiesel,
+        Icons.local_gas_station,
+        '/operations?tab=1',
+        AppColors.terracottaClay,
+        AppColors.terracotta,
+      ),
+      (
+        strings.homePurchases,
+        Icons.inventory_2_outlined,
+        '/operations?tab=0',
+        AppColors.amberClay,
+        AppColors.amberDark,
+      ),
+      (
+        strings.homeExpenses,
+        Icons.build_outlined,
+        '/operations?tab=2',
+        AppColors.tealClay,
+        AppColors.tealBrand,
+      ),
+      (
+        strings.homeRates,
+        Icons.sell_outlined,
+        '/deliveries/rates',
+        AppColors.surfaceSoft,
+        AppColors.charcoal,
+      ),
     ];
     return GridView.count(
       crossAxisCount: 2,
@@ -424,22 +780,35 @@ class _QuickActionsGrid extends StatelessWidget {
       children: [
         for (final action in actions)
           Material(
-            color: AppColors.surfaceCard,
+            color: action.$4,
             borderRadius: BorderRadius.circular(16),
             child: InkWell(
               borderRadius: BorderRadius.circular(16),
-              onTap: () => context.go(action.$3),
+              onTap: () => context.push(action.$3),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 child: Row(
                   children: [
-                    Icon(action.$2, color: AppColors.tealBrand),
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: action.$5,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(action.$2, size: 20, color: Colors.white),
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         action.$1,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 13,
+                          fontSize: 12,
                           fontWeight: FontWeight.w800,
                           color: AppColors.ink,
                         ),
@@ -455,6 +824,46 @@ class _QuickActionsGrid extends StatelessWidget {
   }
 }
 
+class _EntriesCard extends StatelessWidget {
+  const _EntriesCard({required this.entries, required this.strings});
+
+  final List<HomeEntry> entries;
+  final AppLocalizations strings;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceCard,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1F1F2329),
+            blurRadius: 22,
+            offset: Offset(0, 9),
+            spreadRadius: -8,
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          for (var index = 0; index < entries.length; index++) ...[
+            _EntryTile(entry: entries[index], strings: strings),
+            if (index < entries.length - 1)
+              const Divider(
+                height: 1,
+                indent: 12,
+                endIndent: 12,
+                color: AppColors.surface,
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _EntryTile extends StatelessWidget {
   const _EntryTile({required this.entry, required this.strings});
 
@@ -463,39 +872,40 @@ class _EntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceCard,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x1A1F2329),
-            blurRadius: 16,
-            offset: Offset(0, 6),
-            spreadRadius: -8,
-          ),
-        ],
-      ),
+    final title = entry.isPayment
+        ? entry.title.isEmpty
+              ? strings.homePaymentReceived
+              : '${entry.title} · ${strings.homePaymentReceived}'
+        : [
+            if (entry.title.isNotEmpty) entry.title,
+            if (entry.subtitle.isNotEmpty) entry.subtitle,
+          ].join(' · ');
+    final subtitle = entry.isPayment
+        ? formatUrduTime(entry.occurredAt)
+        : '${entry.book == 'dumper' ? strings.homeDumperBook : strings.homeGeneralBook}'
+              ' · ${formatUrduTime(entry.occurredAt)}';
+    final iconColor = entry.isPayment
+        ? AppColors.tealBrand
+        : entry.book == 'dumper'
+        ? AppColors.terracotta
+        : AppColors.amberDark;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: entry.isPayment
-                  ? AppColors.tealClay
-                  : AppColors.terracottaClay,
-              shape: BoxShape.circle,
-            ),
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(color: iconColor, shape: BoxShape.circle),
             child: Icon(
               entry.isPayment
                   ? Icons.payments_outlined
-                  : Icons.local_shipping_outlined,
-              size: 20,
-              color: entry.isPayment
-                  ? AppColors.tealBrand
-                  : AppColors.terracotta,
+                  : entry.book == 'dumper'
+                  ? Icons.local_shipping_outlined
+                  : Icons.agriculture,
+              size: 19,
+              color: Colors.white,
             ),
           ),
           const SizedBox(width: 10),
@@ -504,39 +914,36 @@ class _EntryTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  entry.title == 'Delivery'
-                      ? strings.homeDeliveryFallback
-                      : entry.title,
+                  title.isEmpty ? strings.homeDeliveryFallback : title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 12,
                     fontWeight: FontWeight.w800,
                     color: AppColors.ink,
                   ),
                 ),
                 Text(
-                  entry.isPayment
-                      ? strings.homePaymentReceived
-                      : entry.subtitle,
+                  subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 11,
+                    fontSize: 10,
                     color: AppColors.inkMuted,
                   ),
                 ),
               ],
             ),
           ),
+          const SizedBox(width: 8),
           Text(
-            '${entry.isPayment ? '+' : '-'} ${formatMoney(entry.amount)}',
+            '${entry.isPayment ? '+ ' : ''}${formatMoney(entry.amount)}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 11,
               fontWeight: FontWeight.w800,
-              color: entry.isPayment
-                  ? AppColors.tealBrand
-                  : AppColors.terracotta,
+              color: entry.isPayment ? AppColors.tealBrand : AppColors.ink,
             ),
           ),
         ],

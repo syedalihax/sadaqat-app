@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_notification.dart';
 import '../providers/customer_providers.dart';
 
 class CustomerFormScreen extends ConsumerStatefulWidget {
@@ -73,9 +74,11 @@ class _CustomerFormScreenState extends ConsumerState<CustomerFormScreen> {
       if (mounted) context.pop();
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
+      AppNotification.show(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Customer save nahi hua.')));
+        'Customer save nahi hua.',
+        type: AppNotificationType.error,
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }

@@ -15,6 +15,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/business_dates.dart';
+import '../../../../core/widgets/app_notification.dart';
 import '../../backup/data/csv_backup_file.dart';
 import '../data/delivery_report_summary.dart';
 
@@ -187,8 +188,10 @@ class _ReportsScreenState extends State<ReportsScreen> {
       );
     } on PlatformException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not share report CSV: ${error.message}')),
+      AppNotification.show(
+        context,
+        'Could not share report CSV: ${error.message}',
+        type: AppNotificationType.error,
       );
     }
   }

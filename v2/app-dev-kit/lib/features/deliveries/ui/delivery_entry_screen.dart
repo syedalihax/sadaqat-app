@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/business_dates.dart';
+import '../../../../core/widgets/app_notification.dart';
 import '../data/delivery_repository.dart';
 import '../providers/delivery_providers.dart';
 
@@ -44,8 +45,10 @@ class _DeliveryEntryScreenState extends ConsumerState<DeliveryEntryScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     if (_customerId == null || _itemId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Customer aur item zaroori hain.')),
+      AppNotification.show(
+        context,
+        'Customer aur item zaroori hain.',
+        type: AppNotificationType.warning,
       );
       return;
     }
@@ -75,9 +78,11 @@ class _DeliveryEntryScreenState extends ConsumerState<DeliveryEntryScreen> {
       if (mounted) context.pop();
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
+      AppNotification.show(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Delivery save nahi hui.')));
+        'Delivery save nahi hui.',
+        type: AppNotificationType.error,
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }

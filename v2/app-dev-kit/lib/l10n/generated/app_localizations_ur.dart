@@ -67,35 +67,66 @@ class AppLocalizationsUr extends AppLocalizations {
   String get menuBackup => 'CSV بیک اپ';
 
   @override
-  String get loginTitle => 'لاگ ان کریں';
+  String get loginTitle => 'Welcome (خوش آمدید)';
 
   @override
   String get loginSubtitle => 'صرف مجاز کاروباری اراکین کے لیے';
 
   @override
-  String get loginEmailLabel => 'ای میل ایڈریس';
+  String get loginBrandEnglish => 'Sadaqat Suppliers';
 
   @override
-  String get loginPasswordLabel => 'پاس ورڈ';
+  String get loginBrandUrdu => 'صداقت میٹیریل سپلائرز';
 
   @override
-  String get loginPasswordHint => 'اپنا پاس ورڈ درج کریں';
+  String get loginDescriptionEnglish =>
+      'Daily Khata, Dumper Trips, Customer Billing & Cash Custody';
 
   @override
-  String get loginForgotPassword => 'پاس ورڈ بھول گئے؟';
+  String get loginDescriptionUrdu =>
+      'روزانہ کھاتہ، ڈمپر ٹرپس، کسٹمر بلنگ اور کیش تحویل';
 
   @override
-  String get loginButton => 'لاگ ان';
+  String get loginEmailLabel => 'Email Address (ای میل ایڈریس)';
 
   @override
-  String get loginDivider => 'یا';
+  String get loginPasswordLabel => 'Password';
 
   @override
-  String get loginGoogle => 'گوگل کے ساتھ جاری رکھیں';
+  String get loginPasswordHint => 'Password (پاس ورڈ درج کریں)';
+
+  @override
+  String get loginForgotPassword => 'Forgot Password? (پاس ورڈ بھول گئے؟)';
+
+  @override
+  String get loginButton => 'Login (لاگ ان)';
+
+  @override
+  String get loginDivider => 'OR (یا)';
+
+  @override
+  String get loginGoogle => 'Continue with Google';
+
+  @override
+  String get loginGoogleNotConfigured => 'گوگل لاگ ان ابھی ترتیب نہیں دیا گیا۔';
+
+  @override
+  String get loginGoogleFailed =>
+      'گوگل کے ذریعے لاگ ان نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
 
   @override
   String get loginAccessNote =>
-      'عوامی سائن اپ بند ہے۔ اپنا اکاؤنٹ شامل کروانے کے لیے مالک سے رابطہ کریں۔';
+      'Private Business App? Contact Owner\nنئے اکاؤنٹ کے لیے مالک سے رابطہ کریں';
+
+  @override
+  String get loginPrivacyPolicy => 'Privacy Policy (پرائیویسی پالیسی)';
+
+  @override
+  String get loginCopyright =>
+      'Copyright © Sadaqat Material Suppliers 2026. All Rights Reserved.';
+
+  @override
+  String get loginVersion => 'Version 2.0';
 
   @override
   String get loginMissingCredentials => 'ای میل اور پاس ورڈ درج کریں۔';
@@ -114,7 +145,104 @@ class AppLocalizationsUr extends AppLocalizations {
   String get loginResetFailed => 'پاس ورڈ ری سیٹ ای میل نہیں بھیجی جا سکی۔';
 
   @override
+  String get resetPasswordTitle => 'Reset Password (پاس ورڈ تبدیل کریں)';
+
+  @override
+  String get resetPasswordSubtitle =>
+      'اپنے اکاؤنٹ کے لیے نیا پاس ورڈ درج کریں۔';
+
+  @override
+  String get resetPasswordNewPasswordHint => 'New Password (نیا پاس ورڈ)';
+
+  @override
+  String get resetPasswordConfirmPasswordHint =>
+      'Confirm Password (پاس ورڈ دوبارہ درج کریں)';
+
+  @override
+  String get resetPasswordUpdate => 'Update Password (پاس ورڈ محفوظ کریں)';
+
+  @override
+  String get resetPasswordMismatch => 'دونوں پاس ورڈ ایک جیسے نہیں ہیں۔';
+
+  @override
+  String get resetPasswordTooShort => 'پاس ورڈ کم از کم 6 حروف کا ہونا چاہیے۔';
+
+  @override
+  String get resetPasswordSuccess => 'پاس ورڈ کامیابی سے تبدیل ہو گیا۔';
+
+  @override
+  String get resetPasswordFailed =>
+      'پاس ورڈ تبدیل نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
+
+  @override
   String get homeCashTitle => 'آج کی وصول شدہ نقدی';
+
+  @override
+  String get homeBooks => 'کھاتے';
+
+  @override
+  String get homeDumperBook => 'ڈمپر کھاتہ';
+
+  @override
+  String get homeGeneralBook => 'جنرل کھاتہ';
+
+  @override
+  String get homeCustomerBook => 'کسٹمر کھاتہ';
+
+  @override
+  String get homeOperationsTitle => 'کاروباری امور';
+
+  @override
+  String get homeTodayTrips => 'آج کے چکر';
+
+  @override
+  String get homeDriverCashLabel => 'ڈرائیور کے پاس نقدی';
+
+  @override
+  String get homeTripsLabel => 'چکر';
+
+  @override
+  String get homeServicesLabel => 'خدمات';
+
+  @override
+  String homeActiveAccounts(int count) {
+    return '$count فعال کھاتے';
+  }
+
+  @override
+  String homeLoadsCount(int count) {
+    return '$count لوڈ';
+  }
+
+  @override
+  String get homeBulkDiesel => 'تھوک ڈیزل';
+
+  @override
+  String get homePurchases => 'خریداری';
+
+  @override
+  String get homeExpenses => 'اخراجات';
+
+  @override
+  String get homeRates => 'ریٹ لسٹ';
+
+  @override
+  String get homeTodayVehicles => 'آج کی گاڑیاں';
+
+  @override
+  String get homeTractor => 'ٹریکٹر';
+
+  @override
+  String get homeLoader => 'لوڈر';
+
+  @override
+  String get homeAllEntries => 'سب دیکھیں';
+
+  @override
+  String get homeHideBalance => 'چھپائیں';
+
+  @override
+  String get homeShowBalance => 'دکھائیں';
 
   @override
   String get homeOutstanding => 'کسٹمر کی بقایا رقم';
