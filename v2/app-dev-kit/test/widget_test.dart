@@ -74,17 +74,26 @@ void main() {
   testWidgets('Login screen renders', (WidgetTester tester) async {
     await tester.pumpWidget(_localizedApp(const LoginScreen()));
 
-    expect(find.text('Welcome (خوش آمدید)'), findsOneWidget);
+    expect(find.text('Welcome'), findsOneWidget);
     expect(find.text('Sadaqat Suppliers'), findsOneWidget);
+    expect(find.text('صداقت میٹریل سپلائرز'), findsOneWidget);
     expect(find.text('Version 2.0'), findsOneWidget);
-    expect(find.text('Login (لاگ ان)'), findsOneWidget);
+    expect(find.text('Forgot Password?'), findsOneWidget);
+    expect(find.text('پاس ورڈ یاد نہیں؟'), findsOneWidget);
+    expect(find.byKey(const ValueKey('loginButton')), findsOneWidget);
     expect(find.text('Continue with Google'), findsOneWidget);
+    expect(find.text('Private Business App? Contact Owner'), findsNothing);
     expect(find.text('گوگل لاگ ان ابھی ترتیب نہیں دیا گیا۔'), findsNothing);
   });
 
   testWidgets('Google sign-in reports missing client configuration', (
     WidgetTester tester,
   ) async {
+    tester.view.physicalSize = const Size(450, 1020);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await tester.pumpWidget(_localizedApp(const LoginScreen()));
 
     await tester.tap(find.text('Continue with Google'));
@@ -96,7 +105,7 @@ void main() {
   testWidgets('Login matches the reference phone dimensions', (
     WidgetTester tester,
   ) async {
-    tester.view.physicalSize = const Size(357, 816);
+    tester.view.physicalSize = const Size(450, 1020);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -106,13 +115,40 @@ void main() {
 
     expect(find.text('Continue with Google'), findsOneWidget);
     expect(find.textContaining('All Rights Reserved.'), findsOneWidget);
+    final card = tester.getRect(find.byKey(const ValueKey('loginCard')));
+    final copyright = tester.getRect(
+      find.textContaining('All Rights Reserved.'),
+    );
+    expect(card.top, greaterThan(340));
+    expect(card.top, lessThan(370));
+    expect(card.width, greaterThan(390));
+    expect(card.width, lessThan(420));
+    expect(card.bottom, greaterThan(780));
+    expect(card.bottom, lessThan(810));
+    expect(copyright.top, greaterThan(960));
+    expect(copyright.top, lessThan(995));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Login remains scrollable on a small phone', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(340, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(_localizedApp(const LoginScreen()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Continue with Google'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('Login requires email and password', (WidgetTester tester) async {
     await tester.pumpWidget(_localizedApp(const LoginScreen()));
 
-    await tester.tap(find.text('Login (لاگ ان)'));
+    await tester.tap(find.byKey(const ValueKey('loginButton')));
     await tester.pump();
 
     expect(find.text('ای میل اور پاس ورڈ درج کریں۔'), findsOneWidget);

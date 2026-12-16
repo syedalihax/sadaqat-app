@@ -67,39 +67,31 @@ class AppLocalizationsUr extends AppLocalizations {
   String get menuBackup => 'CSV بیک اپ';
 
   @override
-  String get loginTitle => 'Welcome (خوش آمدید)';
-
-  @override
-  String get loginSubtitle => 'صرف مجاز کاروباری اراکین کے لیے';
+  String get loginTitle => 'Welcome';
 
   @override
   String get loginBrandEnglish => 'Sadaqat Suppliers';
 
   @override
-  String get loginBrandUrdu => 'صداقت میٹیریل سپلائرز';
-
-  @override
-  String get loginDescriptionEnglish =>
-      'Daily Khata, Dumper Trips, Customer Billing & Cash Custody';
-
-  @override
-  String get loginDescriptionUrdu =>
-      'روزانہ کھاتہ، ڈمپر ٹرپس، کسٹمر بلنگ اور کیش تحویل';
+  String get loginBrandUrdu => 'صداقت میٹریل سپلائرز';
 
   @override
   String get loginEmailLabel => 'Email Address (ای میل ایڈریس)';
 
   @override
-  String get loginPasswordLabel => 'Password';
-
-  @override
   String get loginPasswordHint => 'Password (پاس ورڈ درج کریں)';
 
   @override
-  String get loginForgotPassword => 'Forgot Password? (پاس ورڈ بھول گئے؟)';
+  String get loginForgotPassword => 'Forgot Password?';
 
   @override
-  String get loginButton => 'Login (لاگ ان)';
+  String get loginForgotPasswordUrdu => 'پاس ورڈ یاد نہیں؟';
+
+  @override
+  String get loginButtonEnglish => 'Login';
+
+  @override
+  String get loginButtonUrdu => '(لاگ ان)';
 
   @override
   String get loginDivider => 'OR (یا)';
@@ -115,11 +107,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'گوگل کے ذریعے لاگ ان نہیں ہو سکا۔ دوبارہ کوشش کریں۔';
 
   @override
-  String get loginAccessNote =>
-      'Private Business App? Contact Owner\nنئے اکاؤنٹ کے لیے مالک سے رابطہ کریں';
-
-  @override
-  String get loginPrivacyPolicy => 'Privacy Policy (پرائیویسی پالیسی)';
+  String get loginPrivacyPolicy => 'Privacy Policy';
 
   @override
   String get loginCopyright =>

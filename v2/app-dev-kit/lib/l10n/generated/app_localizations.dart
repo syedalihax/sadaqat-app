@@ -211,14 +211,8 @@ abstract class AppLocalizations {
   /// No description provided for @loginTitle.
   ///
   /// In ur, this message translates to:
-  /// **'Welcome (خوش آمدید)'**
+  /// **'Welcome'**
   String get loginTitle;
-
-  /// No description provided for @loginSubtitle.
-  ///
-  /// In ur, this message translates to:
-  /// **'صرف مجاز کاروباری اراکین کے لیے'**
-  String get loginSubtitle;
 
   /// No description provided for @loginBrandEnglish.
   ///
@@ -229,32 +223,14 @@ abstract class AppLocalizations {
   /// No description provided for @loginBrandUrdu.
   ///
   /// In ur, this message translates to:
-  /// **'صداقت میٹیریل سپلائرز'**
+  /// **'صداقت میٹریل سپلائرز'**
   String get loginBrandUrdu;
-
-  /// No description provided for @loginDescriptionEnglish.
-  ///
-  /// In ur, this message translates to:
-  /// **'Daily Khata, Dumper Trips, Customer Billing & Cash Custody'**
-  String get loginDescriptionEnglish;
-
-  /// No description provided for @loginDescriptionUrdu.
-  ///
-  /// In ur, this message translates to:
-  /// **'روزانہ کھاتہ، ڈمپر ٹرپس، کسٹمر بلنگ اور کیش تحویل'**
-  String get loginDescriptionUrdu;
 
   /// No description provided for @loginEmailLabel.
   ///
   /// In ur, this message translates to:
   /// **'Email Address (ای میل ایڈریس)'**
   String get loginEmailLabel;
-
-  /// No description provided for @loginPasswordLabel.
-  ///
-  /// In ur, this message translates to:
-  /// **'Password'**
-  String get loginPasswordLabel;
 
   /// No description provided for @loginPasswordHint.
   ///
@@ -265,14 +241,26 @@ abstract class AppLocalizations {
   /// No description provided for @loginForgotPassword.
   ///
   /// In ur, this message translates to:
-  /// **'Forgot Password? (پاس ورڈ بھول گئے؟)'**
+  /// **'Forgot Password?'**
   String get loginForgotPassword;
 
-  /// No description provided for @loginButton.
+  /// No description provided for @loginForgotPasswordUrdu.
   ///
   /// In ur, this message translates to:
-  /// **'Login (لاگ ان)'**
-  String get loginButton;
+  /// **'پاس ورڈ یاد نہیں؟'**
+  String get loginForgotPasswordUrdu;
+
+  /// No description provided for @loginButtonEnglish.
+  ///
+  /// In ur, this message translates to:
+  /// **'Login'**
+  String get loginButtonEnglish;
+
+  /// No description provided for @loginButtonUrdu.
+  ///
+  /// In ur, this message translates to:
+  /// **'(لاگ ان)'**
+  String get loginButtonUrdu;
 
   /// No description provided for @loginDivider.
   ///
@@ -298,16 +286,10 @@ abstract class AppLocalizations {
   /// **'گوگل کے ذریعے لاگ ان نہیں ہو سکا۔ دوبارہ کوشش کریں۔'**
   String get loginGoogleFailed;
 
-  /// No description provided for @loginAccessNote.
-  ///
-  /// In ur, this message translates to:
-  /// **'Private Business App? Contact Owner\nنئے اکاؤنٹ کے لیے مالک سے رابطہ کریں'**
-  String get loginAccessNote;
-
   /// No description provided for @loginPrivacyPolicy.
   ///
   /// In ur, this message translates to:
-  /// **'Privacy Policy (پرائیویسی پالیسی)'**
+  /// **'Privacy Policy'**
   String get loginPrivacyPolicy;
 
   /// No description provided for @loginCopyright.

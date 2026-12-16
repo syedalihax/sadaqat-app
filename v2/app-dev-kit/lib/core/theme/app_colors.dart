@@ -17,4 +17,7 @@ class AppColors {
   static const terracottaClay = Color(0xFFFCE7E0);
   static const amberDark = Color(0xFF8F5900);
   static const amberClay = Color(0xFFF6E6BE);
+  static const loginNavy = Color(0xFF141B27);
+  static const loginAmber = Color(0xFFFF9E0B);
+  static const loginIconMuted = Color(0xFF53677B);
 }
