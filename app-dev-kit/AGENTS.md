@@ -7,17 +7,18 @@ Android app (Flutter + Supabase) in **Urdu / RTL** for a family construction-mat
 
 ## Source-of-truth order
 1. Owner's latest message
-2. `design/html/*.html` + `design/screenshots/*.png` (UI, text, behavior)
-3. `docs/04_SCREEN_SPECS.md` (what each screen does and stores)
-4. `docs/01_BUSINESS_RULES.md`
-5. `docs/05_BUILD_PLAN.md`
-If sources conflict, follow the higher one and log it in `docs/DECISIONS_LOG.md`.
+2. `design/BRAND_KIT.md` (global palette, typography, spacing, and content rules)
+3. Latest screen-specific HTML and screenshots in `design/` (layout and behavior)
+4. `docs/04_SCREEN_SPECS.md` (what each screen does and stores)
+5. `docs/01_BUSINESS_RULES.md`
+6. `docs/05_BUILD_PLAN.md`
+The latest owner-provided screen reference can override the brand kit for that screen. If sources conflict, follow the higher source and log it in `docs/DECISIONS_LOG.md`.
 
 ## Stack (keep; log any change)
 - Flutter stable, Dart, Android only
 - Supabase (Postgres + Auth + RLS) directly via `supabase_flutter`. No Node/Express backend.
 - Auth: email+password and Google (`google_sign_in` + `signInWithIdToken`)
-- State `flutter_riverpod`; routing `go_router` (5-tab shell + pushed flow screens); money `decimal`; formatting `intl` (`en_IN` grouping); icons `phosphor_flutter` (same names/styles as design); `flutter_localizations` with Urdu; `share_plus` (WhatsApp/share), `pdf`/image rendering via `RepaintBoundary` for bills and receipts.
+- State `flutter_riverpod`; routing `go_router` (4-item Home shell + pushed flow screens); money `decimal`; formatting `intl` (`en_IN` grouping); icons `phosphor_flutter` (same names/styles as design); `flutter_localizations` with Urdu; `share_plus` (WhatsApp/share), `pdf`/image rendering via `RepaintBoundary` for bills and receipts.
 - Structure: `lib/core/{theme,widgets,l10n,utils,supabase,constants}`, `lib/features/<feature>/{data,domain,presentation}`.
 
 ## Git

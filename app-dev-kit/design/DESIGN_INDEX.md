@@ -1,6 +1,8 @@
-# Design Index (25 approved Google Stitch screens)
+# Design Index
 
-Files: `design/html/NN_name.html` (structure, exact Urdu text, Tailwind tokens, JS behavior) and `design/screenshots/NN_name.png` (final look). Same NN and name for both. Details per screen: `docs/04_SCREEN_SPECS.md`. Icons: `design/ICON_MAP.md`. Extra asset: `design/assets/syed_ahmed_signature.jpg` (signature on the bill).
+Global visual and content standards: `design/BRAND_KIT.md`.
+
+The original 25-screen kit is in `design/html/NN_name.html` (structure, text, Tailwind tokens, JS behavior) and `design/screenshots/NN_name.png` (final look). Details per screen: `docs/04_SCREEN_SPECS.md`. The latest Home dashboard reference is `design/html/02_home_claymorphism_bento.html` and supersedes the older `02_home.html`. The latest Dumper Book reference is `design/html/03_dumper_book_claymorphism_bento.html` and supersedes the older `03_dumper_book.html`. Global brand and content rules are in `design/BRAND_KIT.md`. Icons: `design/ICON_MAP.md`. Extra asset: `design/assets/syed_ahmed_signature.jpg` (signature on the bill).
 
 The HTML loads Tailwind, Google Fonts and Phosphor icons from CDNs: that is only for the preview. In Flutter, bundle fonts and use `phosphor_flutter`.
 All names, balances and dates in these files are SAMPLE data.
@@ -36,6 +38,5 @@ All names, balances and dates in these files are SAMPLE data.
 Phase numbers refer to `docs/05_BUILD_PLAN.md`. Type: tab = bottom-nav tab, pushed = flow screen without bottom nav.
 
 ## Global design notes
-- Style: Flat + Claymorphism + Bento grid; receive-payment steps use a neumorphic look but share the same tokens.
-- Language: Urdu RTL. Font: Noto Sans Arabic (+ Plus Jakarta Sans for Latin).
-- Palette: surface #F4F1EA, teal #0B7A65, terracotta #B53B1A, amber #8F5900, charcoal #252A34 (full list in `docs/02_DESIGN_RULES_AND_TOKENS.md`).
+- Follow `design/BRAND_KIT.md` for current palette, typography, bilingual system labels, pure-Urdu ledger rows, and spacing.
+- Older screen files may use superseded tokens; use the owner's latest screen-specific design where provided.

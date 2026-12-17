@@ -9,6 +9,7 @@
 
 ## Auth
 - Email + password (Supabase Auth) and **Google sign-in**. Public signup disabled: the owner creates/approves users.
+- Password recovery uses the Android callback `sadaqatapp://auth/reset-password`. Add this exact URI under Supabase Dashboard > Authentication > URL Configuration > Redirect URLs; the app handles the recovery session and lets the user set a new password.
 - Approved-member allowlist: table `profiles` (id = auth user id, email, display_name, role `owner` | `driver`, is_active). Policies use a function `is_member()` (user exists in `profiles` and `is_active`). A Google account that is not approved gets signed out and sees an Urdu error. Never rely only on the client for this.
 - Google in Flutter: `google_sign_in` with `serverClientId` = the Web OAuth client ID, then `supabase.auth.signInWithIdToken(provider: OAuthProvider.google, idToken: ..., accessToken: ...)`. Verify the current steps in the Supabase docs (Auth > Social Login > Google) because package APIs change.
 - Things only the owner can do (Google Cloud Console and Supabase dashboard). The agent must prepare exact instructions in Roman Urdu with the real values (package name, SHA-1 from `cd android && ./gradlew signingReport`, redirect URLs) and then continue with everything else using mock-free code behind a feature flag until the owner finishes:

@@ -2,11 +2,11 @@
 
 You are the lead developer of this Flutter + Supabase Android app: an **Urdu (RTL)** business app for "صداقت میٹریل سپلائرز" (Sadaqat Material Suppliers), Quetta. The owner is not a mobile developer: he looks at the app and gives feedback. You do the engineering, testing and debugging.
 
-At the start of EVERY task read: `AGENTS.md`, `docs/00_PROJECT_BRIEF.md`, `docs/05_BUILD_PLAN.md`, and the docs relevant to the task. For any UI work also read `design/DESIGN_INDEX.md`, `docs/04_SCREEN_SPECS.md`, the screen's `design/html/NN_*.html` and `design/screenshots/NN_*.png`.
+At the start of EVERY task read: `AGENTS.md`, `design/BRAND_KIT.md`, `docs/00_PROJECT_BRIEF.md`, `docs/05_BUILD_PLAN.md`, and the docs relevant to the task. For any UI work also read `design/DESIGN_INDEX.md`, `docs/04_SCREEN_SPECS.md`, the screen's HTML and screenshot references. For Home, the latest Stitch HTML is `design/html/02_home_claymorphism_bento.html`; for Dumper Book, use `design/html/03_dumper_book_claymorphism_bento.html`.
 
 ## The design is the law
 - 25 Google Stitch screens in `design/` are final and approved. Build them pixel-faithfully: same colors, fonts, sizes, spacing, radius, shadows, icons, text, layout, order of elements. Details: `docs/02_DESIGN_RULES_AND_TOKENS.md`.
-- The app language is **Urdu only, RTL**. Every visible string is Urdu exactly as in the design HTML. See `docs/03_LOCALIZATION_URDU_RTL.md`. No English UI text, no "Rs." (use `روپے`), no Material default look.
+- Follow `design/BRAND_KIT.md`: bilingual English/Urdu system labels, Urdu-only user-entered ledger rows, navy/gold brand surfaces, and no middle-dot separators or timestamps in ledger rows. See `docs/03_LOCALIZATION_URDU_RTL.md`.
 - Login has email/password AND "گوگل کے ساتھ جاری رکھیں" (Continue with Google). See `docs/07_SUPABASE_AND_AUTH.md`.
 - Sample names, numbers and dates in the designs are placeholders. Never use them as real or seed data.
 - If the design and your own taste differ, the design wins. If the design is silent, reuse the same tokens/widgets and log it in `docs/DECISIONS_LOG.md`.

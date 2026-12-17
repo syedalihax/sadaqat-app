@@ -1,0 +1,547 @@
+<!DOCTYPE html><html lang="ur"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home — Sadaqat Material Suppliers</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'surface': '#F4F1EA',
+            'surface-card': '#FFFFFF',
+            'surface-soft': '#EAE6DC',
+            'ink': '#1F2329',
+            'ink-muted': '#525862',
+            'charcoal': '#252A34',
+            'navy-deep': '#141A26',
+            'navy-mid': '#1E2430',
+            'gold-brand': '#E6A832',
+            'gold-bright': '#F79E1B',
+            'terracotta': '#B53B1A',
+            'terracotta-clay': '#FCE7E0',
+            'amber-dark': '#8F5900',
+            'amber-clay': '#F6E6BE',
+          },
+          fontFamily: {
+            'body': ['"Noto Sans Arabic"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          borderRadius: {
+            'clay': '24px',
+            'clay-sm': '16px',
+          },
+          boxShadow: {
+            'clay': '0 10px 22px -8px rgba(31, 35, 41, 0.10), inset 0 2px 4px rgba(255, 255, 255, 0.85)',
+            'clay-navy': '0 12px 24px -8px rgba(20, 26, 38, 0.30), inset 0 2px 4px rgba(255, 255, 255, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@500;600;700;800&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/bold/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-ink font-body antialiased">
+  <div dir="ltr" class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <div>
+      <!-- Deep Charcoal-Navy Top Header -->
+      <header class="bg-navy-deep text-white px-4 pt-4 pb-4 rounded-b-clay shadow-clay-navy flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" aria-label="Profile" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-gold-bright shrink-0">
+            <i class="ph-bold ph-user text-[20px]" aria-hidden="true"></i>
+          </button>
+          <span class="text-base font-extrabold text-white truncate">Syed Ali</span>
+        </div>
+
+        <button type="button" aria-label="Notifications" class="relative w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white shrink-0 transition-transform active:scale-95">
+          <i class="ph-bold ph-bell text-[20px]" aria-hidden="true"></i>
+          <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-gold-bright ring-2 ring-navy-deep" aria-hidden="true"></span>
+        </button>
+      </header>
+
+      <main class="px-4 pt-4 pb-6 flex flex-col gap-5">
+
+        <!-- Horizontal Mastercard / Visa Style Cash Card (Today's Received Cash) -->
+        <section aria-label="Today&#39;s Received Cash" class="relative overflow-hidden rounded-clay bg-gradient-to-br from-[#1A2233] via-[#141A26] to-[#0D111A] text-white p-5 shadow-clay flex flex-col justify-between gap-5">
+          <!-- Subtle red & yellow ambient card bubbles -->
+          <div class="pointer-events-none absolute -right-8 -top-8 w-36 h-36 rounded-full bg-[#EB001B]/20 blur-xl"></div>
+          <div class="pointer-events-none absolute right-6 -bottom-10 w-32 h-32 rounded-full bg-[#F79E1B]/20 blur-xl"></div>
+
+          <!-- Card Top Row: Chip + Title + Eye Toggle -->
+          <div class="relative flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <!-- Card Chip SVG (Transparent Background) -->
+              <svg width="36" height="28" viewBox="0 0 36 28" fill="none" class="shrink-0" aria-hidden="true">
+                <rect x="1" y="1" width="34" height="26" rx="5" fill="#E6A832" stroke="#F6E6BE" stroke-width="1.2"></rect>
+                <path d="M1 10h11M24 10h11M1 18h11M24 18h11M12 1v26M24 1v26" stroke="#8F5900" stroke-width="1.2"></path>
+              </svg>
+              <div class="flex flex-col min-w-0">
+                <span class="text-xs font-extrabold text-white tracking-wide">Today&#39;s Received Cash</span>
+                <span class="text-[11px] font-bold text-[#F7C96E] mt-0.5" dir="rtl">آج کی وصولی</span>
+              </div>
+            </div>
+
+            <button id="toggle-balance-btn" type="button" aria-label="Hide or show cash balance" aria-pressed="false" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center shrink-0 transition-transform active:scale-95">
+              <i id="toggle-balance-icon" class="ph-bold ph-eye text-[17px]" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <!-- Card Middle Row: Primary Amount -->
+          <div class="relative flex items-baseline gap-2">
+            <p id="hero-balance-value" class="text-[30px] font-extrabold text-white tabular-nums tracking-tight leading-none">Rs. 92,500</p>
+          </div>
+
+          <!-- Card Bottom Row: Date + Red & Yellow Mastercard Bubbles -->
+          <div class="relative pt-3 border-t border-white/10 flex items-end justify-between gap-3">
+            <div class="flex flex-col min-w-0">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-white/60">Date <span class="font-bold text-[#F7C96E] ml-1" dir="rtl">تاریخ</span></span>
+              <span class="text-xs font-extrabold text-white tabular-nums mt-0.5">16 Dec 2026</span>
+            </div>
+
+            <!-- Mastercard-style Red & Yellow Overlapping Bubbles -->
+            <svg width="46" height="28" viewBox="0 0 46 28" fill="none" class="shrink-0" aria-hidden="true">
+              <circle cx="15" cy="14" r="12" fill="#EB001B" fill-opacity="0.92"></circle>
+              <circle cx="31" cy="14" r="12" fill="#F79E1B" fill-opacity="0.92"></circle>
+            </svg>
+          </div>
+        </section>
+
+        <!-- Section 1: Books (Only 3 Books, Transparent Custom Illustrated SVG Icons) -->
+        <section aria-label="Books" class="flex flex-col gap-3">
+          <div class="flex items-baseline justify-between gap-2 px-0.5">
+            <h2 class="text-[15px] font-extrabold text-ink">Books</h2>
+            <span class="text-[14px] font-bold text-ink" dir="rtl">کھاتہ</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 text-center">
+            <!-- Dumper Book -->
+            <a href="#dumper-book" class="bg-surface-card rounded-clay-sm px-2.5 py-3.5 shadow-clay flex flex-col items-center gap-2 transition-transform active:scale-[0.97]">
+              <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <ellipse cx="24" cy="40" rx="17" ry="2.5" fill="#EAE6DC"></ellipse>
+                <path d="M8 20c3-5 10-6 15-2l2 4H8v-2Z" fill="#E6A832"></path>
+                <path d="M5 21h21v11H7a2 2 0 0 1-2-2v-9Z" fill="#B53B1A"></path>
+                <path d="M5 24h21" stroke="#FCE7E0" stroke-width="1.5" stroke-opacity="0.5"></path>
+                <path d="M26 17h9.5l5.5 6.5V32H26V17Z" fill="#252A34"></path>
+                <path d="M29 20h5.5l3.5 4h-9v-4Z" fill="#EAE6DC"></path>
+                <rect x="4" y="31" width="38" height="3" rx="1.5" fill="#1F2329"></rect>
+                <circle cx="13" cy="35.5" r="4.2" fill="#1F2329"></circle>
+                <circle cx="13" cy="35.5" r="1.8" fill="#EAE6DC"></circle>
+                <circle cx="34" cy="35.5" r="4.2" fill="#1F2329"></circle>
+                <circle cx="34" cy="35.5" r="1.8" fill="#EAE6DC"></circle>
+              </svg>
+              <div class="flex flex-col">
+                <span class="text-[11px] font-extrabold text-ink leading-tight">Dumper Book</span>
+                <span class="text-[10px] font-bold text-ink-muted leading-tight mt-0.5" dir="rtl">ڈمپر کھاتہ</span>
+              </div>
+            </a>
+
+            <!-- General Book -->
+            <a href="#general-book" class="bg-surface-card rounded-clay-sm px-2.5 py-3.5 shadow-clay flex flex-col items-center gap-2 transition-transform active:scale-[0.97]">
+              <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <ellipse cx="24" cy="41" rx="15" ry="2.5" fill="#EAE6DC"></ellipse>
+                <rect x="9" y="7" width="26" height="32" rx="4" fill="#141A26"></rect>
+                <rect x="13" y="7" width="22" height="32" rx="3" fill="#252A34"></rect>
+                <rect x="16" y="11" width="16" height="24" rx="2" fill="#FAF6EE"></rect>
+                <path d="M19 16h10M19 20.5h10M19 25h7" stroke="#252A34" stroke-width="1.8" stroke-linecap="round"></path>
+                <path d="M29 7v8l2.5-2 2.5 2V7h-5Z" fill="#B53B1A"></path>
+                <path d="M34 26l6-6 3 3-6 6-4 1 1-4Z" fill="#E6A832" stroke="#1F2329" stroke-width="1.4" stroke-linejoin="round"></path>
+              </svg>
+              <div class="flex flex-col">
+                <span class="text-[11px] font-extrabold text-ink leading-tight">General Book</span>
+                <span class="text-[10px] font-bold text-ink-muted leading-tight mt-0.5" dir="rtl">جنرل کھاتہ</span>
+              </div>
+            </a>
+
+            <!-- Customer Book -->
+            <a href="#customer-book" class="bg-surface-card rounded-clay-sm px-2.5 py-3.5 shadow-clay flex flex-col items-center gap-2 transition-transform active:scale-[0.97]">
+              <svg width="46" height="46" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <ellipse cx="24" cy="41" rx="15" ry="2.5" fill="#EAE6DC"></ellipse>
+                <rect x="34" y="11" width="5" height="6" rx="1.5" fill="#252A34"></rect>
+                <rect x="34" y="19" width="5" height="6" rx="1.5" fill="#B53B1A"></rect>
+                <rect x="34" y="27" width="5" height="6" rx="1.5" fill="#8F5900"></rect>
+                <rect x="9" y="7" width="27" height="32" rx="4" fill="#D98A1C"></rect>
+                <rect x="9" y="7" width="6" height="32" rx="2" fill="#8F5900"></rect>
+                <circle cx="24" cy="18.5" r="4.5" fill="#FAF6EE"></circle>
+                <path d="M17.5 31c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" fill="#FAF6EE"></path>
+                <circle cx="33" cy="34" r="6" fill="#1E2430" stroke="#FFFFFF" stroke-width="1.5"></circle>
+                <path d="M30.8 34l1.5 1.5 3-3" stroke="#F79E1B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <div class="flex flex-col">
+                <span class="text-[11px] font-extrabold text-ink leading-tight">Customers</span>
+                <span class="text-[10px] font-bold text-ink-muted leading-tight mt-0.5" dir="rtl">کسٹمرز</span>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <!-- Section 2: Business Operations (Transparent Custom Illustrated SVG Icons) -->
+        <section aria-label="Business Operations" class="flex flex-col gap-3">
+          <div class="flex items-baseline justify-between gap-2 px-0.5">
+            <h2 class="text-[15px] font-extrabold text-ink">Business Operations</h2>
+            <span class="text-[14px] font-bold text-ink" dir="rtl">کاروباری امور</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 text-center">
+            <!-- Diesel (Fuel Nozzle Held by Hand + Droplet, inspired by reference) -->
+            <a href="#diesel" class="bg-surface-card rounded-clay-sm px-2.5 py-3.5 shadow-clay flex flex-col items-center gap-2 transition-transform active:scale-[0.97]">
+              <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <!-- Falling Diesel Droplet -->
+                <path d="M10.5 29c0 0-4.5 5.6-4.5 8.5a4.5 4.5 0 0 0 9 0c0-2.9-4.5-8.5-4.5-8.5Z" fill="#E6A832" stroke="#8F5900" stroke-width="1.4" stroke-linejoin="round"></path>
+                <!-- Nozzle Spout -->
+                <path d="M8 25l6-5.5 7-1.2 1 4.2-6.2 1.2-4.8 4.1L8 25Z" fill="#252A34"></path>
+                <!-- Nozzle Body & Handle Guard -->
+                <path d="M20 15.5l6.5-1.5 11 7.2-5 9.8-10.5-4.2-2-11.3Z" fill="#B53B1A"></path>
+                <path d="M24 25.5l8 3.2-1.5 3-8-3.2 1.5-3Z" fill="#252A34"></path>
+                <!-- Hose Tail -->
+                <path d="M35.5 28.5l4.5 2.5-1.8 3.2-4.5-2.5 1.8-3.2Z" fill="#252A34"></path>
+                <!-- Sleeve Cuff -->
+                <path d="M35 8l7 9.5-3.2 2.2-7-9.5L35 8Z" fill="#1E2430"></path>
+                <!-- Hand & Fingers Gripping Nozzle -->
+                <path d="M27.5 12.5l8-2.2 3.2 7.5-4.2 3.2-5.5-3.5-2.5 2.2c-1 .8-2.3.4-2.5-.8-.2-1.1.4-2.2 1.3-3l2.2-3.4Z" fill="#FAF6EE" stroke="#252A34" stroke-width="1.5" stroke-linejoin="round"></path>
+                <rect x="25.5" y="19" width="3" height="5" rx="1.4" transform="rotate(28 25.5 19)" fill="#FAF6EE" stroke="#252A34" stroke-width="1.3"></rect>
+                <rect x="28.3" y="20.4" width="3" height="5" rx="1.4" transform="rotate(28 28.3 20.4)" fill="#FAF6EE" stroke="#252A34" stroke-width="1.3"></rect>
+                <rect x="31.1" y="21.8" width="3" height="5" rx="1.4" transform="rotate(28 31.1 21.8)" fill="#FAF6EE" stroke="#252A34" stroke-width="1.3"></rect>
+              </svg>
+              <div class="flex flex-col">
+                <span class="text-[11px] font-extrabold text-ink leading-tight">Diesel</span>
+                <span class="text-[10px] font-bold text-ink-muted leading-tight mt-0.5" dir="rtl">ڈیزل</span>
+              </div>
+            </a>
+
+            <!-- Purchases (Briefcase + Handshake + Coin, inspired by reference) -->
+            <a href="#purchases" class="bg-surface-card rounded-clay-sm px-2.5 py-3.5 shadow-clay flex flex-col items-center gap-2 transition-transform active:scale-[0.97]">
+              <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <!-- Briefcase Handle -->
+                <path d="M12.5 8V5.5A2 2 0 0 1 14.5 3.5h7a2 2 0 0 1 2 2V8" stroke="#141A26" stroke-width="2.3" stroke-linecap="round"></path>
+                <!-- Briefcase Body -->
+                <rect x="3" y="8" width="30" height="21" rx="3" fill="#C87A28" stroke="#141A26" stroke-width="2.3"></rect>
+                <!-- Briefcase Flap -->
+                <path d="M3 11a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v4.5a3.5 3.5 0 0 1-3.5 3.5H6.5A3.5 3.5 0 0 1 3 15.5V11Z" fill="#B5651D" stroke="#141A26" stroke-width="2.3"></path>
+                <!-- White Nameplate & Gold Clasp -->
+                <rect x="11" y="11" width="14" height="4.5" rx="1" fill="#F3F4F6" stroke="#141A26" stroke-width="2"></rect>
+                <rect x="15.5" y="17.5" width="5" height="4" rx="1" fill="#F7C948" stroke="#141A26" stroke-width="2"></rect>
+                <!-- Gold Coin Above Handshake -->
+                <circle cx="30" cy="21" r="6.5" fill="#F7C948" stroke="#141A26" stroke-width="2.2"></circle>
+                <path d="M30 17.3v7.4M31.8 19c-.4-.5-1.1-.8-1.8-.8-1.1 0-1.9.5-1.9 1.3 0 .9.8 1.2 2 1.5 1.1.2 1.9.6 1.9 1.5 0 .9-.8 1.4-2 1.4-.8 0-1.5-.3-2-.8" stroke="#141A26" stroke-width="1.6" stroke-linecap="round"></path>
+                <!-- Handshake Back Hand -->
+                <path d="M39 29l-7-2.5-6.5 2-4 3.5 8 7.5 8-3.5 1.5-7Z" fill="#F5BEA0" stroke="#141A26" stroke-width="2.2" stroke-linejoin="round"></path>
+                <!-- Handshake Front Hand -->
+                <path d="M16.5 28l6.5-2.2 6.5 3.2-3 2.5c-1 .8-1 2.2-.1 3 .9.8 2.2.8 3.1 0l2.2-1.8 5.3 4.3-6.5 5.8c-1.2 1-2.9 1-4.1 0l-9.9-7.8V28Z" fill="#FAD2B8" stroke="#141A26" stroke-width="2.2" stroke-linejoin="round"></path>
+                <!-- Finger Lines -->
+                <path d="M23.5 39.5l2.5-2.5M26.5 41.5l2.5-2.5M29.5 43l2-2" stroke="#141A26" stroke-width="2" stroke-linecap="round"></path>
+                <!-- Left Blue Cuff -->
+                <path d="M13 26.5l5 1.4-2.6 10.6-5-1.4 2.6-10.6Z" fill="#4BA3E3" stroke="#141A26" stroke-width="2.2" stroke-linejoin="round"></path>
+                <!-- Right Yellow Cuff -->
+                <path d="M37.5 28l5-1.4 2.6 10.6-5 1.4-2.6-10.6Z" fill="#F7C948" stroke="#141A26" stroke-width="2.2" stroke-linejoin="round"></path>
+              </svg>
+              <div class="flex flex-col">
+                <span class="text-[11px] font-extrabold text-ink leading-tight">Purchases</span>
+                <span class="text-[10px] font-bold text-ink-muted leading-tight mt-0.5" dir="rtl">خریداری</span>
+              </div>
+            </a>
+
+            <!-- Expenses (Accountant with Bill + Calculator + Coin, inspired by reference) -->
+            <a href="#expenses" class="bg-surface-card rounded-clay-sm px-2.5 py-3.5 shadow-clay flex flex-col items-center gap-2 transition-transform active:scale-[0.97]">
+              <svg width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <!-- Shoulders & Shirt -->
+                <path d="M12 31c0-5 5-8.5 12-8.5s12 3.5 12 8.5v5H12v-5Z" fill="#FAF6EE" stroke="#141A26" stroke-width="2.1" stroke-linejoin="round"></path>
+                <!-- Shirt Collar & Placket -->
+                <path d="M19 22.5l5 5.5 5-5.5" stroke="#141A26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+                <path d="M24 28v4.5" stroke="#141A26" stroke-width="2" stroke-linecap="round"></path>
+                <!-- Head & Hair -->
+                <circle cx="24" cy="14.5" r="6" fill="#FAD2B8" stroke="#141A26" stroke-width="2.1"></circle>
+                <path d="M18 14c0-4 2.7-6.8 6-6.8s6 2.5 6 6.2c-1.5-1.5-3.2-2-6-2-2.5 0-4.3.7-6 2.6Z" fill="#1E2430" stroke="#141A26" stroke-width="1.8" stroke-linejoin="round"></path>
+                <!-- Left Bill / Paper -->
+                <path d="M7 27h10.5l2.5 13.5H9.5L7 27Z" fill="#FFFFFF" stroke="#141A26" stroke-width="2.1" stroke-linejoin="round"></path>
+                <path d="M10.5 31h5M11.2 34.5h5M12 38h4" stroke="#141A26" stroke-width="1.7" stroke-linecap="round"></path>
+                <!-- Left Hand Holding Bill -->
+                <rect x="4.5" y="32" width="5" height="6.5" rx="2" fill="#FAD2B8" stroke="#141A26" stroke-width="1.9"></rect>
+                <!-- Right Calculator -->
+                <rect x="31" y="23.5" width="11" height="14.5" rx="2" fill="#E5E7EB" stroke="#141A26" stroke-width="2.1" transform="rotate(6 31 23.5)"></rect>
+                <rect x="32.5" y="25.5" width="7.5" height="3" rx="0.7" fill="#FFFFFF" stroke="#141A26" stroke-width="1.5" transform="rotate(6 32.5 25.5)"></rect>
+                <circle cx="33.2" cy="31.5" r="0.9" fill="#141A26"></circle>
+                <circle cx="36" cy="31.8" r="0.9" fill="#141A26"></circle>
+                <circle cx="38.8" cy="32.1" r="0.9" fill="#141A26"></circle>
+                <circle cx="32.9" cy="34.5" r="0.9" fill="#141A26"></circle>
+                <circle cx="35.7" cy="34.8" r="0.9" fill="#141A26"></circle>
+                <!-- Right Hand Holding Calculator -->
+                <rect x="39" y="29.5" width="4.8" height="6.5" rx="2" fill="#FAD2B8" stroke="#141A26" stroke-width="1.9"></rect>
+                <!-- Front Gold Coin -->
+                <circle cx="28" cy="38.5" r="6" fill="#F7C948" stroke="#141A26" stroke-width="2.1"></circle>
+                <path d="M28 35.2v6.6M29.6 36.7c-.4-.4-1-.7-1.6-.7-1 0-1.6.5-1.6 1.2 0 .8.7 1.1 1.7 1.3 1 .2 1.6.6 1.6 1.4 0 .8-.7 1.3-1.7 1.3-.7 0-1.3-.2-1.7-.7" stroke="#141A26" stroke-width="1.5" stroke-linecap="round"></path>
+                <!-- Ground Baseline -->
+                <path d="M6 40.5h15M35.5 40.5h6" stroke="#141A26" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+              <div class="flex flex-col">
+                <span class="text-[11px] font-extrabold text-ink leading-tight">Expenses</span>
+                <span class="text-[10px] font-bold text-ink-muted leading-tight mt-0.5" dir="rtl">اخراجات</span>
+              </div>
+            </a>
+
+            <!-- Rate List (Clipboard + Price Lines + Gold Coin, inspired by reference) -->
+            <a href="#rates" class="bg-surface-card rounded-clay-sm px-2.5 py-3.5 shadow-clay flex flex-col items-center gap-2 transition-transform active:scale-[0.97]">
+              <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <!-- Clipboard Outer Board -->
+                <rect x="6" y="7" width="27" height="34" rx="3.5" fill="#FAD089" stroke="#141A26" stroke-width="2.2"></rect>
+                <!-- White Paper Sheet -->
+                <rect x="9.5" y="11" width="20" height="26.5" rx="1.5" fill="#FFFFFF"></rect>
+                <!-- Top Metal Clip -->
+                <path d="M13 7.5a2 2 0 0 1 2-2h1.5a3 3 0 0 1 6 0H24a2 2 0 0 1 2 2V10a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 13 10V7.5Z" fill="#E5E7EB" stroke="#141A26" stroke-width="2"></path>
+                <circle cx="19.5" cy="7.2" r="1" fill="#141A26"></circle>
+                <!-- Title Line -->
+                <path d="M15.5 15h8" stroke="#141A26" stroke-width="2" stroke-linecap="round"></path>
+                <!-- Price List Rows (Item + Price Dash) -->
+                <path d="M12.5 19.5h7M24 19.5h2.5" stroke="#141A26" stroke-width="2" stroke-linecap="round"></path>
+                <path d="M12.5 23.5h8.5M24 23.5h2.5" stroke="#141A26" stroke-width="2" stroke-linecap="round"></path>
+                <path d="M12.5 27.5h7M24 27.5h2.5" stroke="#141A26" stroke-width="2" stroke-linecap="round"></path>
+                <path d="M12.5 31.5h8.5" stroke="#141A26" stroke-width="2" stroke-linecap="round"></path>
+                <path d="M12.5 35.5h6.5" stroke="#141A26" stroke-width="2" stroke-linecap="round"></path>
+                <!-- Overlapping Gold Coin -->
+                <circle cx="33" cy="34" r="9" fill="#FAD089" stroke="#141A26" stroke-width="2.2"></circle>
+                <path d="M33 28.5v11M35.5 31c-.6-.7-1.5-1.1-2.5-1.1-1.5 0-2.5.8-2.5 1.9 0 1.2 1.1 1.7 2.6 2 1.5.3 2.5.9 2.5 2.1 0 1.2-1.1 2-2.6 2-1.1 0-2.1-.4-2.7-1.1" stroke="#141A26" stroke-width="2" stroke-linecap="round"></path>
+              </svg>
+              <div class="flex flex-col">
+                <span class="text-[11px] font-extrabold text-ink leading-tight">Rate List</span>
+                <span class="text-[10px] font-bold text-ink-muted leading-tight mt-0.5" dir="rtl">ریٹ لسٹ</span>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <!-- Section 3: Recent Entries Today (Max 3 visible + View All toggle) -->
+        <section aria-label="Today&#39;s Entries" class="flex flex-col gap-2.5">
+          <div class="flex items-baseline justify-between gap-2 px-0.5">
+            <h2 class="text-[15px] font-extrabold text-ink">Today&#39;s Entries</h2>
+            <span class="text-[14px] font-bold text-ink" dir="rtl">آج کے اندراجات</span>
+          </div>
+
+          <div class="bg-surface-card rounded-clay-sm p-2 shadow-clay flex flex-col">
+            <div class="divide-y divide-surface-soft">
+              <!-- Entry 1: Delivery Out to Customer (Up Arrow) -->
+              <div class="px-2.5 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <svg width="34" height="34" viewBox="0 0 36 36" fill="none" class="shrink-0" aria-hidden="true">
+                    <path d="M4 16h16v9H5.5A1.5 1.5 0 0 1 4 23.5V16Z" fill="#B53B1A"></path>
+                    <path d="M20 13h7.5l4.5 5v7H20V13Z" fill="#252A34"></path>
+                    <path d="M22.5 15.5h4l2.5 3h-6.5v-3Z" fill="#EAE6DC"></path>
+                    <circle cx="10" cy="27.5" r="3" fill="#1F2329"></circle>
+                    <circle cx="26.5" cy="27.5" r="3" fill="#1F2329"></circle>
+                  </svg>
+                  <div class="flex flex-col min-w-0" dir="rtl">
+                    <span class="text-[13px] font-bold text-ink truncate">حاجی عباس - 1 ڈمپر ریت</span>
+                    <span class="text-[11px] font-semibold text-ink-muted">ڈمپر کھاتہ</span>
+                  </div>
+                </div>
+                <div dir="ltr" class="flex items-center gap-1 text-ink shrink-0">
+                  <i class="ph-bold ph-arrow-up text-[13px]" aria-hidden="true"></i>
+                  <span class="text-xs font-extrabold tabular-nums">28,000</span>
+                </div>
+              </div>
+
+              <!-- Entry 2: Debris / Kachra Removal from Customer (Down Arrow) -->
+              <div class="px-2.5 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <svg width="34" height="34" viewBox="0 0 36 36" fill="none" class="shrink-0" aria-hidden="true">
+                    <path d="M6 12c2-3 7-4 11-1l2 4H6v-3Z" fill="#8F5900"></path>
+                    <path d="M4 16h16v9H5.5A1.5 1.5 0 0 1 4 23.5V16Z" fill="#252A34"></path>
+                    <path d="M20 13h7.5l4.5 5v7H20V13Z" fill="#D98A1C"></path>
+                    <path d="M22.5 15.5h4l2.5 3h-6.5v-3Z" fill="#FAF6EE"></path>
+                    <circle cx="10" cy="27.5" r="3" fill="#1F2329"></circle>
+                    <circle cx="26.5" cy="27.5" r="3" fill="#1F2329"></circle>
+                  </svg>
+                  <div class="flex flex-col min-w-0" dir="rtl">
+                    <span class="text-[13px] font-bold text-ink truncate">ملک اسلم - 1 ڈمپر ملبہ صفائی</span>
+                    <span class="text-[11px] font-semibold text-ink-muted">ڈمپر کھاتہ</span>
+                  </div>
+                </div>
+                <div dir="ltr" class="flex items-center gap-1 text-ink shrink-0">
+                  <i class="ph-bold ph-arrow-down text-[13px]" aria-hidden="true"></i>
+                  <span class="text-xs font-extrabold tabular-nums">14,000</span>
+                </div>
+              </div>
+
+              <!-- Entry 3: Payment Received (Green Plus Icon + Green Number) -->
+              <div class="px-2.5 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <svg width="34" height="34" viewBox="0 0 36 36" fill="none" class="shrink-0" aria-hidden="true">
+                    <rect x="4" y="10" width="24" height="14" rx="3" fill="#1E2430"></rect>
+                    <rect x="7" y="13" width="18" height="8" rx="1.5" fill="#FAF6EE"></rect>
+                    <circle cx="16" cy="17" r="3" fill="#E6A832"></circle>
+                    <circle cx="26" cy="23" r="5" fill="#15803D" stroke="#FFFFFF" stroke-width="1.2"></circle>
+                    <path d="M24.2 23l1.2 1.2 2.4-2.4" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                  <div class="flex flex-col min-w-0" dir="rtl">
+                    <span class="text-[13px] font-bold text-ink truncate">طارق محمود - نقد وصولی</span>
+                    <span class="text-[11px] font-semibold text-ink-muted">جنرل کھاتہ</span>
+                  </div>
+                </div>
+                <div dir="ltr" class="flex items-center gap-0.5 text-[#15803D] shrink-0">
+                  <i class="ph-bold ph-plus text-[12px]" aria-hidden="true"></i>
+                  <span class="text-xs font-extrabold tabular-nums">15,000</span>
+                </div>
+              </div>
+
+              <!-- Entry 4: Expense (Red Color + Negative Sign Before Amount) -->
+              <div class="px-2.5 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <svg width="34" height="34" viewBox="0 0 36 36" fill="none" class="shrink-0" aria-hidden="true">
+                    <rect x="8" y="7" width="15" height="21" rx="2.5" fill="#B53B1A"></rect>
+                    <rect x="11" y="10" width="9" height="6" rx="1.5" fill="#FAF6EE"></rect>
+                    <path d="M23 11h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-1" stroke="#252A34" stroke-width="2" stroke-linecap="round"></path>
+                    <rect x="6" y="27" width="19" height="2.5" rx="1.2" fill="#252A34"></rect>
+                  </svg>
+                  <div class="flex flex-col min-w-0" dir="rtl">
+                    <span class="text-[13px] font-bold text-ink truncate">ڈمپر نمبر 4410 - ڈیزل</span>
+                    <span class="text-[11px] font-semibold text-ink-muted">اخراجات</span>
+                  </div>
+                </div>
+                <span dir="ltr" class="text-xs font-extrabold text-[#DC2626] tabular-nums shrink-0">-12,000</span>
+              </div>
+
+              <!-- Entry 5: Purchase (Red Color + Negative Sign Before Amount) -->
+              <div class="px-2.5 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <svg width="34" height="34" viewBox="0 0 36 36" fill="none" class="shrink-0" aria-hidden="true">
+                    <rect x="4" y="26" width="26" height="2.8" rx="1" fill="#252A34"></rect>
+                    <rect x="7" y="28.8" width="3" height="1.5" rx="0.5" fill="#8F5900"></rect>
+                    <rect x="16" y="28.8" width="3" height="1.5" rx="0.5" fill="#8F5900"></rect>
+                    <rect x="24.5" y="28.8" width="3" height="1.5" rx="0.5" fill="#8F5900"></rect>
+                    <rect x="5.5" y="19" width="11.5" height="7" rx="2" fill="#D98A1C"></rect>
+                    <rect x="18" y="19" width="11" height="7" rx="2" fill="#B53B1A"></rect>
+                    <rect x="9.5" y="11" width="14" height="8" rx="2.5" fill="#1E2430"></rect>
+                    <path d="M12.5 15h8" stroke="#FAF6EE" stroke-width="1.4" stroke-linecap="round"></path>
+                    <circle cx="26.5" cy="10.5" r="4.8" fill="#E6A832" stroke="#FFFFFF" stroke-width="1.2"></circle>
+                    <path d="M26.5 8.5v4M24.8 11l1.7 1.7 1.7-1.7" stroke="#1F2329" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                  <div class="flex flex-col min-w-0" dir="rtl">
+                    <span class="text-[13px] font-bold text-ink truncate">بلال بلڈرز - ریت اور بجری</span>
+                    <span class="text-[11px] font-semibold text-ink-muted">خریداری</span>
+                  </div>
+                </div>
+                <span dir="ltr" class="text-xs font-extrabold text-[#DC2626] tabular-nums shrink-0">-19,500</span>
+              </div>
+
+              <!-- Entry 6: Cash Handover (Double Arrow Icon Before Amount) -->
+              <div class="px-2.5 py-3 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <svg width="34" height="34" viewBox="0 0 36 36" fill="none" class="shrink-0" aria-hidden="true">
+                    <rect x="4" y="9" width="22" height="14" rx="3" fill="#252A34"></rect>
+                    <rect x="7" y="12" width="16" height="8" rx="1.5" fill="#FAF6EE"></rect>
+                    <circle cx="15" cy="16" r="2.5" fill="#E6A832"></circle>
+                    <circle cx="26" cy="23" r="6" fill="#E6A832" stroke="#FFFFFF" stroke-width="1.4"></circle>
+                    <path d="M23.5 21.8h5M26.8 20.3l1.7 1.5-1.7 1.5M28.5 24.5h-5M25.2 23l-1.7 1.5 1.7 1.5" stroke="#1F2329" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"></path>
+                  </svg>
+                  <div class="flex flex-col min-w-0" dir="rtl">
+                    <span class="text-[13px] font-bold text-ink truncate">مالک کو کیش حوالگی</span>
+                    <span class="text-[11px] font-semibold text-ink-muted">حوالگی</span>
+                  </div>
+                </div>
+                <div dir="ltr" class="flex items-center gap-1 text-[#D98A1C] shrink-0">
+                  <i class="ph-bold ph-arrows-left-right text-[14px]" aria-hidden="true"></i>
+                  <span class="text-xs font-extrabold tabular-nums">30,000</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-1.5 border-t border-surface-soft">
+              <button id="view-all-entries-btn" type="button" aria-expanded="false" class="w-full py-2 px-3 rounded-xl bg-surface-soft/80 hover:bg-surface-soft text-charcoal text-xs font-extrabold flex items-center justify-center gap-2 transition-transform active:scale-[0.98]">
+                <span id="view-all-entries-label">View All</span>
+                <span id="view-all-entries-ur" class="text-[11px] font-bold" dir="rtl">سب دیکھیں</span>
+                <i id="view-all-entries-icon" class="ph-bold ph-caret-down text-[13px]" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Deep Charcoal-Navy 4-Tab Bilingual Bottom Navigation (Color-only active state) -->
+    <nav aria-label="Primary Navigation" class="sticky bottom-0 z-20 w-full bg-navy-deep text-white px-2 pt-2 pb-2.5 shadow-clay-navy">
+      <div class="grid grid-cols-4 items-center text-center">
+        <button type="button" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-1 text-gold-bright">
+          <i class="ph-fill ph-house text-[20px]" aria-hidden="true"></i>
+          <span class="text-[10px] font-extrabold leading-tight">Home</span>
+          <span class="text-[9px] font-bold leading-tight" dir="rtl">ہوم</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center justify-center gap-0.5 py-1 text-white/60 hover:text-white">
+          <i class="ph-bold ph-arrows-left-right text-[20px]" aria-hidden="true"></i>
+          <span class="text-[10px] font-bold leading-tight">Handover</span>
+          <span class="text-[9px] font-semibold leading-tight" dir="rtl">حوالگی</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center justify-center gap-0.5 py-1 text-white/60 hover:text-white">
+          <i class="ph-bold ph-wallet text-[20px]" aria-hidden="true"></i>
+          <span class="text-[10px] font-bold leading-tight">Payment</span>
+          <span class="text-[9px] font-semibold leading-tight" dir="rtl">وصولی</span>
+        </button>
+
+        <button type="button" class="flex flex-col items-center justify-center gap-0.5 py-1 text-white/60 hover:text-white">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.25" stroke="currentColor" stroke-width="2"></circle>
+            <circle cx="8" cy="12" r="1.35" fill="currentColor"></circle>
+            <circle cx="12" cy="12" r="1.35" fill="currentColor"></circle>
+            <circle cx="16" cy="12" r="1.35" fill="currentColor"></circle>
+          </svg>
+          <span class="text-[10px] font-bold leading-tight">More</span>
+          <span class="text-[9px] font-semibold leading-tight" dir="rtl">مزید</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      var btn = document.getElementById('toggle-balance-btn');
+      var icon = document.getElementById('toggle-balance-icon');
+      var valueEl = document.getElementById('hero-balance-value');
+      var isHidden = false;
+      var actualText = 'Rs. 92,500';
+      var maskedText = 'Rs. ••••••';
+
+      if (btn && valueEl) {
+        btn.addEventListener('click', function () {
+          isHidden = !isHidden;
+          valueEl.textContent = isHidden ? maskedText : actualText;
+          icon.className = isHidden ? 'ph-bold ph-eye-slash text-[17px]' : 'ph-bold ph-eye text-[17px]';
+          btn.setAttribute('aria-pressed', String(isHidden));
+        });
+      }
+
+      var viewAllBtn = document.getElementById('view-all-entries-btn');
+      var viewAllLabel = document.getElementById('view-all-entries-label');
+      var viewAllUr = document.getElementById('view-all-entries-ur');
+      var viewAllIcon = document.getElementById('view-all-entries-icon');
+      var extraEntries = document.querySelectorAll('[data-extra-entry]');
+      var showingAll = false;
+
+      if (viewAllBtn && extraEntries.length) {
+        viewAllBtn.addEventListener('click', function () {
+          showingAll = !showingAll;
+          for (var i = 0; i < extraEntries.length; i++) {
+            if (showingAll) {
+              extraEntries[i].removeAttribute('hidden');
+            } else {
+              extraEntries[i].setAttribute('hidden', '');
+            }
+          }
+          viewAllBtn.setAttribute('aria-expanded', String(showingAll));
+          if (viewAllLabel) viewAllLabel.textContent = showingAll ? 'Show Less' : 'View All';
+          if (viewAllUr) viewAllUr.textContent = showingAll ? 'کم دیکھیں' : 'سب دیکھیں';
+          if (viewAllIcon) {
+            viewAllIcon.className = showingAll
+              ? 'ph-bold ph-caret-up text-[12px]'
+              : 'ph-bold ph-caret-down text-[12px]';
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -51,6 +51,7 @@ Types: زمین ہموار کرنا (land leveling, per hour, hours stepper, def
 
 ## Projects & deals (DESIGN)
 Sites/projects with income (آمد), direct cost (خرچ), profit (منافع); filters all/active/complete; create new project by name. Result = linked income - linked direct costs; may be a loss. Do not double count.
+For the existing V2 project summaries, use linked delivery and service totals as recorded/billed income minus project-linked expenses. Label the difference as recorded net, not cash profit; do not include the unused `project_costs` table in the same summary.
 
 ## Bills (DESIGN)
 Digital bill for a customer and a period: bill number HB-NNNN, business header, table (date, description with quantity and rate, amount), totals: total bill, old balance (toggle "پرانا حساب"), received amount (shows receiver, e.g. سید احمد), remaining, signature image `design/assets/syed_ahmed_signature.jpg`, date. Actions: share, save as image. Bill lines preserve the saved item, quantity, rate and total.
