@@ -25,6 +25,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get navMore => 'مزید';
 
   @override
+  String get navHandover => 'حوالگی';
+
+  @override
+  String get navPayment => 'وصولی';
+
+  @override
   String get moreTitle => 'مزید اور رپورٹس';
 
   @override
@@ -175,7 +181,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get homeGeneralBook => 'جنرل کھاتہ';
 
   @override
-  String get homeCustomerBook => 'کسٹمر کھاتہ';
+  String get homeCustomerBook => 'کسٹمرز';
 
   @override
   String get homeOperationsTitle => 'کاروباری امور';
@@ -245,6 +251,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get homeTodayEntries => 'آج کے اندراجات';
 
   @override
+  String get homeShowLessEntries => 'کم دیکھیں';
+
+  @override
   String get homeNoCashAccounts => 'کوئی نقدی کھاتہ ترتیب نہیں دیا گیا۔';
 
   @override
@@ -271,6 +280,21 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get homePaymentReceived => 'رقم وصول ہوئی';
+
+  @override
+  String get homeServiceEntry => 'خدمات';
+
+  @override
+  String get homeExpenseEntry => 'اخراجات';
+
+  @override
+  String get homePurchaseEntry => 'خریداری';
+
+  @override
+  String get homeDieselEntry => 'ڈیزل';
+
+  @override
+  String get homeHandoverEntry => 'حوالگی';
 
   @override
   String get homeDeliveryFallback => 'ڈیلیوری';

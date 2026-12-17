@@ -20,4 +20,9 @@ class AppColors {
   static const loginNavy = Color(0xFF141B27);
   static const loginAmber = Color(0xFFFF9E0B);
   static const loginIconMuted = Color(0xFF53677B);
+  static const navyDeep = Color(0xFF141A26);
+  static const navyMid = Color(0xFF1E2430);
+  static const goldBrand = Color(0xFFE6A832);
+  static const goldBright = Color(0xFFF79E1B);
+  static const goldPale = Color(0xFFF7C96E);
 }

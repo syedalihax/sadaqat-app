@@ -11,6 +11,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sadaqat_app/features/auth/ui/login_screen.dart';
 import 'package:sadaqat_app/features/auth/ui/password_reset_screen.dart';
 import 'package:sadaqat_app/app/router.dart';
+import 'package:sadaqat_app/app/shell_screen.dart';
 import 'package:sadaqat_app/features/home/data/home_dashboard.dart';
 import 'package:sadaqat_app/features/home/providers/home_providers.dart';
 import 'package:sadaqat_app/features/home/ui/home_screen.dart';
@@ -36,6 +37,28 @@ Widget _localizedApp(Widget child) => ProviderScope(
 );
 
 void main() {
+  testWidgets('Home shell shows the four bilingual Stitch destinations', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      _localizedApp(
+        const AppShell(
+          currentLocation: '/home',
+          child: Scaffold(body: Center(child: Text('Dashboard'))),
+        ),
+      ),
+    );
+
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Handover'), findsOneWidget);
+    expect(find.text('Payment'), findsOneWidget);
+    expect(find.text('More'), findsOneWidget);
+    expect(find.text('حوالگی'), findsOneWidget);
+    expect(find.text('وصولی'), findsOneWidget);
+    expect(find.text('ڈمپر'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('App notifications use the custom top popup', (
     WidgetTester tester,
   ) async {
@@ -225,7 +248,20 @@ void main() {
       ProviderScope(
         overrides: [
           homeDashboardProvider.overrideWith((ref) async => summary),
-          homeEntriesProvider.overrideWith((ref) async => <HomeEntry>[]),
+          homeEntriesProvider.overrideWith(
+            (ref) async => [
+              for (var index = 1; index <= 5; index++)
+                HomeEntry(
+                  id: 'entry-$index',
+                  title: 'Entry $index',
+                  subtitle: '',
+                  book: 'dumper',
+                  occurredAt: DateTime(2026, 12, 12, index),
+                  amount: Decimal.fromInt(index * 1000),
+                  type: HomeEntryType.delivery,
+                ),
+            ],
+          ),
           homeDisplayNameProvider.overrideWith((ref) async => 'سید علی'),
         ],
         child: MaterialApp(
@@ -241,18 +277,34 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    expect(find.text('Books'), findsOneWidget);
     expect(find.text('کھاتے'), findsOneWidget);
-    expect(find.text('ڈمپر کھاتہ'), findsOneWidget);
-    expect(find.text('جنرل کھاتہ'), findsOneWidget);
-    expect(find.text('کسٹمر کھاتہ'), findsOneWidget);
+    expect(find.text('Dumper Book'), findsOneWidget);
+    expect(find.text('General Book'), findsOneWidget);
+    expect(find.text('Customers'), findsOneWidget);
+    expect(find.text('Business Operations'), findsOneWidget);
+    expect(find.text("Today's Entries"), findsOneWidget);
+    expect(find.text('Rs. 92,500'), findsOneWidget);
     expect(find.text('مالک کیش'), findsNothing);
     expect(find.text('روپے 9,90,000'), findsNothing);
-    expect(find.text('روپے 24,200'), findsOneWidget);
+    expect(find.text('روپے 24,200'), findsNothing);
+    expect(find.text('Entry 4'), findsNothing);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.text('چھپائیں'));
+    await tester.tap(find.byKey(const ValueKey('toggleBalance')));
     await tester.pump();
-    expect(find.text('روپے ••••••'), findsOneWidget);
+    expect(find.text('Rs. ••••••'), findsOneWidget);
+
+    final viewAll = find.text('View All');
+    final scrollable = find
+        .ancestor(of: viewAll, matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(viewAll, 300, scrollable: scrollable);
+    await tester.pumpAndSettle();
+    await tester.tap(viewAll);
+    await tester.pumpAndSettle();
+    expect(find.text('Entry 4'), findsOneWidget);
+    expect(find.text('Show Less'), findsOneWidget);
   });
 
   test('Home dashboard parser preserves decimal values', () {

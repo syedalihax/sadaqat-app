@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -18,25 +19,14 @@ class AppShell extends StatelessWidget {
   final Widget child;
 
   int get _selectedIndex {
-    if (currentLocation.startsWith('/dumper')) return 1;
-    if (currentLocation.startsWith('/general')) return 2;
-    if (currentLocation.startsWith('/customers')) {
-      return 3;
-    }
-    if (currentLocation.startsWith('/more') ||
-        currentLocation.startsWith('/cash') ||
-        currentLocation.startsWith('/operations') ||
-        currentLocation.startsWith('/services') ||
-        currentLocation.startsWith('/reports') ||
-        currentLocation.startsWith('/yard-settings') ||
-        currentLocation.startsWith('/backup')) {
-      return 4;
-    }
+    if (currentLocation.startsWith('/cash')) return 1;
+    if (currentLocation.startsWith('/payments')) return 2;
+    if (currentLocation.startsWith('/more')) return 3;
     return 0;
   }
 
   void _navigate(BuildContext context, int index) {
-    const paths = ['/home', '/dumper', '/general', '/customers', '/more'];
+    const paths = ['/home', '/cash', '/payments/new', '/more'];
     context.go(paths[index]);
   }
 
@@ -47,52 +37,125 @@ class AppShell extends StatelessWidget {
       body: child,
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
-          color: AppColors.surfaceCard,
+          color: AppColors.navyDeep,
           boxShadow: [
             BoxShadow(
-              color: Color(0x1F1F2329),
-              blurRadius: 18,
-              offset: Offset(0, -4),
-              spreadRadius: -8,
+              color: Color(0x4D141A26),
+              blurRadius: 20,
+              offset: Offset(0, -6),
             ),
           ],
         ),
         child: SafeArea(
           top: false,
-          child: NavigationBar(
-            height: 68,
-            selectedIndex: _selectedIndex,
-            backgroundColor: AppColors.surfaceCard,
-            indicatorColor: AppColors.tealClay,
-            labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-            onDestinationSelected: (index) => _navigate(context, index),
-            destinations: [
-              NavigationDestination(
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-                label: strings.navHome,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Row(
+                children: [
+                  _NavigationItem(
+                    label: 'Home',
+                    urduLabel: strings.navHome,
+                    icon: Icons.home_filled,
+                    selected: _selectedIndex == 0,
+                    onTap: () => _navigate(context, 0),
+                  ),
+                  _NavigationItem(
+                    label: 'Handover',
+                    urduLabel: strings.navHandover,
+                    icon: Icons.swap_horiz_rounded,
+                    selected: _selectedIndex == 1,
+                    onTap: () => _navigate(context, 1),
+                  ),
+                  _NavigationItem(
+                    label: 'Payment',
+                    urduLabel: strings.navPayment,
+                    icon: Icons.account_balance_wallet_outlined,
+                    selected: _selectedIndex == 2,
+                    onTap: () => _navigate(context, 2),
+                  ),
+                  _NavigationItem(
+                    label: 'More',
+                    urduLabel: strings.navMore,
+                    icon: Icons.more_horiz_rounded,
+                    iconAsset: 'assets/icons/home/nav-more.svg',
+                    selected: _selectedIndex == 3,
+                    onTap: () => _navigate(context, 3),
+                  ),
+                ],
               ),
-              NavigationDestination(
-                icon: Icon(Icons.local_shipping_outlined),
-                selectedIcon: Icon(Icons.local_shipping),
-                label: strings.navDumper,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.menu_book_outlined),
-                selectedIcon: Icon(Icons.menu_book),
-                label: strings.navGeneral,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.people_outline),
-                selectedIcon: Icon(Icons.people),
-                label: strings.navCustomers,
-              ),
-              NavigationDestination(
-                icon: Icon(Icons.grid_view_outlined),
-                selectedIcon: Icon(Icons.grid_view),
-                label: strings.navMore,
-              ),
-            ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NavigationItem extends StatelessWidget {
+  const _NavigationItem({
+    required this.label,
+    required this.urduLabel,
+    required this.icon,
+    this.iconAsset,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final String urduLabel;
+  final IconData icon;
+  final String? iconAsset;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? AppColors.goldBright : Colors.white60;
+    final iconPath = iconAsset;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: '$label, $urduLabel',
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (iconPath == null)
+                  Icon(icon, size: 20, color: color)
+                else
+                  SvgPicture.asset(
+                    iconPath,
+                    width: 20,
+                    height: 20,
+                    colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+                  ),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 10,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  urduLabel,
+                  textDirection: TextDirection.rtl,
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 9,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

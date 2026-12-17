@@ -124,6 +124,18 @@ abstract class AppLocalizations {
   /// **'مزید'**
   String get navMore;
 
+  /// No description provided for @navHandover.
+  ///
+  /// In ur, this message translates to:
+  /// **'حوالگی'**
+  String get navHandover;
+
+  /// No description provided for @navPayment.
+  ///
+  /// In ur, this message translates to:
+  /// **'وصولی'**
+  String get navPayment;
+
   /// No description provided for @moreTitle.
   ///
   /// In ur, this message translates to:
@@ -415,7 +427,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeCustomerBook.
   ///
   /// In ur, this message translates to:
-  /// **'کسٹمر کھاتہ'**
+  /// **'کسٹمرز'**
   String get homeCustomerBook;
 
   /// No description provided for @homeOperationsTitle.
@@ -544,6 +556,12 @@ abstract class AppLocalizations {
   /// **'آج کے اندراجات'**
   String get homeTodayEntries;
 
+  /// No description provided for @homeShowLessEntries.
+  ///
+  /// In ur, this message translates to:
+  /// **'کم دیکھیں'**
+  String get homeShowLessEntries;
+
   /// No description provided for @homeNoCashAccounts.
   ///
   /// In ur, this message translates to:
@@ -591,6 +609,36 @@ abstract class AppLocalizations {
   /// In ur, this message translates to:
   /// **'رقم وصول ہوئی'**
   String get homePaymentReceived;
+
+  /// No description provided for @homeServiceEntry.
+  ///
+  /// In ur, this message translates to:
+  /// **'خدمات'**
+  String get homeServiceEntry;
+
+  /// No description provided for @homeExpenseEntry.
+  ///
+  /// In ur, this message translates to:
+  /// **'اخراجات'**
+  String get homeExpenseEntry;
+
+  /// No description provided for @homePurchaseEntry.
+  ///
+  /// In ur, this message translates to:
+  /// **'خریداری'**
+  String get homePurchaseEntry;
+
+  /// No description provided for @homeDieselEntry.
+  ///
+  /// In ur, this message translates to:
+  /// **'ڈیزل'**
+  String get homeDieselEntry;
+
+  /// No description provided for @homeHandoverEntry.
+  ///
+  /// In ur, this message translates to:
+  /// **'حوالگی'**
+  String get homeHandoverEntry;
 
   /// No description provided for @homeDeliveryFallback.
   ///

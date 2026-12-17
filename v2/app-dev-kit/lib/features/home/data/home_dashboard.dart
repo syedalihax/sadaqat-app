@@ -90,6 +90,16 @@ class HomeDashboardSummary {
       Decimal.tryParse(value?.toString() ?? '') ?? Decimal.zero;
 }
 
+enum HomeEntryType {
+  delivery,
+  payment,
+  service,
+  expense,
+  purchase,
+  diesel,
+  handover,
+}
+
 class HomeEntry {
   const HomeEntry({
     required this.id,
@@ -98,7 +108,7 @@ class HomeEntry {
     required this.book,
     required this.occurredAt,
     required this.amount,
-    required this.isPayment,
+    required this.type,
   });
 
   final String id;
@@ -107,5 +117,7 @@ class HomeEntry {
   final String book;
   final DateTime occurredAt;
   final Decimal amount;
-  final bool isPayment;
+  final HomeEntryType type;
+
+  bool get isPayment => type == HomeEntryType.payment;
 }

@@ -5,6 +5,7 @@
 - Redesigned the Urdu RTL login screen to match the approved clay-style reference.
 - Added native Google Sign-In with Supabase ID-token exchange; it uses `GOOGLE_WEB_CLIENT_ID` from `env.json`.
 - Reworked Home to match the approved dashboard: removed the owner-cash/outstanding cards and added books, operations, vehicle counts, and recent entries.
+- Rebuilt Home to match the owner's latest Stitch reference with a navy cash card, illustrated book/action tiles, expandable live recent entries, and a four-item bilingual bottom navigation.
 
 ## 0.2.1+4 (testing)
 - Added a source-level gap report for the new approved Urdu RTL kit and the existing V2 app.
