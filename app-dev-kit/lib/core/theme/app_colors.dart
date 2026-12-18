@@ -24,5 +24,30 @@ class AppColors {
   static const navyMid = Color(0xFF1E2430);
   static const goldBrand = Color(0xFFE6A832);
   static const goldBright = Color(0xFFF79E1B);
+  static const goldWarm = Color(0xFFD98A1C);
   static const goldPale = Color(0xFFF7C96E);
+  static const cashIn = Color(0xFF15803D);
+  static const cashOut = Color(0xFFDC2626);
+  static const lightSurfaceBright = Color(0xFFFAF6EE);
+
+  static const homeCardGradient = <Color>[
+    Color(0xFF1A2233),
+    Color(0xFF141A26),
+    Color(0xFF0D111A),
+  ];
+  static const dumperCardGradient = <Color>[
+    Color(0xFFF6E6BE),
+    Color(0xFFF6E6BE),
+    Color(0xD9E6A832),
+  ];
+  static const generalCardGradient = <Color>[
+    Color(0xFF134E4A),
+    Color(0xFF0F3F3C),
+    Color(0xFF0A2E2B),
+  ];
+  static const customerCardGradient = <Color>[
+    Color(0xFFB53B1A),
+    Color(0xFF922B10),
+    Color(0xFF6B1C08),
+  ];
 }

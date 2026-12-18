@@ -146,73 +146,76 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      body: Stack(
-        children: [
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 72,
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFF969590), AppColors.surface],
+      body: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Stack(
+          children: [
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 72,
+              child: DecoratedBox(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF969590), AppColors.surface],
+                  ),
                 ),
               ),
             ),
-          ),
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(22, 4, 22, 6),
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 500),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _LoginHeader(strings: strings),
-                          SizedBox(height: constraints.maxHeight * 0.201),
-                          _LoginFormCard(
-                            strings: strings,
-                            emailController: _emailController,
-                            passwordController: _passwordController,
-                            obscurePassword: _obscurePassword,
-                            isLoading: isLoading,
-                            googleLoading: _googleLoading,
-                            error: _error,
-                            onPasswordVisibilityChanged: () => setState(
-                              () => _obscurePassword = !_obscurePassword,
+            SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(22, 4, 22, 6),
+                    child: Align(
+                      alignment: Alignment.topCenter,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 500),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _LoginHeader(strings: strings),
+                            SizedBox(height: constraints.maxHeight * 0.201),
+                            _LoginFormCard(
+                              strings: strings,
+                              emailController: _emailController,
+                              passwordController: _passwordController,
+                              obscurePassword: _obscurePassword,
+                              isLoading: isLoading,
+                              googleLoading: _googleLoading,
+                              error: _error,
+                              onPasswordVisibilityChanged: () => setState(
+                                () => _obscurePassword = !_obscurePassword,
+                              ),
+                              onForgotPassword: _resetPassword,
+                              onLogin: _signIn,
+                              onGoogleSignIn: _signInWithGoogle,
                             ),
-                            onForgotPassword: _resetPassword,
-                            onLogin: _signIn,
-                            onGoogleSignIn: _signInWithGoogle,
-                          ),
-                          SizedBox(height: constraints.maxHeight * 0.186),
-                          Directionality(
-                            textDirection: TextDirection.ltr,
-                            child: Text(
-                              strings.loginCopyright,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                color: AppColors.inkMuted,
-                                fontSize: 10,
+                            SizedBox(height: constraints.maxHeight * 0.186),
+                            Directionality(
+                              textDirection: TextDirection.ltr,
+                              child: Text(
+                                strings.loginCopyright,
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  color: AppColors.inkMuted,
+                                  fontSize: 10,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 # Changelog
 ## 0.2.2+5 (testing)
+- Replaced the old RTL/global theme rules with the approved Stitch design system: strict app-shell LTR, exact palette, clay decorations, Google fonts, and seed-free theme.
 - Added Android Back handling so pushed routes and non-home screens navigate back inside the app instead of exiting; the Home route remains open.
 - Added a native Android back-press callback so the app cannot exit through the system Back gesture and routes inside the app instead.
 - Added the configured Google Web OAuth Client ID and prepared live Google sign-in testing on Android.
@@ -66,3 +67,4 @@
 - Completed Phase 11 polish and release: zero-issue analyze, seven tests passing, and 54.9 MB release APK build.
 - Fixed report JSON field mapping, clamped date pickers to the 2027 data start, added item/unit rate prefill and customer pickup, and linked cash payments atomically to the selected custodian.
 - Moved the V1 download-page design into `v2/download-site` and published the V2 testing APK at the existing Vercel download URL.
+- Executed the approved four-document Stitch reset: strict LTR app shell, exact palette/typography/decorations, and rebuilt repository instruction files.

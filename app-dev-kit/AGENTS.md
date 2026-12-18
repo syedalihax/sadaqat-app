@@ -3,7 +3,7 @@
 Read `.github/copilot-instructions.md` first; the same rules apply to all agents.
 
 ## Project
-Android app (Flutter + Supabase) in **Urdu / RTL** for a family construction-material supply business in Quetta (brand shown in designs: صداقت میٹریل سپلائرز). Replaces paper notebooks: Dumper Book, General Book, Customer Book (khata), payments, bills, cash handover, purchases, diesel, expenses, services, projects, rates, reports.
+Android app (Flutter + Supabase) for a family construction-material supply business in Quetta (brand shown in designs: صداقت میٹریل سپلائرز). The app shell and navigation are **strictly LTR**; individual Urdu labels use RTL text direction. Replaces paper notebooks: Dumper Book, General Book, Customer Book (khata), payments, bills, cash handover, purchases, diesel, expenses, services, projects, rates, reports.
 
 ## Source-of-truth order
 1. Owner's latest message

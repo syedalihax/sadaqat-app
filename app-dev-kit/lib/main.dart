@@ -68,7 +68,7 @@ class SadaqatApp extends ConsumerWidget {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         builder: (context, child) {
           return Directionality(
-            textDirection: TextDirection.rtl,
+            textDirection: TextDirection.ltr,
             child: child ?? const SizedBox.shrink(),
           );
         },

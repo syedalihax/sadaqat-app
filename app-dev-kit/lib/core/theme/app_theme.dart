@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
@@ -7,17 +8,30 @@ class AppTheme {
   const AppTheme._();
 
   static ThemeData build() {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.tealBrand,
-      brightness: Brightness.light,
+    const colorScheme = ColorScheme.light(
+      primary: AppColors.navyDeep,
+      onPrimary: Colors.white,
+      primaryContainer: AppColors.navyMid,
+      onPrimaryContainer: AppColors.goldBright,
+      secondary: AppColors.goldBright,
+      onSecondary: AppColors.navyDeep,
+      secondaryContainer: AppColors.amberClay,
+      onSecondaryContainer: AppColors.amberDark,
+      tertiary: AppColors.terracotta,
+      onTertiary: Colors.white,
+      tertiaryContainer: AppColors.terracottaClay,
+      onTertiaryContainer: Color(0xFF611300),
       surface: AppColors.surface,
+      onSurface: AppColors.ink,
+      error: AppColors.cashOut,
+      onError: Colors.white,
     );
 
     return ThemeData(
-      useMaterial3: true,
+      useMaterial3: false,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.surface,
-      fontFamily: 'NotoSansArabic',
+      fontFamily: GoogleFonts.plusJakartaSans().fontFamily,
       textTheme: const TextTheme(
         headlineLarge: TextStyle(
           fontSize: 36,
