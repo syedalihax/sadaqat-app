@@ -32,7 +32,7 @@
   "loginButtonUrdu": "(لاگ ان)",
   "loginDivider": "OR (یا)",
   "loginGoogle": "Continue with Google",
-  "loginGoogleNotConfigured": "گوگل لاگ ان ابھی ترتیب نہیں دیا گیا۔",
+  "loginGoogleNotConfigured": "گوگل لاگ ان کے لیے Google OAuth اور Supabase Google provider مکمل ترتیب نہیں ہے۔",
   "loginGoogleFailed": "گوگل کے ذریعے لاگ ان نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
   "loginPrivacyPolicy": "Privacy Policy",
   "loginCopyright": "Copyright © Sadaqat Material Suppliers 2026. All Rights Reserved.",

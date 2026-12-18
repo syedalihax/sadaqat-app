@@ -106,7 +106,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get loginGoogle => 'Continue with Google';
 
   @override
-  String get loginGoogleNotConfigured => 'گوگل لاگ ان ابھی ترتیب نہیں دیا گیا۔';
+  String get loginGoogleNotConfigured =>
+      'گوگل لاگ ان کے لیے Google OAuth اور Supabase Google provider مکمل ترتیب نہیں ہے۔';
 
   @override
   String get loginGoogleFailed =>

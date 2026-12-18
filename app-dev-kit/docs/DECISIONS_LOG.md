@@ -53,5 +53,6 @@ The following work was completed before the new kit was applied. These checkmark
 - 2026-12-17: Published test release `0.2.2+5` to the public Vercel download page and verified the anonymous APK download checksum against the local release build. The local `env.json` has no `GOOGLE_WEB_CLIENT_ID`, so Google sign-in reports that it is not configured.
 - 2026-12-18: Redesigned the General Book and Customers screens against their latest Stitch references; kept live repository data and actions intact.
 - 2026-12-18: Fixed auth diagnostics and added approved-profile enforcement after email/Google sign-in. Verified the live project has 3 auth users and 3 profiles (1 owner, 2 staff); Google provider remains disabled until the owner supplies Google OAuth setup.
+- 2026-12-18: Added Google sign-in initialization retry recovery and clearer missing-OAuth setup messaging. Live Supabase reports Google disabled and env.json has no Google Web Client ID. Android package: com.sadaqat.sadaqat_app; debug/release SHA-1: 24:64:98:5F:B5:B2:06:4B:53:41:29:AE:ED:DD:38:58:4F:5B:91:FF.
 
 ## Needs owner confirmation (agents add items here)

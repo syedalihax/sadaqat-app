@@ -1,5 +1,6 @@
 # Changelog
 ## 0.2.2+5 (testing)
+- Fixed Google sign-in initialization retries and added a clear setup-state message while Google OAuth and the Supabase provider remain unconfigured.
 - Fixed release authentication configuration by rebuilding with `env.json`; login and password-reset now receive real Supabase configuration and show backend error details.
 - Added approved-member verification after email and Google sign-in so unapproved accounts are signed out.
 - Updated the login screen to the owner's latest navy-and-amber reference.

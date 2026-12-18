@@ -289,7 +289,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginGoogleNotConfigured.
   ///
   /// In ur, this message translates to:
-  /// **'گوگل لاگ ان ابھی ترتیب نہیں دیا گیا۔'**
+  /// **'گوگل لاگ ان کے لیے Google OAuth اور Supabase Google provider مکمل ترتیب نہیں ہے۔'**
   String get loginGoogleNotConfigured;
 
   /// No description provided for @loginGoogleFailed.

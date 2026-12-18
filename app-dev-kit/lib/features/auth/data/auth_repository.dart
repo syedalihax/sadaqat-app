@@ -29,7 +29,12 @@ class AuthRepository {
 
     final googleSignIn = GoogleSignIn.instance;
     _googleInitialization ??= googleSignIn.initialize(serverClientId: clientId);
-    await _googleInitialization;
+    try {
+      await _googleInitialization;
+    } catch (_) {
+      _googleInitialization = null;
+      rethrow;
+    }
 
     final account = await googleSignIn.authenticate();
     final idToken = account.authentication.idToken;
