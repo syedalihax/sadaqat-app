@@ -1,5 +1,6 @@
 # Changelog
 ## 0.2.2+5 (testing)
+- Added the configured Google Web OAuth Client ID and prepared live Google sign-in testing on Android.
 - Fixed Google sign-in initialization retries and added a clear setup-state message while Google OAuth and the Supabase provider remain unconfigured.
 - Fixed release authentication configuration by rebuilding with `env.json`; login and password-reset now receive real Supabase configuration and show backend error details.
 - Added approved-member verification after email and Google sign-in so unapproved accounts are signed out.

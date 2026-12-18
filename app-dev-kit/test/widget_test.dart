@@ -247,7 +247,12 @@ void main() {
     await tester.tap(find.text('Continue with Google'));
     await tester.pump();
 
-    expect(find.text('گوگل لاگ ان ابھی ترتیب نہیں دیا گیا۔'), findsOneWidget);
+    expect(
+      find.text(
+        'گوگل لاگ ان کے لیے Google OAuth اور Supabase Google provider مکمل ترتیب نہیں ہے۔',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('Login matches the reference phone dimensions', (
