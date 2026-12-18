@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import 'package:decimal/decimal.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../core/constants/app_info.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -23,8 +22,6 @@ class HomeScreen extends ConsumerWidget {
     final strings = AppLocalizations.of(context);
     final summary = ref.watch(homeDashboardProvider);
     final entries = ref.watch(homeEntriesProvider);
-    final displayName = ref.watch(homeDisplayNameProvider);
-
     return Directionality(
       textDirection: ui.TextDirection.ltr,
       child: Scaffold(
@@ -33,13 +30,7 @@ class HomeScreen extends ConsumerWidget {
           bottom: false,
           child: Column(
             children: [
-              _Header(
-                name: displayName.when(
-                  data: (name) => name,
-                  loading: () => null,
-                  error: (error, stackTrace) => null,
-                ),
-              ),
+              const _Header(),
               Expanded(
                 child: ColoredBox(
                   color: AppColors.surface,
@@ -179,9 +170,7 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.name});
-
-  final String? name;
+  const _Header();
 
   @override
   Widget build(BuildContext context) {
@@ -218,12 +207,12 @@ class _Header extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          Expanded(
+          const Expanded(
             child: Text(
-              name?.isNotEmpty == true ? name! : kBusinessName,
+              'Syed Ali',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: Colors.white,
                 fontSize: 16,
                 fontWeight: FontWeight.w800,
@@ -657,7 +646,7 @@ class _OperationsGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       mainAxisSpacing: 10,
       crossAxisSpacing: 10,
-      childAspectRatio: MediaQuery.sizeOf(context).width < 380 ? 1.3 : 1.55,
+      childAspectRatio: 1.18,
       children: [
         for (final action in actions)
           _DashboardTile(

@@ -69,3 +69,4 @@
 - Moved the V1 download-page design into `v2/download-site` and published the V2 testing APK at the existing Vercel download URL.
 - Executed the approved four-document Stitch reset: strict LTR app shell, exact palette/typography/decorations, and rebuilt repository instruction files.
 - Recreated the Login screen again from the exact provided Stitch HTML/screenshot: 56px brand mark, 48px fields/buttons, 24px clay card, warm paper spacing, and strict LTR layout.
+- Recreated Home from the supplied Stitch reference: fixed Syed Ali header, 3-column Books, taller 2x2 operations grid, navy hero, and live divided entries.
