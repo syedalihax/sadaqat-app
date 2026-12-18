@@ -1,5 +1,7 @@
 # Changelog
 ## 0.2.2+5 (testing)
+- Fixed release authentication configuration by rebuilding with `env.json`; login and password-reset now receive real Supabase configuration and show backend error details.
+- Added approved-member verification after email and Google sign-in so unapproved accounts are signed out.
 - Updated the login screen to the owner's latest navy-and-amber reference.
 - Redesigned the login screen to match the supplied bilingual reference and routed password-reset email links back into the app.
 - Redesigned the Urdu RTL login screen to match the approved clay-style reference.

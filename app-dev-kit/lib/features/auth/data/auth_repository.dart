@@ -18,6 +18,7 @@ class AuthRepository {
       email: email.trim(),
       password: password,
     );
+    await _ensureApprovedMember();
   }
 
   Future<void> signInWithGoogle({required String serverClientId}) async {
@@ -40,6 +41,26 @@ class AuthRepository {
       provider: OAuthProvider.google,
       idToken: idToken,
     );
+    await _ensureApprovedMember();
+  }
+
+  Future<void> _ensureApprovedMember() async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) {
+      throw const AuthException('لاگ ان سیشن دستیاب نہیں ہے۔');
+    }
+
+    final profile = await _supabase
+        .from('profiles')
+        .select('id, role')
+        .eq('id', user.id)
+        .maybeSingle();
+    if (profile == null) {
+      await _supabase.auth.signOut();
+      throw const AuthException(
+        'یہ اکاؤنٹ منظور شدہ ممبران کی فہرست میں نہیں ہے۔',
+      );
+    }
   }
 
   Future<void> resetPassword({required String email}) async {

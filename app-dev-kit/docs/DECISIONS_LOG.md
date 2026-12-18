@@ -52,5 +52,6 @@ The following work was completed before the new kit was applied. These checkmark
 - 2026-12-15: Prepared test release `0.2.1+4`, retaining the existing APK signing certificate for in-place upgrades. Deployed the release to the public Vercel download page and verified the downloaded APK checksum matches the local build.
 - 2026-12-17: Published test release `0.2.2+5` to the public Vercel download page and verified the anonymous APK download checksum against the local release build. The local `env.json` has no `GOOGLE_WEB_CLIENT_ID`, so Google sign-in reports that it is not configured.
 - 2026-12-18: Redesigned the General Book and Customers screens against their latest Stitch references; kept live repository data and actions intact.
+- 2026-12-18: Fixed auth diagnostics and added approved-profile enforcement after email/Google sign-in. Verified the live project has 3 auth users and 3 profiles (1 owner, 2 staff); Google provider remains disabled until the owner supplies Google OAuth setup.
 
 ## Needs owner confirmation (agents add items here)

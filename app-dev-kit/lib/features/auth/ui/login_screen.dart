@@ -47,8 +47,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref
           .read(authRepositoryProvider)
           .signIn(email: email, password: password);
-    } on AuthException {
-      if (mounted) setState(() => _error = strings.loginFailed);
+    } on AuthException catch (error) {
+      if (mounted) {
+        final detail = error.message.trim();
+        setState(
+          () => _error = detail.isEmpty
+              ? strings.loginFailed
+              : '${strings.loginFailed}\n$detail',
+        );
+      }
     } on Exception {
       if (mounted) setState(() => _error = strings.loginFailed);
     } finally {
@@ -113,8 +120,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (error.code != GoogleSignInExceptionCode.canceled && mounted) {
         setState(() => _error = strings.loginGoogleFailed);
       }
-    } on AuthException {
-      if (mounted) setState(() => _error = strings.loginGoogleFailed);
+    } on AuthException catch (error) {
+      if (mounted) {
+        final detail = error.message.trim();
+        setState(
+          () => _error = detail.isEmpty
+              ? strings.loginGoogleFailed
+              : '${strings.loginGoogleFailed}\n$detail',
+        );
+      }
     } on Exception {
       if (mounted) setState(() => _error = strings.loginGoogleFailed);
     } finally {
