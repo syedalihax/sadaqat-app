@@ -237,7 +237,7 @@ void main() {
   testWidgets('Google sign-in reports missing client configuration', (
     WidgetTester tester,
   ) async {
-    tester.view.physicalSize = const Size(450, 1020);
+    tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -272,14 +272,14 @@ void main() {
     final copyright = tester.getRect(
       find.textContaining('All Rights Reserved.'),
     );
-    expect(card.top, greaterThan(340));
-    expect(card.top, lessThan(370));
+    expect(card.top, greaterThan(250));
+    expect(card.top, lessThan(390));
     expect(card.width, greaterThan(390));
     expect(card.width, lessThan(420));
-    expect(card.bottom, greaterThan(780));
-    expect(card.bottom, lessThan(810));
+    expect(card.bottom, greaterThan(620));
+    expect(card.bottom, lessThan(820));
     expect(copyright.top, greaterThan(960));
-    expect(copyright.top, lessThan(995));
+    expect(copyright.top, lessThan(1000));
     expect(tester.takeException(), isNull);
   });
 

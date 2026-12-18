@@ -148,73 +148,51 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       backgroundColor: AppColors.surface,
       body: Directionality(
         textDirection: TextDirection.ltr,
-        child: Stack(
-          children: [
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 72,
-              child: DecoratedBox(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFF969590), AppColors.surface],
-                  ),
-                ),
-              ),
-            ),
-            SafeArea(
-              child: LayoutBuilder(
-                builder: (context, constraints) => SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(22, 4, 22, 6),
-                    child: Align(
-                      alignment: Alignment.topCenter,
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 500),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            _LoginHeader(strings: strings),
-                            SizedBox(height: constraints.maxHeight * 0.201),
-                            _LoginFormCard(
-                              strings: strings,
-                              emailController: _emailController,
-                              passwordController: _passwordController,
-                              obscurePassword: _obscurePassword,
-                              isLoading: isLoading,
-                              googleLoading: _googleLoading,
-                              error: _error,
-                              onPasswordVisibilityChanged: () => setState(
-                                () => _obscurePassword = !_obscurePassword,
-                              ),
-                              onForgotPassword: _resetPassword,
-                              onLogin: _signIn,
-                              onGoogleSignIn: _signInWithGoogle,
-                            ),
-                            SizedBox(height: constraints.maxHeight * 0.186),
-                            Directionality(
-                              textDirection: TextDirection.ltr,
-                              child: Text(
-                                strings.loginCopyright,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  color: AppColors.inkMuted,
-                                  fontSize: 10,
-                                ),
-                              ),
-                            ),
-                          ],
+        child: SafeArea(
+          child: LayoutBuilder(
+            builder: (context, constraints) => SingleChildScrollView(
+              physics: const ClampingScrollPhysics(),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _LoginHeader(strings: strings),
+                      const SizedBox(height: 20),
+                      _LoginFormCard(
+                        strings: strings,
+                        emailController: _emailController,
+                        passwordController: _passwordController,
+                        obscurePassword: _obscurePassword,
+                        isLoading: isLoading,
+                        googleLoading: _googleLoading,
+                        error: _error,
+                        onPasswordVisibilityChanged: () => setState(
+                          () => _obscurePassword = !_obscurePassword,
+                        ),
+                        onForgotPassword: _resetPassword,
+                        onLogin: _signIn,
+                        onGoogleSignIn: _signInWithGoogle,
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        strings.loginCopyright,
+                        textDirection: TextDirection.ltr,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: AppColors.inkMuted,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -236,8 +214,8 @@ class _LoginHeader extends StatelessWidget {
           child: Text(
             strings.loginVersion,
             style: const TextStyle(
-              color: AppColors.loginNavy,
-              fontSize: 12,
+              color: AppColors.navyDeep,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -249,7 +227,7 @@ class _LoginHeader extends StatelessWidget {
         textDirection: TextDirection.ltr,
         style: const TextStyle(
           color: AppColors.loginNavy,
-          fontSize: 22,
+          fontSize: 19,
           fontWeight: FontWeight.w800,
         ),
       ),
@@ -260,20 +238,21 @@ class _LoginHeader extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 64,
-              height: 64,
+              width: 56,
+              height: 56,
               decoration: BoxDecoration(
-                color: AppColors.loginNavy,
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: [
+                color: AppColors.navyDeep,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: const [
                   BoxShadow(
-                    color: AppColors.loginNavy.withValues(alpha: 0.24),
-                    blurRadius: 20,
-                    offset: const Offset(0, 9),
+                    color: Color(0x4D141A26),
+                    blurRadius: 24,
+                    offset: Offset(0, 12),
+                    spreadRadius: -8,
                   ),
-                  const BoxShadow(
-                    color: Color(0x33FFFFFF),
-                    blurRadius: 2,
+                  BoxShadow(
+                    color: Color(0x24141426),
+                    blurRadius: 5,
                     offset: Offset(0, 2),
                   ),
                 ],
@@ -281,10 +260,10 @@ class _LoginHeader extends StatelessWidget {
               child: const Icon(
                 Icons.menu_book_outlined,
                 color: AppColors.loginAmber,
-                size: 31,
+                size: 28,
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 14),
             Flexible(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -296,7 +275,7 @@ class _LoginHeader extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: AppColors.loginNavy,
-                      fontSize: 20,
+                      fontSize: 17,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -306,8 +285,8 @@ class _LoginHeader extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: AppColors.loginAmber,
-                      fontSize: 15,
+                      color: AppColors.amberDark,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -351,15 +330,16 @@ class _LoginFormCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     key: const ValueKey('loginCard'),
-    padding: const EdgeInsets.fromLTRB(22, 24, 22, 22),
+    padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(
       color: AppColors.surfaceCard,
-      borderRadius: BorderRadius.circular(26),
+      borderRadius: BorderRadius.circular(24),
       boxShadow: const [
         BoxShadow(
-          color: Color(0x1F1F2329),
+          color: Color(0x1A1F2329),
           blurRadius: 24,
-          offset: Offset(0, 12),
+          offset: Offset(0, 10),
+          spreadRadius: -8,
         ),
         BoxShadow(
           color: Color(0xCCFFFFFF),
@@ -385,15 +365,15 @@ class _LoginFormCard extends StatelessWidget {
             fontWeight: FontWeight.w500,
           ),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(17),
+            borderRadius: BorderRadius.circular(16),
             borderSide: BorderSide.none,
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(17),
+            borderRadius: BorderRadius.circular(16),
             borderSide: BorderSide.none,
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(17),
+            borderRadius: BorderRadius.circular(16),
             borderSide: const BorderSide(
               color: AppColors.loginNavy,
               width: 1.5,
@@ -409,7 +389,7 @@ class _LoginFormCard extends StatelessWidget {
             const SizedBox(height: 14),
           ],
           SizedBox(
-            height: 56,
+            height: 48,
             child: Directionality(
               textDirection: TextDirection.ltr,
               child: TextField(
@@ -424,9 +404,9 @@ class _LoginFormCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           SizedBox(
-            height: 56,
+            height: 48,
             child: Directionality(
               textDirection: TextDirection.ltr,
               child: TextField(
@@ -486,17 +466,17 @@ class _LoginFormCard extends StatelessWidget {
           ),
           SizedBox(
             width: double.infinity,
-            height: 58,
+            height: 48,
             child: ElevatedButton(
               key: const ValueKey('loginButton'),
               onPressed: isLoading ? null : onLogin,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.loginNavy,
                 foregroundColor: Colors.white,
-                elevation: 7,
-                shadowColor: AppColors.loginNavy.withValues(alpha: 0.25),
+                elevation: 0,
+                shadowColor: AppColors.navyDeep.withValues(alpha: 0.36),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(17),
+                  borderRadius: BorderRadius.circular(16),
                 ),
               ),
               child: isLoading && !googleLoading
@@ -530,7 +510,7 @@ class _LoginFormCard extends StatelessWidget {
                     ),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           Row(
             children: [
               const Expanded(
@@ -552,10 +532,10 @@ class _LoginFormCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
-            height: 56,
+            height: 48,
             child: ElevatedButton(
               onPressed: isLoading ? null : onGoogleSignIn,
               style: ElevatedButton.styleFrom(
@@ -564,7 +544,7 @@ class _LoginFormCard extends StatelessWidget {
                 elevation: 3,
                 shadowColor: const Color(0x1F1F2329),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(17),
+                  borderRadius: BorderRadius.circular(16),
                 ),
               ),
               child: googleLoading
@@ -601,7 +581,7 @@ class _LoginFormCard extends StatelessWidget {
                     ),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
           Text(
             strings.loginPrivacyPolicy,
             textDirection: TextDirection.ltr,
