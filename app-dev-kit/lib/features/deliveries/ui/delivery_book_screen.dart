@@ -207,8 +207,8 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
           ),
         ),
         IconButton(
-          tooltip: strings.bookRefresh,
-          onPressed: _loading ? null : _load,
+          tooltip: 'Notifications',
+          onPressed: null,
           style: IconButton.styleFrom(
             foregroundColor: Colors.white,
             backgroundColor: Colors.white.withValues(alpha: 0.1),
@@ -633,17 +633,27 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
     ),
     child: Row(
       children: [
-        SvgPicture.asset(
-          'assets/icons/home/book-dumper.svg',
-          width: 36,
-          height: 36,
+        IconButton(
+          tooltip: 'Back',
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/home');
+            }
+          },
+          style: IconButton.styleFrom(
+            foregroundColor: Colors.white,
+            backgroundColor: Colors.white.withValues(alpha: 0.1),
+            fixedSize: const Size(40, 40),
+            padding: EdgeInsets.zero,
+          ),
+          icon: const Icon(Icons.arrow_back_rounded, size: 20),
         ),
-        const SizedBox(width: 12),
-        Expanded(
+        const Expanded(
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Dumper Book',
                 style: TextStyle(
                   color: Colors.white,
@@ -664,43 +674,41 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
             ],
           ),
         ),
-        Semantics(
-          label: 'Notifications',
-          child: SizedBox(
-            width: 40,
-            height: 40,
-            child: Stack(
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.notifications_none_rounded,
-                      color: Colors.white,
-                      size: 20,
-                    ),
+        SizedBox(
+          width: 40,
+          height: 40,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.notifications_none_rounded,
+                    color: Colors.white,
+                    size: 20,
                   ),
                 ),
-                Positioned(
-                  top: 10,
-                  right: 10,
-                  child: Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: AppColors.goldBright,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.navyDeep, width: 2),
-                    ),
+              ),
+              Positioned(
+                top: 8,
+                right: 8,
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: AppColors.goldBright,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.navyDeep, width: 2),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ],
@@ -853,7 +861,7 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
                             ),
                           ),
                           Text(
-                            'ڈرائیور کے پاس نقدی',
+                            'ڈرائیور کے پاس پیسہ',
                             textDirection: TextDirection.rtl,
                             style: TextStyle(
                               color: AppColors.navyMid,
