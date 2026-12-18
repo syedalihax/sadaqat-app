@@ -9,6 +9,8 @@ import 'package:decimal/decimal.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:sadaqat_app/features/auth/data/auth_repository.dart';
+import 'package:sadaqat_app/features/auth/providers/auth_providers.dart';
 import 'package:sadaqat_app/features/auth/ui/login_screen.dart';
 import 'package:sadaqat_app/features/auth/ui/password_reset_screen.dart';
 import 'package:sadaqat_app/app/router.dart';
@@ -300,6 +302,40 @@ void main() {
     expect(find.text('ای میل اور پاس ورڈ درج کریں۔'), findsOneWidget);
   });
 
+  testWidgets('Login shows the Supabase password reset error detail', (
+    WidgetTester tester,
+  ) async {
+    final repository = _PasswordResetFailureRepository();
+    addTearDown(repository.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [authRepositoryProvider.overrideWithValue(repository)],
+        child: MaterialApp(
+          locale: const Locale('ur'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const Directionality(
+            textDirection: TextDirection.rtl,
+            child: LoginScreen(),
+          ),
+        ),
+      ),
+    );
+
+    await tester.enterText(
+      find.byType(TextField).first,
+      'syedalihax@gmail.com',
+    );
+    await tester.tap(find.text('Forgot Password?'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('پاس ورڈ ری سیٹ ای میل نہیں بھیجی جا سکی۔'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('redirect URL is not allowed'), findsOneWidget);
+  });
+
   testWidgets('Password reset rejects mismatched passwords', (
     WidgetTester tester,
   ) async {
@@ -419,9 +455,7 @@ void main() {
     expect(find.text('Rs. ••••••'), findsOneWidget);
 
     final viewAll = find.text('View All');
-    final scrollable = find
-        .ancestor(of: viewAll, matching: find.byType(Scrollable))
-        .first;
+    final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(viewAll, 300, scrollable: scrollable);
     await tester.pumpAndSettle();
     await tester.tap(viewAll);
@@ -659,11 +693,33 @@ void main() {
   });
 }
 
+class _PasswordResetFailureRepository extends AuthRepository {
+  factory _PasswordResetFailureRepository() {
+    final client = SupabaseClient(
+      'https://example.supabase.co',
+      'test-anon-key',
+    );
+    return _PasswordResetFailureRepository._(client);
+  }
+
+  _PasswordResetFailureRepository._(this.client) : super(client);
+
+  final SupabaseClient client;
+
+  void dispose() => client.auth.stopAutoRefresh();
+
+  @override
+  Future<void> resetPassword({required String email}) async {
+    throw AuthException('redirect URL is not allowed');
+  }
+}
+
 BusinessBookSnapshot _dumperBookSnapshot() => BusinessBookSnapshot(
   cashAccountName: 'Driver Syed Ahmed',
   cashBalance: Decimal.parse('18500'),
   todayLoads: 4,
   todayCashSpent: Decimal.parse('3200'),
+  todayWorkTotal: Decimal.parse('29200'),
   records: [
     BusinessBookRecord(
       id: 'delivery-1',

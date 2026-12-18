@@ -50,6 +50,7 @@ class BusinessBookSnapshot {
     required this.records,
     required this.todayLoads,
     required this.todayCashSpent,
+    required this.todayWorkTotal,
   });
 
   final String cashAccountName;
@@ -57,6 +58,7 @@ class BusinessBookSnapshot {
   final List<BusinessBookRecord> records;
   final int todayLoads;
   final Decimal todayCashSpent;
+  final Decimal todayWorkTotal;
 }
 
 class BusinessBookRepository {
@@ -136,14 +138,16 @@ class BusinessBookRepository {
     final cashEntries = resultSets[2];
     final today = businessToday;
     var todayDeliveries = const <Map<String, dynamic>>[];
+    var todayServices = const <Map<String, dynamic>>[];
     var todayCashEntries = const <Map<String, dynamic>>[];
-    if (kind == BusinessBookKind.dumper) {
+    if (kind == BusinessBookKind.dumper || kind == BusinessBookKind.general) {
       final startDate = DateTime(start.year, start.month, start.day);
       final endDate = DateTime(end.year, end.month, end.day);
       final includesToday =
           !today.isBefore(startDate) && !today.isAfter(endDate);
       if (includesToday) {
         todayDeliveries = deliveries;
+        todayServices = services;
         todayCashEntries = cashEntries;
       } else {
         final todayDate = _date(today);
@@ -153,10 +157,20 @@ class BusinessBookRepository {
           _fetchAll(
             (from, to) => _client
                 .from('deliveries')
-                .select('id,delivery_date,loads,vehicles(name,type)')
+                .select('id,delivery_date,loads,total,vehicles(name,type)')
                 .isFilter('deleted_at', null)
                 .gte('delivery_date', todayDate)
                 .lte('delivery_date', todayDate)
+                .order('created_at')
+                .range(from, to),
+          ),
+          _fetchAll(
+            (from, to) => _client
+                .from('services')
+                .select('id,service_date,total,vehicles(name,type)')
+                .isFilter('deleted_at', null)
+                .gte('service_date', todayDate)
+                .lte('service_date', todayDate)
                 .order('created_at')
                 .range(from, to),
           ),
@@ -173,7 +187,8 @@ class BusinessBookRepository {
           ),
         ]);
         todayDeliveries = dailySets[0];
-        todayCashEntries = dailySets[1];
+        todayServices = dailySets[1];
+        todayCashEntries = dailySets[2];
       }
     }
     final paymentIds = _references(cashEntries, 'payment');
@@ -230,6 +245,22 @@ class BusinessBookRepository {
             Decimal.zero,
             (total, row) => total + Decimal.parse(row['amount'].toString()),
           ),
+      todayWorkTotal: kind == BusinessBookKind.general
+          ? todayDeliveries
+                    .where((row) => _belongsToBook(row['vehicles'], kind))
+                    .fold<Decimal>(
+                      Decimal.zero,
+                      (total, row) =>
+                          total + Decimal.parse(row['total'].toString()),
+                    ) +
+                todayServices
+                    .where((row) => _belongsToBook(row['vehicles'], kind))
+                    .fold<Decimal>(
+                      Decimal.zero,
+                      (total, row) =>
+                          total + Decimal.parse(row['total'].toString()),
+                    )
+          : Decimal.zero,
     );
   }
 

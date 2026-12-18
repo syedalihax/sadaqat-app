@@ -288,190 +288,205 @@ class _CashCardState extends State<_CashCard> {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(24),
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 178),
-        padding: const EdgeInsets.all(20),
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF1A2233), AppColors.navyDeep, Color(0xFF0D111A)],
+    return Container(
+      constraints: const BoxConstraints(minHeight: 186),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.22),
+            blurRadius: 22,
+            offset: const Offset(0, 9),
           ),
-        ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(26),
         child: Stack(
           children: [
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.2),
+                  ),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0xFF1A2233),
+                      AppColors.navyDeep,
+                      Color(0xFF0D111A),
+                    ],
+                  ),
+                ),
+              ),
+            ),
             Positioned(
-              right: -36,
-              top: -34,
+              right: -32,
+              top: -32,
+              child: Container(
+                width: 144,
+                height: 144,
+                decoration: const BoxDecoration(
+                  gradient: RadialGradient(
+                    colors: [Color(0x33EB001B), Color(0x00EB001B)],
+                    stops: [0, 1],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 24,
+              bottom: -40,
               child: Container(
                 width: 128,
                 height: 128,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFEB001B).withValues(alpha: 0.22),
-                      blurRadius: 45,
-                      spreadRadius: 8,
-                    ),
-                  ],
+                decoration: const BoxDecoration(
+                  gradient: RadialGradient(
+                    colors: [Color(0x33F79E1B), Color(0x00F79E1B)],
+                    stops: [0, 1],
+                  ),
                 ),
               ),
             ),
-            Positioned(
-              right: 20,
-              bottom: -34,
-              child: Container(
-                width: 112,
-                height: 112,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.goldBright.withValues(alpha: 0.2),
-                      blurRadius: 40,
-                      spreadRadius: 8,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    SvgPicture.asset(
-                      'assets/icons/home/cash-chip.svg',
-                      width: 36,
-                      height: 28,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            "Today's Received Cash",
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            widget.title,
-                            textDirection: ui.TextDirection.rtl,
-                            style: const TextStyle(
-                              color: AppColors.goldPale,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
+            Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      SvgPicture.asset(
+                        'assets/icons/home/cash-chip.svg',
+                        width: 36,
+                        height: 28,
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Material(
-                      color: Colors.white.withValues(alpha: 0.1),
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        key: const ValueKey('toggleBalance'),
-                        customBorder: const CircleBorder(),
-                        onTap: () =>
-                            setState(() => _hideBalance = !_hideBalance),
-                        child: SizedBox(
-                          width: 36,
-                          height: 36,
-                          child: Icon(
-                            _hideBalance
-                                ? Icons.visibility_off_outlined
-                                : Icons.visibility_outlined,
-                            size: 17,
-                            color: Colors.white,
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              "Today's Received Cash",
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.2,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              widget.title,
+                              textDirection: ui.TextDirection.rtl,
+                              style: const TextStyle(
+                                color: AppColors.goldPale,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Material(
+                        color: Colors.white.withValues(alpha: 0.1),
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          key: const ValueKey('toggleBalance'),
+                          customBorder: const CircleBorder(),
+                          onTap: () =>
+                              setState(() => _hideBalance = !_hideBalance),
+                          child: SizedBox(
+                            width: 36,
+                            height: 36,
+                            child: Icon(
+                              _hideBalance
+                                  ? Icons.visibility_off_outlined
+                                  : Icons.visibility_outlined,
+                              size: 17,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  _hideBalance
-                      ? 'Rs. ••••••'
-                      : 'Rs. ${formatIndianNumber(widget.amount)}',
-                  key: const ValueKey('homeCashBalance'),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 30,
-                    height: 1,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
-                    fontFeatures: [FontFeature.tabularFigures()],
+                    ],
                   ),
-                ),
-                const SizedBox(height: 16),
-                Container(
-                  height: 1,
-                  color: Colors.white.withValues(alpha: 0.1),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              const Text(
-                                'Date',
-                                style: TextStyle(
-                                  color: Colors.white60,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 0.5,
+                  const SizedBox(height: 20),
+                  Text(
+                    _hideBalance
+                        ? 'Rs. ••••••'
+                        : 'Rs. ${formatIndianNumber(widget.amount)}',
+                    key: const ValueKey('homeCashBalance'),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 30,
+                      height: 1,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.5,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    height: 1,
+                    color: Colors.white.withValues(alpha: 0.1),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Text(
+                                  'Date',
+                                  style: TextStyle(
+                                    color: Colors.white60,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 0.5,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                'تاریخ',
-                                textDirection: ui.TextDirection.rtl,
-                                style: TextStyle(
-                                  color: AppColors.goldPale,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
+                                const SizedBox(width: 6),
+                                Text(
+                                  'تاریخ',
+                                  textDirection: ui.TextDirection.rtl,
+                                  style: TextStyle(
+                                    color: AppColors.goldPale,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            widget.date,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              fontFeatures: [FontFeature.tabularFigures()],
+                              ],
                             ),
-                          ),
-                        ],
+                            const SizedBox(height: 3),
+                            Text(
+                              widget.date,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    SvgPicture.asset(
-                      'assets/icons/home/cash-bubbles.svg',
-                      width: 46,
-                      height: 28,
-                    ),
-                  ],
-                ),
-              ],
+                      SvgPicture.asset(
+                        'assets/icons/home/cash-bubbles.svg',
+                        width: 46,
+                        height: 28,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ],
         ),

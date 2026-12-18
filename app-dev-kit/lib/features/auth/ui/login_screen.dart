@@ -76,10 +76,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         strings.loginResetSent,
         type: AppNotificationType.success,
       );
-    } on AuthException {
-      if (mounted) setState(() => _error = strings.loginResetFailed);
-    } on Exception {
-      if (mounted) setState(() => _error = strings.loginResetFailed);
+    } on AuthException catch (error) {
+      if (mounted) {
+        final detail = error.message.trim();
+        setState(
+          () => _error = detail.isEmpty
+              ? strings.loginResetFailed
+              : '${strings.loginResetFailed}\n$detail',
+        );
+      }
     } finally {
       if (mounted) {
         ref.read(authLoadingProvider.notifier).setLoading(false);

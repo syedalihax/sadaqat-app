@@ -1,5 +1,5 @@
 # Changelog
-## Unreleased
+## 0.2.2+5 (testing)
 - Updated the login screen to the owner's latest navy-and-amber reference.
 - Redesigned the login screen to match the supplied bilingual reference and routed password-reset email links back into the app.
 - Redesigned the Urdu RTL login screen to match the approved clay-style reference.
@@ -7,6 +7,8 @@
 - Reworked Home to match the approved dashboard: removed the owner-cash/outstanding cards and added books, operations, vehicle counts, and recent entries.
 - Rebuilt Home to match the owner's latest Stitch reference with a navy cash card, illustrated book/action tiles, expandable live recent entries, and a four-item bilingual bottom navigation.
 - Redesigned Dumper Book to match the latest Stitch reference with live driver cash, today's load/spend totals, illustrated actions, and Urdu-first live records.
+- Redesigned General Book to match the latest Stitch reference with a deep emerald summary card, Urdu actions, live daily work totals, and Urdu-first records.
+- Redesigned Customers to match the latest Stitch reference with the navy header, search/filter controls, active customer list, Urdu labels, and new-customer action.
 - Promoted the V2 Flutter app to the repository root, removed the retired V1 tree and duplicate design-kit copy, and organized the brand kit and current Home reference under `design/`.
 
 ## 0.2.1+4 (testing)

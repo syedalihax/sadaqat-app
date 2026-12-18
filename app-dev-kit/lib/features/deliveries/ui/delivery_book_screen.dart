@@ -129,56 +129,464 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
   ) {
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: AppBar(
-        backgroundColor: AppColors.surface,
-        elevation: 0,
-        title: Text(
-          _isDumper ? strings.bookDumperTitle : strings.bookGeneralTitle,
+      body: SafeArea(
+        bottom: false,
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Column(
+            children: [
+              _generalHeader(strings),
+              Expanded(
+                child: _loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : _error != null
+                    ? _errorView(strings)
+                    : _generalContent(snapshot!, strings),
+              ),
+            ],
+          ),
         ),
-        actions: [
-          IconButton(
-            tooltip: strings.bookRefresh,
-            onPressed: _loading ? null : _load,
-            icon: const Icon(Icons.refresh),
+      ),
+    );
+  }
+
+  Widget _generalHeader(AppLocalizations strings) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    decoration: const BoxDecoration(
+      color: AppColors.navyDeep,
+      borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+      boxShadow: [
+        BoxShadow(
+          color: Color(0x4D141A26),
+          blurRadius: 18,
+          offset: Offset(0, 8),
+        ),
+      ],
+    ),
+    child: Row(
+      children: [
+        IconButton(
+          tooltip: 'Back',
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/home');
+            }
+          },
+          style: IconButton.styleFrom(
+            foregroundColor: Colors.white,
+            backgroundColor: Colors.white.withValues(alpha: 0.1),
+            fixedSize: const Size(40, 40),
+            padding: EdgeInsets.zero,
+          ),
+          icon: const Icon(Icons.arrow_back_rounded, size: 20),
+        ),
+        const Expanded(
+          child: Column(
+            children: [
+              Text(
+                'General Book',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  height: 1.15,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Text(
+                'جنرل کھاتہ',
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  color: AppColors.goldBright,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+        IconButton(
+          tooltip: strings.bookRefresh,
+          onPressed: _loading ? null : _load,
+          style: IconButton.styleFrom(
+            foregroundColor: Colors.white,
+            backgroundColor: Colors.white.withValues(alpha: 0.1),
+            fixedSize: const Size(40, 40),
+            padding: EdgeInsets.zero,
+          ),
+          icon: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              const Center(
+                child: Icon(Icons.notifications_none_rounded, size: 20),
+              ),
+              Positioned(
+                right: 1,
+                top: 1,
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: AppColors.goldBright,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.navyDeep, width: 2),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Widget _generalContent(
+    BusinessBookSnapshot snapshot,
+    AppLocalizations strings,
+  ) => ListView(
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+    children: [
+      _generalCashCard(snapshot),
+      const SizedBox(height: 20),
+      Row(
+        children: [
+          const Expanded(
+            child: Text(
+              'General Actions',
+              style: TextStyle(
+                color: AppColors.ink,
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          const Text(
+            'جنرل کھاتے میں شامل کریں',
+            textDirection: TextDirection.rtl,
+            style: TextStyle(
+              color: AppColors.ink,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _error != null
-          ? _errorView(strings)
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          Expanded(
+            child: _DumperActionCard(
+              icon: 'assets/icons/home/entry-delivery.svg',
+              englishLabel: 'Add New',
+              urduLabel: 'نیا اندراج',
+              onTap: () => _openDumperRoute('/deliveries/new'),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _DumperActionCard(
+              icon: 'assets/icons/home/action-expense.svg',
+              englishLabel: 'Expenses',
+              urduLabel: 'اخراجات',
+              onTap: () => _openDumperRoute('/operations?tab=2'),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _DumperActionCard(
+              icon: 'assets/icons/home/entry-handover.svg',
+              englishLabel: 'Handover',
+              urduLabel: strings.menuCashHandover,
+              onTap: () => _openDumperRoute('/cash'),
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 20),
+      _dumperRecordsHeading(strings),
+      const SizedBox(height: 10),
+      if (snapshot.records.isEmpty)
+        _emptyState(strings)
+      else
+        _generalRecordList(snapshot.records),
+    ],
+  );
+
+  Widget _generalRecordList(List<BusinessBookRecord> records) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 8),
+    decoration: BoxDecoration(
+      color: AppColors.surfaceCard,
+      borderRadius: BorderRadius.circular(16),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x161F2329),
+          blurRadius: 18,
+          offset: Offset(0, 8),
+        ),
+      ],
+    ),
+    child: Column(
+      children: [
+        for (var index = 0; index < records.length; index++) ...[
+          if (index > 0)
+            const Divider(
+              height: 1,
+              thickness: 1,
+              color: AppColors.surfaceSoft,
+            ),
+          _generalRecordTile(records[index]),
+        ],
+      ],
+    ),
+  );
+
+  Widget _generalRecordTile(BusinessBookRecord record) {
+    final amountColor = record.direction == 1
+        ? const Color(0xFF15803D)
+        : record.direction == -1
+        ? const Color(0xFFDC2626)
+        : AppColors.ink;
+    final amountPrefix = record.direction == 1
+        ? '+'
+        : record.direction == -1
+        ? '-'
+        : '';
+    final subtitle = record.detail.isEmpty
+        ? formatUrduDate(record.occurredAt)
+        : record.detail;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 11),
+      child: Row(
+        children: [
+          SvgPicture.asset(
+            _dumperRecordAsset(record.kind),
+            width: 34,
+            height: 34,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Directionality(
+              textDirection: TextDirection.rtl,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    record.title.isEmpty ? 'ریکارڈ' : record.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.ink,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.inkMuted,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text(
+              '$amountPrefix${formatIndianNumber(record.amount)}',
+              style: TextStyle(
+                color: amountColor,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _generalCashCard(BusinessBookSnapshot snapshot) => Container(
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF134E4A), Color(0xFF0F3F3C), Color(0xFF0A2E2B)],
+      ),
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x33141A26),
+          blurRadius: 22,
+          offset: Offset(0, 10),
+        ),
+      ],
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(24),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -38,
+            top: -38,
+            child: _cashGlow(144, AppColors.goldBright.withValues(alpha: 0.15)),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _cashCard(snapshot!, strings),
-                const SizedBox(height: 16),
-                _actions(strings),
-                const SizedBox(height: 16),
-                _dateFilters(strings),
-                const SizedBox(height: 12),
                 Row(
                   children: [
-                    Expanded(
-                      child: Text(
-                        strings.bookRecords,
-                        style: Theme.of(context).textTheme.titleMedium,
+                    SvgPicture.asset(
+                      'assets/icons/dumper/cash-chip.svg',
+                      width: 36,
+                      height: 28,
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'General Work',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            'آج کا جنرل کام',
+                            textDirection: TextDirection.rtl,
+                            style: TextStyle(
+                              color: AppColors.goldBright,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    Text(
-                      '${formatDateInput(_start)} – ${formatDateInput(_end)}',
-                      style: Theme.of(context).textTheme.bodySmall,
+                    IconButton(
+                      tooltip: _cashVisible
+                          ? 'Hide general work total'
+                          : 'Show general work total',
+                      onPressed: () =>
+                          setState(() => _cashVisible = !_cashVisible),
+                      style: IconButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        backgroundColor: Colors.white.withValues(alpha: 0.1),
+                        fixedSize: const Size(36, 36),
+                        padding: EdgeInsets.zero,
+                      ),
+                      icon: Icon(
+                        _cashVisible
+                            ? Icons.visibility_rounded
+                            : Icons.visibility_off_rounded,
+                        size: 18,
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                if (snapshot.records.isEmpty)
-                  _emptyState(strings)
-                else
-                  ...snapshot.records.map(_recordTile),
+                const SizedBox(height: 20),
+                Text(
+                  _cashVisible
+                      ? 'Rs. ${formatIndianNumber(snapshot.todayWorkTotal)}'
+                      : 'Rs. ••••••',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 30,
+                    height: 1,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  height: 1,
+                  color: Colors.white.withValues(alpha: 0.15),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'TODAY آج',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Directionality(
+                            textDirection: TextDirection.rtl,
+                            child: Text(
+                              '${snapshot.todayLoads} ٹریکٹر لوڈ  |  آج کے خرچے ${formatIndianNumber(snapshot.todayCashSpent)}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      width: 46,
+                      height: 28,
+                      child: Stack(
+                        children: [
+                          Positioned(
+                            left: 0,
+                            child: Container(
+                              width: 24,
+                              height: 24,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFFE0001B),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            right: 0,
+                            child: Container(
+                              width: 24,
+                              height: 24,
+                              decoration: const BoxDecoration(
+                                color: AppColors.goldBright,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
-    );
-  }
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _dumperScreen(
     AppLocalizations strings,
@@ -898,133 +1306,6 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
     ),
   );
 
-  Widget _cashCard(BusinessBookSnapshot snapshot, AppLocalizations strings) =>
-      Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: _isDumper ? AppColors.terracotta : AppColors.charcoal,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              strings.bookCurrentCashHeld(snapshot.cashAccountName),
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              formatMoney(snapshot.cashBalance),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 28,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              strings.bookBalanceNotProfit,
-              style: TextStyle(color: Colors.white70, fontSize: 12),
-            ),
-          ],
-        ),
-      );
-
-  Widget _actions(AppLocalizations strings) => Wrap(
-    spacing: 8,
-    runSpacing: 8,
-    children: [
-      FilledButton.icon(
-        onPressed: () => context.push('/deliveries/new'),
-        icon: const Icon(Icons.add),
-        label: Text(strings.bookNewDelivery),
-      ),
-      OutlinedButton.icon(
-        onPressed: () => context.push('/cash'),
-        icon: const Icon(Icons.swap_horiz),
-        label: Text(strings.menuCashHandover),
-      ),
-      OutlinedButton.icon(
-        onPressed: () => context.push('/operations'),
-        icon: const Icon(Icons.receipt_long_outlined),
-        label: Text(strings.bookExpenses),
-      ),
-      if (!_isDumper)
-        OutlinedButton.icon(
-          onPressed: () => context.push('/services'),
-          icon: const Icon(Icons.handyman_outlined),
-          label: Text(strings.bookServices),
-        ),
-    ],
-  );
-
-  Widget _dateFilters(AppLocalizations strings) => Wrap(
-    spacing: 8,
-    runSpacing: 8,
-    children: [
-      for (final preset in [
-        (label: strings.bookToday, value: strings.bookToday),
-        (label: strings.bookThisMonth, value: strings.bookThisMonth),
-        (label: strings.bookAll, value: strings.bookAll),
-      ])
-        OutlinedButton(
-          onPressed: () => _setPreset(preset.value),
-          child: Text(preset.label),
-        ),
-      OutlinedButton.icon(
-        onPressed: _chooseRange,
-        icon: const Icon(Icons.date_range),
-        label: Text(strings.bookCustomRange),
-      ),
-    ],
-  );
-
-  Widget _recordTile(BusinessBookRecord record) {
-    final sign = record.direction == 1
-        ? '+ '
-        : record.direction == -1
-        ? '- '
-        : '';
-    final color = record.direction == 1
-        ? AppColors.tealDeep
-        : record.direction == -1
-        ? AppColors.terracotta
-        : AppColors.ink;
-    return Card(
-      color: AppColors.surfaceCard,
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: _recordBackground(record.kind),
-          foregroundColor: color,
-          child: Icon(_recordIcon(record.kind)),
-        ),
-        title: Text(
-          record.title,
-          style: const TextStyle(fontWeight: FontWeight.w700),
-        ),
-        subtitle: Text(
-          [
-            record.kind == BusinessBookRecordKind.delivery ||
-                    record.kind == BusinessBookRecordKind.service
-                ? formatUrduDate(record.occurredAt)
-                : '${formatUrduDate(record.occurredAt)} · '
-                      '${formatUrduTime(record.occurredAt)}',
-            record.detail,
-          ].where((part) => part.isNotEmpty).join('\n'),
-        ),
-        isThreeLine: record.detail.isNotEmpty,
-        trailing: Text(
-          '$sign${formatMoney(record.amount)}',
-          style: TextStyle(color: color, fontWeight: FontWeight.w800),
-        ),
-      ),
-    );
-  }
-
   Widget _emptyState(AppLocalizations strings) => Container(
     padding: const EdgeInsets.all(24),
     decoration: BoxDecoration(
@@ -1039,30 +1320,6 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
       ],
     ),
   );
-
-  IconData _recordIcon(BusinessBookRecordKind kind) => switch (kind) {
-    BusinessBookRecordKind.delivery => Icons.local_shipping_outlined,
-    BusinessBookRecordKind.service => Icons.handyman_outlined,
-    BusinessBookRecordKind.payment => Icons.payments_outlined,
-    BusinessBookRecordKind.purchase => Icons.shopping_bag_outlined,
-    BusinessBookRecordKind.diesel => Icons.local_gas_station_outlined,
-    BusinessBookRecordKind.expense => Icons.receipt_long_outlined,
-    BusinessBookRecordKind.transferIn ||
-    BusinessBookRecordKind.transferOut => Icons.swap_horiz,
-    BusinessBookRecordKind.adjustment => Icons.tune,
-  };
-
-  Color _recordBackground(BusinessBookRecordKind kind) => switch (kind) {
-    BusinessBookRecordKind.delivery => AppColors.terracottaClay,
-    BusinessBookRecordKind.service => AppColors.amberClay,
-    BusinessBookRecordKind.payment => AppColors.tealClay,
-    BusinessBookRecordKind.purchase ||
-    BusinessBookRecordKind.diesel ||
-    BusinessBookRecordKind.expense => AppColors.amberClay,
-    BusinessBookRecordKind.transferIn ||
-    BusinessBookRecordKind.transferOut => AppColors.surfaceSoft,
-    BusinessBookRecordKind.adjustment => AppColors.surfaceSoft,
-  };
 }
 
 class _DumperActionCard extends StatelessWidget {

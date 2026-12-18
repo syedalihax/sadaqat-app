@@ -50,5 +50,7 @@ The following work was completed before the new kit was applied. These checkmark
 - 2026-12-15: Finished the Home screen's key Urdu labels and money/date formatting; applied shared Urdu currency formatting to customer balances/history, cash handover, and business books. Added formatter coverage for Indian grouping, negative/fractional values, Urdu dates, and time-period boundaries. Analyze, tests, and the debug APK build pass.
 - 2026-12-15: Localized common Dumper/General Book controls, statuses, and dates; remaining record descriptions and other feature labels still require Urdu localization.
 - 2026-12-15: Prepared test release `0.2.1+4`, retaining the existing APK signing certificate for in-place upgrades. Deployed the release to the public Vercel download page and verified the downloaded APK checksum matches the local build.
+- 2026-12-17: Published test release `0.2.2+5` to the public Vercel download page and verified the anonymous APK download checksum against the local release build. The local `env.json` has no `GOOGLE_WEB_CLIENT_ID`, so Google sign-in reports that it is not configured.
+- 2026-12-18: Redesigned the General Book and Customers screens against their latest Stitch references; kept live repository data and actions intact.
 
 ## Needs owner confirmation (agents add items here)
