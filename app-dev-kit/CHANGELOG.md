@@ -72,3 +72,4 @@
 - Recreated Home from the supplied Stitch reference: fixed Syed Ali header, 3-column Books, taller 2x2 operations grid, navy hero, and live divided entries.
 - Recreated Dumper and General Book headers against the approved reference: left back button, centered bilingual title, and right notification bell.
 - Rebuilt Customer Book, Customer Detail, and dedicated Khata History/record detail with the new Stitch customer specifications.
+- Urduized live product/service names and improved Customer balance spacing plus header back-arrow visibility.

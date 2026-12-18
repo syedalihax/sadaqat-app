@@ -146,7 +146,7 @@ class _CustomerDetailHeader extends StatelessWidget {
     ),
     child: Row(
       children: [
-        _HeaderButton(icon: Icons.arrow_back_rounded, onTap: onBack),
+        _HeaderButton(icon: Icons.arrow_back_ios_new_rounded, onTap: onBack),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -196,9 +196,9 @@ class _HeaderButton extends StatelessWidget {
       customBorder: const CircleBorder(),
       onTap: onTap,
       child: SizedBox(
-        width: 36,
-        height: 36,
-        child: Icon(icon, color: color, size: 18),
+        width: 40,
+        height: 40,
+        child: Icon(icon, color: color, size: 22),
       ),
     ),
   );
@@ -253,18 +253,27 @@ class _BalanceCard extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  visible ? '$balance قرضدار' : '•••••• قرضدار',
-                  textDirection: TextDirection.ltr,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: [FontFeature.tabularFigures()],
-                  ),
+              Text(
+                visible ? balance : '••••••',
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  fontFeatures: [FontFeature.tabularFigures()],
                 ),
               ),
+              const SizedBox(width: 10),
+              const Text(
+                'قرضدار',
+                textDirection: TextDirection.rtl,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const Spacer(),
               Material(
                 color: Colors.black.withValues(alpha: 0.25),
                 shape: const CircleBorder(),

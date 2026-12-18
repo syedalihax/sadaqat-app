@@ -60,5 +60,7 @@ The following work was completed before the new kit was applied. These checkmark
 - 2026-12-18: Recreated Home from the supplied Stitch HTML and screenshot: fixed Syed Ali header, 3-column Books, 2x2 taller Operations grid, navy hero card, and divided today's entries.
 - 2026-12-18: Recreated Dumper/General Book header structures with left back, centered bilingual title, and right notification bell.
 - 2026-12-18: Rebuilt Customer Book, Customer Detail, and Khata History against the supplied customer references; entry records now carry occurredAt for month/filter/history use.
+- 2026-12-18: Urduized live items to ریت، بجری، اینٹ، پرانا، کچرا; added new migration for fresh databases.
+- 2026-12-18: Increased header back-arrow visibility and separated Customer balance/status from the eye toggle.
 
 ## Needs owner confirmation (agents add items here)
