@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config/env.dart';
@@ -26,20 +27,53 @@ class SadaqatApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
-    return MaterialApp.router(
-      title: kAppName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.build(),
-      locale: const Locale('ur'),
-      supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      builder: (context, child) {
-        return Directionality(
-          textDirection: TextDirection.rtl,
-          child: child ?? const SizedBox.shrink(),
-        );
+    const backChannel = MethodChannel('com.sadaqat/sadaqat_back');
+    backChannel.setMethodCallHandler((call) async {
+      if (call.method != 'backPressed') return;
+      if (router.canPop()) {
+        router.pop();
+        return;
+      }
+
+      final location = router.routeInformationProvider.value.uri.path;
+      if (location != '/home' &&
+          location != '/login' &&
+          location != '/reset-password') {
+        router.go('/home');
+      }
+    });
+
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        if (router.canPop()) {
+          router.pop();
+          return;
+        }
+
+        final location = router.routeInformationProvider.value.uri.path;
+        if (location != '/home' &&
+            location != '/login' &&
+            location != '/reset-password') {
+          router.go('/home');
+        }
       },
-      routerConfig: router,
+      child: MaterialApp.router(
+        title: kAppName,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.build(),
+        locale: const Locale('ur'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        builder: (context, child) {
+          return Directionality(
+            textDirection: TextDirection.rtl,
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
+        routerConfig: router,
+      ),
     );
   }
 }

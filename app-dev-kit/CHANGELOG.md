@@ -1,5 +1,7 @@
 # Changelog
 ## 0.2.2+5 (testing)
+- Added Android Back handling so pushed routes and non-home screens navigate back inside the app instead of exiting; the Home route remains open.
+- Added a native Android back-press callback so the app cannot exit through the system Back gesture and routes inside the app instead.
 - Added the configured Google Web OAuth Client ID and prepared live Google sign-in testing on Android.
 - Fixed Google sign-in initialization retries and added a clear setup-state message while Google OAuth and the Supabase provider remain unconfigured.
 - Fixed release authentication configuration by rebuilding with `env.json`; login and password-reset now receive real Supabase configuration and show backend error details.
