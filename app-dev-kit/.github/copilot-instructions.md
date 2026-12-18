@@ -5,8 +5,9 @@
 2. `design/BRAND_KIT.md`.
 3. The latest approved Stitch HTML and screenshot in `design/`.
 4. `docs/01_BUSINESS_RULES.md`, `docs/04_SCREEN_SPECS.md`, `docs/07_SUPABASE_AND_AUTH.md`.
+5. Repository-root `flutter_conversion_guide_pixel_perfect_checklist.md` and `flutter_specs_customer_book_customer_detail_khata_history.md` for Customer screens.
 
-Before UI work read `AGENTS.md`, the four approved root instruction documents, and the target screen HTML.
+Before UI work read `AGENTS.md`, the pixel-perfect conversion guide, the customer screen spec where applicable, and the target screen HTML/reference.
 
 ## Mandatory direction and layout
 - The app shell is strictly `TextDirection.ltr`.

@@ -48,6 +48,7 @@ class CustomerAccountEntry {
     required this.subtitle,
     required this.amount,
     required this.isPayment,
+    required this.occurredAt,
   });
 
   final String id;
@@ -55,4 +56,5 @@ class CustomerAccountEntry {
   final String subtitle;
   final Decimal amount;
   final bool isPayment;
+  final DateTime occurredAt;
 }

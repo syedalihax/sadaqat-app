@@ -15,6 +15,7 @@ import '../features/customers/ui/customer_account_screen.dart';
 import '../features/customers/ui/customer_archive_screen.dart';
 import '../features/customers/ui/customer_form_screen.dart';
 import '../features/customers/ui/customer_list_screen.dart';
+import '../features/customers/ui/customer_khata_history_screen.dart';
 import '../features/bills/ui/customer_bill_screen.dart';
 import '../features/cash/ui/cash_handover_screen.dart';
 import '../features/cash/ui/cash_transfer_complete_screen.dart';
@@ -151,6 +152,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'customer-account',
         builder: (context, state) =>
             CustomerAccountScreen(customerId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/customers/:id/history',
+        name: 'customer-khata-history',
+        builder: (context, state) =>
+            CustomerKhataHistoryScreen(customerId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/deliveries/new',

@@ -167,6 +167,9 @@ class CustomerRepository {
           amount:
               Decimal.tryParse(map['total']?.toString() ?? '') ?? Decimal.zero,
           isPayment: false,
+          occurredAt:
+              DateTime.tryParse(map['delivery_date']?.toString() ?? '') ??
+              DateTime.now(),
         ),
       );
     }
@@ -180,6 +183,9 @@ class CustomerRepository {
           amount:
               Decimal.tryParse(map['amount']?.toString() ?? '') ?? Decimal.zero,
           isPayment: true,
+          occurredAt:
+              DateTime.tryParse(map['payment_date']?.toString() ?? '') ??
+              DateTime.now(),
         ),
       );
     }

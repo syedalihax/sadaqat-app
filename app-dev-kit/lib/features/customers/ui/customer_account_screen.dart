@@ -2,285 +2,548 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:decimal/decimal.dart';
 
-import '../../../../core/utils/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/utils/formatters.dart';
+import '../data/customer.dart';
 import '../providers/customer_providers.dart';
 
-class CustomerAccountScreen extends ConsumerWidget {
+class CustomerAccountScreen extends ConsumerStatefulWidget {
   const CustomerAccountScreen({super.key, required this.customerId});
 
   final String customerId;
 
-  Future<void> _archive(
-    BuildContext context,
-    WidgetRef ref,
-    String name,
-  ) async {
-    final controller = TextEditingController();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Archive customer?'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Type "$name" to confirm.'),
-            const SizedBox(height: 12),
-            TextField(
-              controller: controller,
-              autofocus: true,
-              decoration: const InputDecoration(hintText: 'Customer name'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () =>
-                Navigator.pop(context, controller.text.trim() == name),
-            child: const Text('Archive'),
-          ),
-        ],
-      ),
-    );
-    controller.dispose();
-    if (confirmed != true) return;
-    await ref.read(customerRepositoryProvider).archiveCustomer(customerId);
-    ref.invalidate(customerListProvider);
-    if (context.mounted) context.pop();
-  }
+  @override
+  ConsumerState<CustomerAccountScreen> createState() =>
+      _CustomerAccountScreenState();
+}
+
+class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
+  bool _balanceVisible = true;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final customer = ref.watch(customerProvider(customerId));
-    final entries = ref.watch(customerEntriesProvider(customerId));
+  Widget build(BuildContext context) {
+    final customer = ref.watch(customerProvider(widget.customerId));
+    final entries = ref.watch(customerEntriesProvider(widget.customerId));
 
-    return Scaffold(
-      backgroundColor: AppColors.surface,
-      body: customer.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) =>
-            const Center(child: Text('Customer account load nahi hua.')),
-        data: (item) {
-          if (item == null) {
-            return const Center(child: Text('Customer not found.'));
-          }
-          return SafeArea(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-              children: [
-                Row(
-                  children: [
-                    IconButton(
-                      onPressed: () => context.pop(),
-                      icon: const Icon(Icons.arrow_back),
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      tooltip: 'Edit',
-                      onPressed: () =>
-                          context.push('/customers/$customerId/edit'),
-                      icon: const Icon(Icons.edit_outlined),
-                    ),
-                    IconButton(
-                      tooltip: 'Archive',
-                      onPressed: () => _archive(context, ref, item.name),
-                      icon: const Icon(Icons.archive_outlined),
-                    ),
-                  ],
-                ),
-                Text(item.name, style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: AppColors.terracotta,
-                    borderRadius: BorderRadius.circular(24),
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Scaffold(
+        backgroundColor: AppColors.surface,
+        body: customer.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, stackTrace) =>
+              const Center(child: Text('Customer account load nahi hua.')),
+          data: (item) {
+            if (item == null) {
+              return const Center(child: Text('Customer not found.'));
+            }
+            return SafeArea(
+              bottom: false,
+              child: Column(
+                children: [
+                  _CustomerDetailHeader(
+                    name: item.name,
+                    onBack: () => context.pop(),
+                    onEdit: () =>
+                        context.push('/customers/${widget.customerId}/edit'),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Outstanding balance',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                      children: [
+                        _BalanceCard(
+                          name: item.name,
+                          balance: formatIndianNumber(item.balance),
+                          visible: _balanceVisible,
+                          onToggle: () => setState(
+                            () => _balanceVisible = !_balanceVisible,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        formatMoney(item.balance),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 36,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _MiniTotal(
-                              label: 'Billed',
-                              value: item.totalBilled,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: _MiniTotal(
-                              label: 'Paid',
-                              value: item.totalPaid,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () => context.push(
-                          '/payments/new?customerId=$customerId',
-                        ),
-                        icon: const Icon(Icons.payments_outlined),
-                        label: const Text('Receive Payment'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () => context.push('/bills/$customerId'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.amberDark,
-                        ),
-                        icon: const Icon(Icons.receipt_long_outlined),
-                        label: const Text('Create Bill'),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  'Account History',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 8),
-                entries.when(
-                  loading: () => const Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Center(child: CircularProgressIndicator()),
-                  ),
-                  error: (error, stackTrace) =>
-                      const Text('Account history load nahi hui.'),
-                  data: (items) => items.isEmpty
-                      ? Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceCard,
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: const Text(
-                            'No deliveries or payments.',
-                            textAlign: TextAlign.center,
-                          ),
-                        )
-                      : Container(
-                          decoration: BoxDecoration(
-                            color: AppColors.surfaceCard,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Column(
-                            children: [
-                              for (final entry in items) ...[
-                                ListTile(
-                                  leading: CircleAvatar(
-                                    backgroundColor: entry.isPayment
-                                        ? AppColors.tealClay
-                                        : AppColors.terracottaClay,
-                                    foregroundColor: entry.isPayment
-                                        ? AppColors.tealBrand
-                                        : AppColors.terracotta,
-                                    child: Icon(
-                                      entry.isPayment
-                                          ? Icons.payments_outlined
-                                          : Icons.local_shipping_outlined,
-                                    ),
-                                  ),
-                                  title: Text(
-                                    entry.title,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                  subtitle: Text(entry.subtitle),
-                                  trailing: Text(
-                                    '${entry.isPayment ? '+' : ''} ${formatMoney(entry.amount)}',
-                                    style: TextStyle(
-                                      color: entry.isPayment
-                                          ? AppColors.tealBrand
-                                          : AppColors.ink,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _DetailAction(
+                                english: 'Receive Payment',
+                                urdu: 'پیسہ وصول',
+                                icon: Icons.account_balance_wallet_outlined,
+                                badge: Icons.south_east_rounded,
+                                onTap: () => context.push(
+                                  '/payments/new?customerId=${widget.customerId}',
                                 ),
-                                if (entry != items.last)
-                                  const Divider(height: 1),
-                              ],
-                            ],
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _DetailAction(
+                                english: 'Generate Bill',
+                                urdu: 'بل بنائیں',
+                                icon: Icons.receipt_long_outlined,
+                                badge: Icons.verified_outlined,
+                                onTap: () =>
+                                    context.push('/bills/${widget.customerId}'),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 20),
+                        const _DetailSectionHeading(),
+                        const SizedBox(height: 10),
+                        entries.when(
+                          loading: () => const Center(
+                            child: Padding(
+                              padding: EdgeInsets.all(24),
+                              child: CircularProgressIndicator(),
+                            ),
+                          ),
+                          error: (error, stackTrace) =>
+                              const Text('Account history load nahi hui.'),
+                          data: (items) => _RecentEntries(
+                            items: items,
+                            onViewAll: () => context.push(
+                              '/customers/${widget.customerId}/history',
+                            ),
                           ),
                         ),
-                ),
-              ],
-            ),
-          );
-        },
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
 }
 
-class _MiniTotal extends StatelessWidget {
-  const _MiniTotal({required this.label, required this.value});
+class _CustomerDetailHeader extends StatelessWidget {
+  const _CustomerDetailHeader({
+    required this.name,
+    required this.onBack,
+    required this.onEdit,
+  });
 
-  final String label;
-  final Decimal value;
+  final String name;
+  final VoidCallback onBack;
+  final VoidCallback onEdit;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0x33000000),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: const TextStyle(color: Colors.white, fontSize: 11),
-          ),
-          Text(
-            formatMoney(value),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    decoration: const BoxDecoration(
+      color: AppColors.navyDeep,
+      borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+      boxShadow: [
+        BoxShadow(
+          color: Color(0x4D141A26),
+          blurRadius: 18,
+          offset: Offset(0, 8),
+        ),
+      ],
+    ),
+    child: Row(
+      children: [
+        _HeaderButton(icon: Icons.arrow_back_rounded, onTap: onBack),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 13,
+              fontSize: 19,
               fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        _HeaderButton(icon: Icons.edit_outlined, onTap: onEdit),
+        const SizedBox(width: 6),
+        _HeaderButton(
+          icon: Icons.chat_rounded,
+          color: const Color(0xFF4ADE80),
+          onTap: () {},
+        ),
+        const SizedBox(width: 6),
+        _HeaderButton(icon: Icons.phone_outlined, onTap: () {}),
+      ],
+    ),
+  );
+}
+
+class _HeaderButton extends StatelessWidget {
+  const _HeaderButton({
+    required this.icon,
+    required this.onTap,
+    this.color = Colors.white,
+  });
+
+  final IconData icon;
+  final VoidCallback onTap;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: Colors.white.withValues(alpha: 0.1),
+    shape: const CircleBorder(),
+    child: InkWell(
+      customBorder: const CircleBorder(),
+      onTap: onTap,
+      child: SizedBox(
+        width: 36,
+        height: 36,
+        child: Icon(icon, color: color, size: 18),
+      ),
+    ),
+  );
+}
+
+class _BalanceCard extends StatelessWidget {
+  const _BalanceCard({
+    required this.name,
+    required this.balance,
+    required this.visible,
+    required this.onToggle,
+  });
+
+  final String name;
+  final String balance;
+  final bool visible;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(20, 16, 20, 14),
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFFB53B1A), Color(0xFF922B10), Color(0xFF6B1C08)],
+      ),
+      borderRadius: BorderRadius.circular(24),
+      boxShadow: const [
+        BoxShadow(
+          color: Color(0x4DB53B1A),
+          blurRadius: 24,
+          offset: Offset(0, 12),
+        ),
+      ],
+    ),
+    child: Directionality(
+      textDirection: TextDirection.rtl,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'کار: گلبرگ پلازہ',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  visible ? '$balance قرضدار' : '•••••• قرضدار',
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+              Material(
+                color: Colors.black.withValues(alpha: 0.25),
+                shape: const CircleBorder(),
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: onToggle,
+                  child: SizedBox(
+                    width: 36,
+                    height: 36,
+                    child: Icon(
+                      visible
+                          ? Icons.visibility_outlined
+                          : Icons.visibility_off_outlined,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Container(height: 1, color: Colors.white.withValues(alpha: 0.15)),
+          const SizedBox(height: 10),
+          const Directionality(
+            textDirection: TextDirection.rtl,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '1 مہینے کا بل باقی',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  'آخری ادائیگی: 09 دسمبر',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
+
+class _DetailAction extends StatelessWidget {
+  const _DetailAction({
+    required this.english,
+    required this.urdu,
+    required this.icon,
+    required this.badge,
+    required this.onTap,
+  });
+
+  final String english;
+  final String urdu;
+  final IconData icon;
+  final IconData badge;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: AppColors.surfaceCard,
+    borderRadius: BorderRadius.circular(16),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        height: 110,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x1A1F2329),
+              blurRadius: 22,
+              offset: Offset(0, 10),
+              spreadRadius: -8,
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(icon, size: 34, color: AppColors.amberDark),
+                Positioned(
+                  right: -8,
+                  top: -8,
+                  child: CircleAvatar(
+                    radius: 8,
+                    backgroundColor: AppColors.cashIn,
+                    child: Icon(badge, size: 10, color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              english,
+              style: const TextStyle(
+                color: AppColors.ink,
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            Text(
+              urdu,
+              textDirection: TextDirection.rtl,
+              style: const TextStyle(
+                color: AppColors.inkMuted,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+class _DetailSectionHeading extends StatelessWidget {
+  const _DetailSectionHeading();
+
+  @override
+  Widget build(BuildContext context) => const Row(
+    children: [
+      Expanded(
+        child: Text(
+          'Records & Date',
+          style: TextStyle(
+            color: AppColors.ink,
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      ),
+      Text(
+        'کھاتہ و تاریخ',
+        textDirection: TextDirection.rtl,
+        style: TextStyle(
+          color: AppColors.ink,
+          fontSize: 14,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ],
+  );
+}
+
+class _RecentEntries extends StatelessWidget {
+  const _RecentEntries({required this.items, required this.onViewAll});
+
+  final List<CustomerAccountEntry> items;
+  final VoidCallback onViewAll;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Container(
+        decoration: BoxDecoration(
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x1A1F2329),
+              blurRadius: 22,
+              offset: Offset(0, 10),
+              spreadRadius: -8,
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            for (var index = 0; index < items.take(5).length; index++) ...[
+              if (index > 0)
+                const Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: AppColors.surfaceSoft,
+                ),
+              _RecentEntryTile(entry: items[index]),
+            ],
+          ],
+        ),
+      ),
+      const SizedBox(height: 10),
+      SizedBox(
+        width: double.infinity,
+        height: 44,
+        child: OutlinedButton(
+          onPressed: onViewAll,
+          style: OutlinedButton.styleFrom(
+            backgroundColor: AppColors.surfaceCard,
+            foregroundColor: AppColors.navyDeep,
+            side: BorderSide.none,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          child: const Text(
+            'View All  سب دیکھیں',
+            style: TextStyle(fontWeight: FontWeight.w800),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+class _RecentEntryTile extends StatelessWidget {
+  const _RecentEntryTile({required this.entry});
+
+  final CustomerAccountEntry entry;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+    child: Row(
+      children: [
+        Icon(
+          entry.isPayment
+              ? Icons.account_balance_wallet_outlined
+              : Icons.local_shipping_outlined,
+          size: 28,
+          color: entry.isPayment ? AppColors.cashIn : AppColors.terracotta,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  entry.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.ink,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  entry.subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: AppColors.inkMuted,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Text(
+          formatIndianNumber(entry.amount),
+          style: TextStyle(
+            color: entry.isPayment ? AppColors.cashIn : AppColors.ink,
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    ),
+  );
 }
