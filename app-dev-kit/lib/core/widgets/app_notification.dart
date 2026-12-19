@@ -3,6 +3,7 @@ import 'dart:async';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../notifications/notification_state.dart';
 import '../theme/app_colors.dart';
 
 enum AppNotificationType { success, warning, error, info }
@@ -18,6 +19,7 @@ class AppNotification {
     AppNotificationType type = AppNotificationType.info,
     Duration duration = const Duration(seconds: 3),
   }) {
+    markNotificationUnread();
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null) {
       throw FlutterError('AppNotification requires a root Overlay.');

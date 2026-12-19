@@ -1,6 +1,7 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../notifications/notification_state.dart';
 import '../theme/app_colors.dart';
 
 class StitchHeader extends StatelessWidget {
@@ -160,30 +161,37 @@ class StitchNotificationButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 40,
-    height: 40,
-    child: Stack(
-      clipBehavior: Clip.none,
-      children: [
-        StitchHeaderButton(
-          icon: Icons.notifications_none_rounded,
-          onPressed: onPressed,
-        ),
-        Positioned(
-          top: 8,
-          right: 8,
-          child: Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              color: AppColors.goldBright,
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.navyDeep, width: 2),
-            ),
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: unreadNotifications,
+    builder: (context, unread, _) => SizedBox(
+      width: 40,
+      height: 40,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          StitchHeaderButton(
+            icon: Icons.notifications_none_rounded,
+            onPressed: () {
+              clearUnreadNotifications();
+              onPressed?.call();
+            },
           ),
-        ),
-      ],
+          if (unread)
+            Positioned(
+              top: 8,
+              right: 8,
+              child: Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: AppColors.goldBright,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: AppColors.navyDeep, width: 2),
+                ),
+              ),
+            ),
+        ],
+      ),
     ),
   );
 }
