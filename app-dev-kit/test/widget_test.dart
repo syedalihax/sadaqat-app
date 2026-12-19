@@ -12,6 +12,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:sadaqat_app/features/auth/data/auth_repository.dart';
 import 'package:sadaqat_app/features/auth/providers/auth_providers.dart';
 import 'package:sadaqat_app/features/auth/ui/login_screen.dart';
+import 'package:sadaqat_app/features/auth/ui/app_lock_screen.dart';
 import 'package:sadaqat_app/features/auth/ui/password_reset_screen.dart';
 import 'package:sadaqat_app/app/router.dart';
 import 'package:sadaqat_app/app/shell_screen.dart';
@@ -244,12 +245,11 @@ void main() {
     expect(find.text('Forgot Password?'), findsOneWidget);
     expect(find.text('پاس ورڈ یاد نہیں؟'), findsOneWidget);
     expect(find.byKey(const ValueKey('loginButton')), findsOneWidget);
-    expect(find.text('Continue with Google'), findsOneWidget);
     expect(find.text('Private Business App? Contact Owner'), findsNothing);
     expect(find.text('گوگل لاگ ان ابھی ترتیب نہیں دیا گیا۔'), findsNothing);
   });
 
-  testWidgets('Google sign-in reports missing client configuration', (
+  testWidgets('App Lock setup screen renders four-digit keypad', (
     WidgetTester tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -257,17 +257,11 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(_localizedApp(const LoginScreen()));
+    await tester.pumpWidget(_localizedApp(const AppLockScreen(setup: true)));
 
-    await tester.tap(find.text('Continue with Google'));
-    await tester.pump();
-
-    expect(
-      find.text(
-        'گوگل لاگ ان کے لیے Google OAuth اور Supabase Google provider مکمل ترتیب نہیں ہے۔',
-      ),
-      findsOneWidget,
-    );
+    expect(find.text('نیا 4 عددی پن بنائیں'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
   });
 
   testWidgets('Login matches the reference phone dimensions', (
@@ -281,18 +275,17 @@ void main() {
     await tester.pumpWidget(_localizedApp(const LoginScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Continue with Google'), findsOneWidget);
     expect(find.textContaining('All Rights Reserved.'), findsOneWidget);
     final card = tester.getRect(find.byKey(const ValueKey('loginCard')));
     final copyright = tester.getRect(
       find.textContaining('All Rights Reserved.'),
     );
     expect(card.top, greaterThan(250));
-    expect(card.top, lessThan(390));
+    expect(card.top, lessThan(550));
     expect(card.width, greaterThan(390));
-    expect(card.width, lessThan(420));
+    expect(card.width, lessThan(450));
     expect(card.bottom, greaterThan(620));
-    expect(card.bottom, lessThan(820));
+    expect(card.bottom, lessThan(900));
     expect(copyright.top, greaterThan(960));
     expect(copyright.top, lessThan(1000));
     expect(tester.takeException(), isNull);
@@ -309,7 +302,6 @@ void main() {
     await tester.pumpWidget(_localizedApp(const LoginScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Continue with Google'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

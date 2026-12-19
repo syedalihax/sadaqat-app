@@ -1,14 +1,13 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:google_sign_in/google_sign_in.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../core/config/env.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_notification.dart';
 import '../../../../l10n/generated/app_localizations.dart';
+import '../providers/app_lock_provider.dart';
 import '../providers/auth_providers.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -22,7 +21,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
-  bool _googleLoading = false;
   String? _error;
 
   @override
@@ -47,6 +45,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref
           .read(authRepositoryProvider)
           .signIn(email: email, password: password);
+      if (!mounted) return;
+      final hasPin = await ref.read(appLockServiceProvider).hasPin();
+      if (!mounted) return;
+      context.go(hasPin ? '/home' : '/app-lock/setup');
     } on AuthException catch (error) {
       if (mounted) {
         final detail = error.message.trim();
@@ -99,46 +101,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
-  Future<void> _signInWithGoogle() async {
-    final strings = AppLocalizations.of(context);
-    final clientId = Env.googleWebClientId.trim();
-    if (clientId.isEmpty || clientId.startsWith('YOUR-')) {
-      setState(() => _error = strings.loginGoogleNotConfigured);
-      return;
-    }
-
-    ref.read(authLoadingProvider.notifier).setLoading(true);
-    setState(() {
-      _error = null;
-      _googleLoading = true;
-    });
-    try {
-      await ref
-          .read(authRepositoryProvider)
-          .signInWithGoogle(serverClientId: clientId);
-    } on GoogleSignInException catch (error) {
-      if (error.code != GoogleSignInExceptionCode.canceled && mounted) {
-        setState(() => _error = strings.loginGoogleFailed);
-      }
-    } on AuthException catch (error) {
-      if (mounted) {
-        final detail = error.message.trim();
-        setState(
-          () => _error = detail.isEmpty
-              ? strings.loginGoogleFailed
-              : '${strings.loginGoogleFailed}\n$detail',
-        );
-      }
-    } on Exception {
-      if (mounted) setState(() => _error = strings.loginGoogleFailed);
-    } finally {
-      if (mounted) {
-        setState(() => _googleLoading = false);
-        ref.read(authLoadingProvider.notifier).setLoading(false);
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
@@ -167,14 +129,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         passwordController: _passwordController,
                         obscurePassword: _obscurePassword,
                         isLoading: isLoading,
-                        googleLoading: _googleLoading,
                         error: _error,
                         onPasswordVisibilityChanged: () => setState(
                           () => _obscurePassword = !_obscurePassword,
                         ),
                         onForgotPassword: _resetPassword,
                         onLogin: _signIn,
-                        onGoogleSignIn: _signInWithGoogle,
                       ),
                       const SizedBox(height: 20),
                       Text(
@@ -307,12 +267,10 @@ class _LoginFormCard extends StatelessWidget {
     required this.passwordController,
     required this.obscurePassword,
     required this.isLoading,
-    required this.googleLoading,
     required this.error,
     required this.onPasswordVisibilityChanged,
     required this.onForgotPassword,
     required this.onLogin,
-    required this.onGoogleSignIn,
   });
 
   final AppLocalizations strings;
@@ -320,12 +278,10 @@ class _LoginFormCard extends StatelessWidget {
   final TextEditingController passwordController;
   final bool obscurePassword;
   final bool isLoading;
-  final bool googleLoading;
   final String? error;
   final VoidCallback onPasswordVisibilityChanged;
   final VoidCallback onForgotPassword;
   final VoidCallback onLogin;
-  final VoidCallback onGoogleSignIn;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -479,7 +435,7 @@ class _LoginFormCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                 ),
               ),
-              child: isLoading && !googleLoading
+              child: isLoading
                   ? const SizedBox(
                       width: 20,
                       height: 20,
@@ -511,88 +467,6 @@ class _LoginFormCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              const Expanded(
-                child: Divider(height: 1, color: Color(0xFFEAE6DC)),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text(
-                  strings.loginDivider,
-                  style: const TextStyle(
-                    color: AppColors.loginIconMuted,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              const Expanded(
-                child: Divider(height: 1, color: Color(0xFFEAE6DC)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            height: 48,
-            child: ElevatedButton(
-              onPressed: isLoading ? null : onGoogleSignIn,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.surfaceSoft,
-                foregroundColor: AppColors.loginNavy,
-                elevation: 3,
-                shadowColor: const Color(0x1F1F2329),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-              ),
-              child: googleLoading
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SvgPicture.asset(
-                            'assets/icons/google.svg',
-                            width: 20,
-                            height: 20,
-                          ),
-                          const SizedBox(width: 12),
-                          Flexible(
-                            child: Text(
-                              strings.loginGoogle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            strings.loginPrivacyPolicy,
-            textDirection: TextDirection.ltr,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: AppColors.loginNavy,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              decoration: TextDecoration.underline,
-            ),
-          ),
         ],
       ),
     ),

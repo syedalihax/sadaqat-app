@@ -10,6 +10,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../features/auth/providers/auth_providers.dart';
 import '../features/auth/ui/login_screen.dart';
 import '../features/auth/ui/password_reset_screen.dart';
+import '../features/auth/ui/app_lock_screen.dart';
 import '../features/backup/ui/csv_backup_screen.dart';
 import '../features/customers/ui/customer_account_screen.dart';
 import '../features/customers/ui/customer_archive_screen.dart';
@@ -98,6 +99,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/reset-password',
         name: 'reset-password',
         builder: (context, state) => const PasswordResetScreen(),
+      ),
+      GoRoute(
+        path: '/app-lock',
+        name: 'app-lock',
+        builder: (context, state) => const AppLockScreen(),
+      ),
+      GoRoute(
+        path: '/app-lock/setup',
+        name: 'app-lock-setup',
+        builder: (context, state) => const AppLockScreen(setup: true),
       ),
       ShellRoute(
         builder: (context, state, child) =>
@@ -188,11 +199,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'bill-complete',
         builder: (context, state) => BillCompleteScreen(
           customerId: state.pathParameters['id']!,
-          customerName:
-              state.uri.queryParameters['name'] ?? 'Customer',
+          customerName: state.uri.queryParameters['name'] ?? 'Customer',
           billNumber: state.uri.queryParameters['bill'],
-          remainingBalance:
-              state.uri.queryParameters['remaining'],
+          remainingBalance: state.uri.queryParameters['remaining'],
           period: state.uri.queryParameters['period'],
         ),
       ),

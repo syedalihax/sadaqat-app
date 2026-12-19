@@ -1,4 +1,3 @@
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/constants/app_info.dart';
@@ -7,7 +6,6 @@ class AuthRepository {
   AuthRepository(this._supabase);
 
   final SupabaseClient _supabase;
-  Future<void>? _googleInitialization;
 
   Session? get currentSession => _supabase.auth.currentSession;
 
@@ -17,34 +15,6 @@ class AuthRepository {
     await _supabase.auth.signInWithPassword(
       email: email.trim(),
       password: password,
-    );
-    await _ensureApprovedMember();
-  }
-
-  Future<void> signInWithGoogle({required String serverClientId}) async {
-    final clientId = serverClientId.trim();
-    if (clientId.isEmpty || clientId.startsWith('YOUR-')) {
-      throw AuthException('Google sign-in is not configured.');
-    }
-
-    final googleSignIn = GoogleSignIn.instance;
-    _googleInitialization ??= googleSignIn.initialize(serverClientId: clientId);
-    try {
-      await _googleInitialization;
-    } catch (_) {
-      _googleInitialization = null;
-      rethrow;
-    }
-
-    final account = await googleSignIn.authenticate();
-    final idToken = account.authentication.idToken;
-    if (idToken == null || idToken.isEmpty) {
-      throw AuthException('Google sign-in did not return an ID token.');
-    }
-
-    await _supabase.auth.signInWithIdToken(
-      provider: OAuthProvider.google,
-      idToken: idToken,
     );
     await _ensureApprovedMember();
   }

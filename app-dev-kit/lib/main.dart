@@ -10,6 +10,7 @@ import 'l10n/generated/app_localizations.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/app_colors.dart';
 import 'app/router.dart';
+import 'features/auth/ui/app_lock_lifecycle_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -84,7 +85,9 @@ class SadaqatApp extends ConsumerWidget {
         builder: (context, child) {
           return Directionality(
             textDirection: TextDirection.ltr,
-            child: child ?? const SizedBox.shrink(),
+            child: AppLockLifecycleGate(
+              child: child ?? const SizedBox.shrink(),
+            ),
           );
         },
         routerConfig: router,
