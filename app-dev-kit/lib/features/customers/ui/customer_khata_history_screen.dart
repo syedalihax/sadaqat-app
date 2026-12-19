@@ -22,13 +22,13 @@ class CustomerKhataHistoryScreen extends ConsumerStatefulWidget {
 
 class _CustomerKhataHistoryScreenState
     extends ConsumerState<CustomerKhataHistoryScreen> {
-  DateTime _month = DateTime(2026, 12);
+  DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
   String _filter = 'all';
   int _limit = 15;
 
   @override
   Widget build(BuildContext context) {
-    final customer = ref.watch(customerProvider(widget.customerId));
+    final customer = ref.watch(customerDetailsProvider(widget.customerId));
     final entries = ref.watch(customerEntriesProvider(widget.customerId));
 
     return Directionality(
@@ -52,7 +52,9 @@ class _CustomerKhataHistoryScreenState
                 ),
                 data: (item) => StitchHeader(
                   title: item?.name ?? '',
-                  urduTitle: 'کار: گلبرگ پلازہ',
+                  urduTitle: item?.address.isEmpty ?? true
+                      ? 'کار تفصیل دستیاب نہیں'
+                      : 'کار: ${item!.address}',
                   urduColor: Colors.white70,
                   titleSize: 19,
                   onBack: () => context.pop(),
@@ -88,7 +90,26 @@ class _CustomerKhataHistoryScreenState
     final filtered = monthItems.toList();
     final visible = filtered.take(_limit).toList();
 
-    return ListView(
+    return GestureDetector(
+      onHorizontalDragEnd: (details) {
+        if (details.primaryVelocity == null) return;
+        if (details.primaryVelocity! < -200) {
+          final now = DateTime.now();
+          final next = DateTime(_month.year, _month.month + 1);
+          if (!next.isAfter(DateTime(now.year, now.month))) {
+            setState(() {
+              _month = next;
+              _limit = 15;
+            });
+          }
+        } else if (details.primaryVelocity! > 200) {
+          setState(() {
+            _month = DateTime(_month.year, _month.month - 1);
+            _limit = 15;
+          });
+        }
+      },
+      child: ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
         _MonthSelector(
@@ -97,10 +118,16 @@ class _CustomerKhataHistoryScreenState
             _month = DateTime(_month.year, _month.month - 1);
             _limit = 15;
           }),
-          onNext: () => setState(() {
-            _month = DateTime(_month.year, _month.month + 1);
-            _limit = 15;
-          }),
+          onNext: () {
+            final now = DateTime.now();
+            final next = DateTime(_month.year, _month.month + 1);
+            if (next.isAfter(DateTime(now.year, now.month))) return;
+            setState(() {
+              _month = next;
+              _limit = 15;
+            });
+          },
+          onMonthTap: () => _showMonthPicker(context, filtered),
         ),
         const SizedBox(height: 10),
         _SummaryStrip(items: filtered),
@@ -195,10 +222,114 @@ class _CustomerKhataHistoryScreenState
               '${filtered.length - visible.length} More',
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
+          )
+        else
+          const Text(
+            'اس مہینے کے تمام ریکارڈز مکمل ہو گئے',
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.rtl,
+            style: TextStyle(
+              color: AppColors.inkMuted,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
           ),
       ],
+      ),
     );
   }
+
+  Future<void> _showMonthPicker(
+    BuildContext context,
+    List<CustomerAccountEntry> allMonthItems,
+  ) async {
+    final now = DateTime.now();
+    final months = List<DateTime>.generate(
+      12,
+      (index) => DateTime(now.year, now.month - index),
+    );
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) => Container(
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+        decoration: const BoxDecoration(
+          color: AppColors.surfaceCard,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 14),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceSoft,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              for (final month in months)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: InkWell(
+                    onTap: () {
+                      setState(() {
+                        _month = month;
+                        _limit = 15;
+                      });
+                      Navigator.pop(sheetContext);
+                    },
+                    child: Container(
+                      height: 54,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      decoration: BoxDecoration(
+                        color: month.year == _month.year &&
+                                month.month == _month.month
+                            ? AppColors.navyDeep
+                            : AppColors.surface,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        '${_urduMonth(month.month)} ${month.year}',
+                        textDirection: TextDirection.rtl,
+                        style: TextStyle(
+                          color: month.year == _month.year &&
+                                  month.month == _month.month
+                              ? Colors.white
+                              : AppColors.ink,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _urduMonth(int month) => const {
+        1: 'جنوری',
+        2: 'فروری',
+        3: 'مارچ',
+        4: 'اپریل',
+        5: 'مئی',
+        6: 'جون',
+        7: 'جولائی',
+        8: 'اگست',
+        9: 'ستمبر',
+        10: 'اکتوبر',
+        11: 'نومبر',
+        12: 'دسمبر',
+      }[month] ?? '';
 
   void _showEntryDetail(BuildContext context, CustomerAccountEntry entry) {
     showModalBottomSheet<void>(
@@ -215,11 +346,13 @@ class _MonthSelector extends StatelessWidget {
     required this.month,
     required this.onPrevious,
     required this.onNext,
+    required this.onMonthTap,
   });
 
   final DateTime month;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
+  final VoidCallback onMonthTap;
 
   @override
   Widget build(BuildContext context) {
@@ -259,14 +392,18 @@ class _MonthSelector extends StatelessWidget {
             icon: const Icon(Icons.chevron_left_rounded),
           ),
           Expanded(
-            child: Text(
-              '${urduMonths[month.month]} ${month.year}',
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.rtl,
-              style: const TextStyle(
-                color: AppColors.navyDeep,
-                fontSize: 15,
-                fontWeight: FontWeight.w800,
+            child: InkWell(
+              onTap: onMonthTap,
+              borderRadius: BorderRadius.circular(12),
+              child: Text(
+                '${urduMonths[month.month]} ${month.year}',
+                textAlign: TextAlign.center,
+                textDirection: TextDirection.rtl,
+                style: const TextStyle(
+                  color: AppColors.navyDeep,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ),
@@ -432,7 +569,7 @@ class _HistoryTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  entry.title,
+                  entry.isPayment ? 'نقد وصولی' : entry.title,
                   style: const TextStyle(
                     color: AppColors.ink,
                     fontSize: 13,

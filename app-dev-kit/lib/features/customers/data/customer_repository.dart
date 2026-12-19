@@ -163,7 +163,7 @@ class CustomerRepository {
           id: 'd-${map['id']}',
           title: item.isEmpty ? 'Delivery' : item,
           subtitle:
-              '${map['delivery_date']} · ${vehicle.isEmpty ? 'customer pickup' : vehicle}',
+              vehicle.isEmpty ? 'نقد / فری سائٹ' : vehicle,
           amount:
               Decimal.tryParse(map['total']?.toString() ?? '') ?? Decimal.zero,
           isPayment: false,
@@ -178,8 +178,8 @@ class CustomerRepository {
       entries.add(
         CustomerAccountEntry(
           id: 'p-${map['id']}',
-          title: 'Payment',
-          subtitle: map['payment_date']?.toString() ?? '',
+          title: 'نقد وصولی',
+          subtitle: 'وصول شدہ رقم',
           amount:
               Decimal.tryParse(map['amount']?.toString() ?? '') ?? Decimal.zero,
           isPayment: true,
