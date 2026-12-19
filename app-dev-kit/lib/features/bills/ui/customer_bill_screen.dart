@@ -8,6 +8,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/business_dates.dart';
@@ -197,6 +198,23 @@ class _CustomerBillScreenState extends State<CustomerBillScreen> {
                   await Printing.sharePdf(
                     bytes: bytes,
                     filename: 'customer-bill.pdf',
+                  );
+
+                  final customerRow = await Supabase.instance.client
+                      .from('customers')
+                      .select('name')
+                      .eq('id', widget.customerId)
+                      .maybeSingle();
+                  if (!context.mounted) return;
+                  final name =
+                      customerRow?['name']?.toString() ?? 'Customer';
+                  final period =
+                      '${_date(_from)} تا ${_date(_to)}';
+                  final encodedName = Uri.encodeQueryComponent(name);
+                  final encodedPeriod = Uri.encodeQueryComponent(period);
+                  context.go(
+                    '/bills/complete/${widget.customerId}'
+                    '?name=$encodedName&period=$encodedPeriod',
                   );
                 },
                 icon: const Icon(Icons.share_outlined),

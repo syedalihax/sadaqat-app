@@ -16,6 +16,7 @@ import '../features/customers/ui/customer_archive_screen.dart';
 import '../features/customers/ui/customer_form_screen.dart';
 import '../features/customers/ui/customer_list_screen.dart';
 import '../features/customers/ui/customer_khata_history_screen.dart';
+import '../features/bills/ui/bill_complete_screen.dart';
 import '../features/bills/ui/customer_bill_screen.dart';
 import '../features/cash/ui/cash_handover_screen.dart';
 import '../features/cash/ui/cash_transfer_complete_screen.dart';
@@ -183,6 +184,19 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             PaymentCompleteScreen(paymentId: state.pathParameters['id']!),
       ),
       GoRoute(
+        path: '/bills/complete/:id',
+        name: 'bill-complete',
+        builder: (context, state) => BillCompleteScreen(
+          customerId: state.pathParameters['id']!,
+          customerName:
+              state.uri.queryParameters['name'] ?? 'Customer',
+          billNumber: state.uri.queryParameters['bill'],
+          remainingBalance:
+              state.uri.queryParameters['remaining'],
+          period: state.uri.queryParameters['period'],
+        ),
+      ),
+      GoRoute(
         path: '/bills/:id',
         name: 'customer-bill',
         builder: (context, state) =>
@@ -220,7 +234,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/services',
         name: 'services',
-        builder: (context, state) => const ServicesProjectsScreen(),
+        builder: (context, state) => ServicesProjectsScreen(
+          initialTabIndex:
+              int.tryParse(state.uri.queryParameters['tab'] ?? '') ?? 0,
+        ),
       ),
       GoRoute(
         path: '/projects/:id',

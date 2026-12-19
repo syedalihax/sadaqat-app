@@ -20,7 +20,10 @@ const _serviceCategories = [
 ];
 
 class ServicesProjectsScreen extends StatefulWidget {
-  const ServicesProjectsScreen({super.key});
+  const ServicesProjectsScreen({super.key, this.initialTabIndex = 0})
+    : assert(initialTabIndex >= 0 && initialTabIndex < 2);
+
+  final int initialTabIndex;
 
   @override
   State<ServicesProjectsScreen> createState() => _ServicesProjectsScreenState();
@@ -28,7 +31,11 @@ class ServicesProjectsScreen extends StatefulWidget {
 
 class _ServicesProjectsScreenState extends State<ServicesProjectsScreen>
     with SingleTickerProviderStateMixin {
-  late final TabController _tabs = TabController(length: 2, vsync: this);
+  late final TabController _tabs = TabController(
+    length: 2,
+    initialIndex: widget.initialTabIndex,
+    vsync: this,
+  );
   final _total = TextEditingController();
   final _notes = TextEditingController();
   final _projectName = TextEditingController();

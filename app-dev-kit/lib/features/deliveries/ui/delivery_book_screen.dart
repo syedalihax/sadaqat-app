@@ -222,6 +222,15 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
               onTap: () => _openDumperRoute('/cash'),
             ),
           ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _DumperActionCard(
+              icon: 'assets/icons/home/action-service.svg',
+              englishLabel: 'Services',
+              urduLabel: 'خدمات',
+              onTap: () => _openDumperRoute('/services'),
+            ),
+          ),
         ],
       ),
       const SizedBox(height: 20),

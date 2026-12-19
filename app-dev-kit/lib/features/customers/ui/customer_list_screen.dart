@@ -162,6 +162,35 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: ElevatedButton.icon(
+                          onPressed: () => context.push('/payments/new'),
+                          icon: const Icon(
+                            Icons.account_balance_wallet_outlined,
+                            size: 20,
+                          ),
+                          label: const Text(
+                            'رقم وصول کریں',
+                            textDirection: TextDirection.rtl,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.tealBrand,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            elevation: 4,
+                            shadowColor: const Color(0x4D0B7A65),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
                       const Row(
                         children: [
                           Expanded(

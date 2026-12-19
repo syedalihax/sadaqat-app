@@ -45,7 +45,9 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
                 children: [
                   StitchHeader(
                     title: item.name,
-                    urduTitle: 'کار: گلبرگ پلازہ',
+                    urduTitle: item.address.isEmpty
+                        ? 'کار تفصیل دستیاب نہیں'
+                        : 'کار: ${item.address}',
                     urduColor: Colors.white70,
                     urduSize: 12,
                     titleSize: 19,
@@ -74,6 +76,7 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
                       children: [
                         _BalanceCard(
                           name: item.name,
+                          address: item.address,
                           balance: formatIndianNumber(item.balance),
                           visible: _balanceVisible,
                           onToggle: () => setState(
@@ -142,12 +145,14 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
 class _BalanceCard extends StatelessWidget {
   const _BalanceCard({
     required this.name,
+    required this.address,
     required this.balance,
     required this.visible,
     required this.onToggle,
   });
 
   final String name;
+  final String address;
   final String balance;
   final bool visible;
   final VoidCallback onToggle;
@@ -175,8 +180,8 @@ class _BalanceCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text(
-            'کار: گلبرگ پلازہ',
+          Text(
+            address.isEmpty ? 'کار تفصیل دستیاب نہیں' : 'کار: $address',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(

@@ -260,7 +260,7 @@ class MoreScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           ElevatedButton(
-            onPressed: () => context.push('/services'),
+            onPressed: () => context.push('/services?tab=1'),
             child: Text(strings.menuProjects),
           ),
           const SizedBox(height: 8),
