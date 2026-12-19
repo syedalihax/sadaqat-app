@@ -27,6 +27,37 @@ class _CustomerBillScreenState extends State<CustomerBillScreen> {
     DateTime.now().subtract(const Duration(days: 30)),
   );
   DateTime _to = businessToday;
+  bool _isSharing = false;
+
+  Future<void> _shareBill() async {
+    setState(() => _isSharing = true);
+    try {
+      final bytes = await _buildPdf();
+      await Printing.sharePdf(bytes: bytes, filename: 'customer-bill.pdf');
+
+      final customerRow = await Supabase.instance.client
+          .from('customers')
+          .select('name')
+          .eq('id', widget.customerId)
+          .maybeSingle();
+      if (!mounted) return;
+      final name = customerRow?['name']?.toString() ?? 'Customer';
+      final period = '${_date(_from)} تا ${_date(_to)}';
+      final encodedName = Uri.encodeQueryComponent(name);
+      final encodedPeriod = Uri.encodeQueryComponent(period);
+      context.go(
+        '/bills/complete/${widget.customerId}'
+        '?name=$encodedName&period=$encodedPeriod',
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Bill share nahi ho saka: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _isSharing = false);
+    }
+  }
 
   String _date(DateTime value) =>
       '${value.year}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
@@ -193,32 +224,17 @@ class _CustomerBillScreenState extends State<CustomerBillScreen> {
             SizedBox(
               height: 56,
               child: ElevatedButton.icon(
-                onPressed: () async {
-                  final bytes = await _buildPdf();
-                  await Printing.sharePdf(
-                    bytes: bytes,
-                    filename: 'customer-bill.pdf',
-                  );
-
-                  final customerRow = await Supabase.instance.client
-                      .from('customers')
-                      .select('name')
-                      .eq('id', widget.customerId)
-                      .maybeSingle();
-                  if (!context.mounted) return;
-                  final name =
-                      customerRow?['name']?.toString() ?? 'Customer';
-                  final period =
-                      '${_date(_from)} تا ${_date(_to)}';
-                  final encodedName = Uri.encodeQueryComponent(name);
-                  final encodedPeriod = Uri.encodeQueryComponent(period);
-                  context.go(
-                    '/bills/complete/${widget.customerId}'
-                    '?name=$encodedName&period=$encodedPeriod',
-                  );
-                },
-                icon: const Icon(Icons.share_outlined),
-                label: const Text('Share Bill PDF'),
+                onPressed: _isSharing ? null : _shareBill,
+                icon: _isSharing
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.share_outlined),
+                label: Text(
+                  _isSharing ? 'Preparing bill...' : 'Share Bill PDF',
+                ),
               ),
             ),
           ],

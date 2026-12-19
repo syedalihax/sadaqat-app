@@ -1,5 +1,6 @@
 # Changelog
 ## 0.2.2+5 (testing)
+- Added edit-customer loading, not-found, and retry states; added progress and failure feedback while generating and sharing customer bill PDFs.
 - Replaced the old RTL/global theme rules with the approved Stitch design system: strict app-shell LTR, exact palette, clay decorations, Google fonts, and seed-free theme.
 - Added Android Back handling so pushed routes and non-home screens navigate back inside the app instead of exiting; the Home route remains open.
 - Added a native Android back-press callback so the app cannot exit through the system Back gesture and routes inside the app instead.
