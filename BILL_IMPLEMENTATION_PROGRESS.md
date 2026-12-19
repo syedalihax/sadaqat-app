@@ -20,26 +20,29 @@
 ## In Progress
 
 - [x] Build a Stitch-aligned bill preview with customer, period, bill number, and record table.
-- [x] Limit each bill to at most 15 delivery rows.
+- [x] Limit each bill page to at most 15 delivery rows.
+- [x] Generate one bill page for every 15 records: 25 = 2 pages, 40 = 3 pages, 60 = 4 pages.
+- [x] Export the bill as JPG/JPEG images instead of PDF.
 - [ ] Preserve all totals and remaining balance calculations while paginating continuation bills.
 - [x] Add the old-balance option and period presets to Customer Bill.
 - [x] Improve Bill Complete with the Stitch success card and summary.
-- [ ] Update bill sharing to use the image/PDF format approved in the design.
+- [x] Use skeleton loading in the bill details and share button.
 
 ## Rules
 
 - App shell remains left-to-right; Urdu text uses RTL individually.
 - Money calculations must use `Decimal`, never `double`.
-- One bill contains at most 15 printed record lines.
-- A 16th record must move to a continuation bill or remain outside the first bill with an explicit continuation indicator.
-- Bill details and totals must remain consistent in preview, saved record, PDF, and shared output.
+- Each bill image contains at most 15 printed record lines.
+- A 16th record moves to the next bill image automatically.
+- Bill details and totals must remain consistent in preview, saved record, and shared JPG output.
 
 ## Verification
 
 - [x] `flutter analyze`
-- [ ] Focused bill widget tests
-- [ ] Android 390px layout check
+- [x] Existing Flutter test suite: 23 tests passed
+- [ ] Android 390px layout visual check
 - [ ] 15-row boundary test
 - [ ] 16-row continuation test
-- [ ] Add a continuation page when records exceed 15 instead of the current continuation warning.
-- [ ] Release build
+- [x] Add continuation pages when records exceed 15.
+- [ ] Add 25-row, 40-row, and 60-row boundary widget tests.
+- [x] Release APK build
