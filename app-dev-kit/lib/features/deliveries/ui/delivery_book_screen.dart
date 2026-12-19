@@ -371,6 +371,11 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
             top: -38,
             child: _cashGlow(144, AppColors.goldBright.withValues(alpha: 0.15)),
           ),
+          Positioned(
+            right: 24,
+            bottom: -40,
+            child: _cashGlow(128, Colors.white.withValues(alpha: 0.10)),
+          ),
           Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -379,7 +384,7 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
                 Row(
                   children: [
                     SvgPicture.asset(
-                      'assets/icons/dumper/cash-chip.svg',
+                      'assets/icons/home/general-card-chip.svg',
                       width: 36,
                       height: 28,
                     ),
@@ -455,58 +460,70 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'TODAY آج',
-                            style: TextStyle(
-                              color: Colors.white70,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                            ),
+                          const Row(
+                            children: [
+                              Text(
+                                'TODAY',
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.7,
+                                ),
+                              ),
+                              SizedBox(width: 4),
+                              Text(
+                                'آج',
+                                textDirection: TextDirection.rtl,
+                                style: TextStyle(
+                                  color: AppColors.goldBright,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 4),
                           Directionality(
                             textDirection: TextDirection.rtl,
-                            child: Text(
-                              '${snapshot.todayLoads} ٹریکٹر لوڈ  |  آج کے خرچے ${formatIndianNumber(snapshot.todayCashSpent)}',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  '${snapshot.todayLoads} ٹریکٹر لوڈ',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                const Text(
+                                  '|',
+                                  style: TextStyle(
+                                    color: Colors.white38,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Text(
+                                  'آج کے خرچے ${formatIndianNumber(snapshot.todayCashSpent)}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
                     ),
-                    SizedBox(
+                    SvgPicture.asset(
+                      'assets/icons/home/cash-bubbles.svg',
                       width: 46,
                       height: 28,
-                      child: Stack(
-                        children: [
-                          Positioned(
-                            left: 0,
-                            child: Container(
-                              width: 24,
-                              height: 24,
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFE0001B),
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            right: 0,
-                            child: Container(
-                              width: 24,
-                              height: 24,
-                              decoration: const BoxDecoration(
-                                color: AppColors.goldBright,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
                   ],
                 ),
