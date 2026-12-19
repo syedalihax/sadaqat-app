@@ -384,7 +384,11 @@ class _CustomerHeader extends StatelessWidget {
             fixedSize: const Size(40, 40),
             padding: EdgeInsets.zero,
           ),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 22),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 22,
+            color: Colors.white,
+          ),
         ),
         const Expanded(
           child: Column(
@@ -422,7 +426,13 @@ class _CustomerHeader extends StatelessWidget {
           icon: const Stack(
             clipBehavior: Clip.none,
             children: [
-              Center(child: Icon(Icons.notifications_none_rounded, size: 20)),
+              Center(
+                child: Icon(
+                  Icons.notifications_none_rounded,
+                  size: 22,
+                  color: Colors.white,
+                ),
+              ),
               Positioned(
                 right: 1,
                 top: 1,

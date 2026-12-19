@@ -180,7 +180,11 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
             fixedSize: const Size(40, 40),
             padding: EdgeInsets.zero,
           ),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 22),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 22,
+            color: Colors.white,
+          ),
         ),
         const Expanded(
           child: Column(
@@ -208,7 +212,7 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
         ),
         IconButton(
           tooltip: 'Notifications',
-          onPressed: null,
+          onPressed: _loading ? null : _load,
           style: IconButton.styleFrom(
             foregroundColor: Colors.white,
             backgroundColor: Colors.white.withValues(alpha: 0.1),
@@ -219,7 +223,11 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
             clipBehavior: Clip.none,
             children: [
               const Center(
-                child: Icon(Icons.notifications_none_rounded, size: 20),
+                child: Icon(
+                  Icons.notifications_none_rounded,
+                  size: 20,
+                  color: Colors.white,
+                ),
               ),
               Positioned(
                 right: 1,
@@ -648,7 +656,11 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
             fixedSize: const Size(40, 40),
             padding: EdgeInsets.zero,
           ),
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 22),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 22,
+            color: Colors.white,
+          ),
         ),
         const Expanded(
           child: Column(
@@ -691,7 +703,7 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
                   child: const Icon(
                     Icons.notifications_none_rounded,
                     color: Colors.white,
-                    size: 20,
+                    size: 22,
                   ),
                 ),
               ),
