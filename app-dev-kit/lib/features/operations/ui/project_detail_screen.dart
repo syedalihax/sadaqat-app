@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/skeleton_loading.dart';
 
 class ProjectDetailScreen extends StatefulWidget {
   const ProjectDetailScreen({super.key, required this.projectId});
@@ -152,7 +153,19 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         title: Text(_project?['name']?.toString() ?? 'Project'),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? SkeletonLoading(
+              child: ListView(
+                padding: EdgeInsets.all(16),
+                physics: NeverScrollableScrollPhysics(),
+                children: [
+                  SkeletonCard(height: 170),
+                  SizedBox(height: 16),
+                  SkeletonGrid(columns: 3, itemCount: 3),
+                  SizedBox(height: 16),
+                  SkeletonList(itemCount: 5),
+                ],
+              ),
+            )
           : _error != null
           ? Center(
               child: Padding(

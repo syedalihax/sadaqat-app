@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/skeleton_loading.dart';
 import '../../../../core/utils/business_dates.dart';
 
 class _OperationHistoryItem {
@@ -249,7 +250,12 @@ class _OperationsHistoryScreenState extends State<OperationsHistoryScreen> {
           ),
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator())
+                ? SkeletonLoading(
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: SkeletonList(itemCount: 7),
+                    ),
+                  )
                 : _error != null
                 ? Center(
                     child: Padding(

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/stitch_header.dart';
+import '../../../../core/widgets/skeleton_loading.dart';
 import '../data/customer.dart';
 import '../providers/customer_providers.dart';
 
@@ -32,7 +33,24 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
       child: Scaffold(
         backgroundColor: AppColors.surface,
         body: customer.when(
-          loading: () => const Center(child: CircularProgressIndicator()),
+          loading: () => SkeletonLoading(
+            child: SafeArea(
+              bottom: false,
+              child: ListView(
+                physics: NeverScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
+                children: [
+                  SkeletonCard(height: 180),
+                  SizedBox(height: 16),
+                  SkeletonGrid(columns: 2, itemCount: 2),
+                  SizedBox(height: 20),
+                  SkeletonBox(width: 140, height: 16, radius: 8),
+                  SizedBox(height: 10),
+                  SkeletonList(itemCount: 5),
+                ],
+              ),
+            ),
+          ),
           error: (error, stackTrace) =>
               const Center(child: Text('Customer account load nahi hua.')),
           data: (item) {

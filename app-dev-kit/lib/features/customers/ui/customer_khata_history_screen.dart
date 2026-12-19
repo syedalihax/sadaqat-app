@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/widgets/stitch_header.dart';
+import '../../../../core/widgets/skeleton_loading.dart';
 import '../data/customer.dart';
 import '../providers/customer_providers.dart';
 
@@ -62,8 +63,21 @@ class _CustomerKhataHistoryScreenState
               ),
               Expanded(
                 child: entries.when(
-                  loading: () =>
-                      const Center(child: CircularProgressIndicator()),
+                  loading: () => SkeletonLoading(
+                    child: ListView(
+                      padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
+                      physics: NeverScrollableScrollPhysics(),
+                      children: [
+                        SkeletonCard(height: 54, radius: 16),
+                        SizedBox(height: 10),
+                        SkeletonCard(height: 74, radius: 16),
+                        SizedBox(height: 12),
+                        SkeletonBox(height: 36, radius: 18),
+                        SizedBox(height: 12),
+                        SkeletonList(itemCount: 6),
+                      ],
+                    ),
+                  ),
                   error: (error, stackTrace) =>
                       const Center(child: Text('کھاتہ ریکارڈز لوڈ نہیں ہوئے')),
                   data: (items) => _buildContent(items),

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/skeleton_loading.dart';
 import '../../../../core/utils/business_dates.dart';
 import '../../../../core/widgets/app_notification.dart';
 import '../data/payment_repository.dart';
@@ -143,7 +144,17 @@ class _PaymentEntryScreenState extends ConsumerState<PaymentEntryScreen> {
       ),
       body: SafeArea(
         child: _loadingCustomers
-            ? const Center(child: CircularProgressIndicator())
+            ? SkeletonLoading(
+                child: ListView(
+                  padding: EdgeInsets.all(16),
+                  physics: NeverScrollableScrollPhysics(),
+                  children: [
+                    SkeletonCard(height: 54, radius: 16),
+                    SizedBox(height: 12),
+                    SkeletonList(itemCount: 6),
+                  ],
+                ),
+              )
             : _loadError != null
             ? Center(
                 child: Column(

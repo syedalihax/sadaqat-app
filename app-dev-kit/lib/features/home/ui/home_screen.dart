@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/stitch_header.dart';
+import '../../../../core/widgets/skeleton_loading.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../data/home_dashboard.dart';
@@ -40,9 +41,25 @@ class HomeScreen extends ConsumerWidget {
                 child: ColoredBox(
                   color: AppColors.surface,
                   child: summary.when(
-                    loading: () => const Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.navyDeep,
+                    loading: () => SkeletonLoading(
+                      child: ListView(
+                        physics: NeverScrollableScrollPhysics(),
+                        padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
+                        children: [
+                          SkeletonCard(height: 186),
+                          SizedBox(height: 20),
+                          SkeletonBox(width: 130, height: 16, radius: 8),
+                          SizedBox(height: 12),
+                          SkeletonGrid(columns: 3, itemCount: 3),
+                          SizedBox(height: 20),
+                          SkeletonBox(width: 170, height: 16, radius: 8),
+                          SizedBox(height: 12),
+                          SkeletonGrid(columns: 2, itemCount: 4),
+                          SizedBox(height: 20),
+                          SkeletonBox(width: 150, height: 16, radius: 8),
+                          SizedBox(height: 10),
+                          SkeletonList(itemCount: 3),
+                        ],
                       ),
                     ),
                     error: (error, stack) => _HomeError(

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/stitch_header.dart';
+import '../../../../core/widgets/skeleton_loading.dart';
 import '../../../../core/utils/formatters.dart';
 import '../providers/customer_providers.dart';
 
@@ -34,7 +35,21 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
         child: SafeArea(
           bottom: false,
           child: customers.when(
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => SkeletonLoading(
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
+                physics: NeverScrollableScrollPhysics(),
+                children: [
+                  SkeletonCard(height: 54, radius: 16),
+                  SizedBox(height: 12),
+                  SkeletonBox(height: 36, radius: 18),
+                  SizedBox(height: 16),
+                  SkeletonCard(height: 100, radius: 16),
+                  SizedBox(height: 12),
+                  SkeletonList(itemCount: 6),
+                ],
+              ),
+            ),
             error: (error, stack) => ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               children: [

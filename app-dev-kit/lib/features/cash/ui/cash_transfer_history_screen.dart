@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/skeleton_loading.dart';
 import '../../../../core/utils/business_dates.dart';
 import '../data/cash_repository.dart';
 
@@ -104,7 +105,12 @@ class _CashTransferHistoryScreenState extends State<CashTransferHistoryScreen> {
           ),
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator())
+                ? SkeletonLoading(
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: SkeletonList(itemCount: 6),
+                    ),
+                  )
                 : _error != null
                 ? Center(
                     child: Padding(

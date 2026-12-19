@@ -14,6 +14,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
         Supabase;
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/skeleton_loading.dart';
 import '../../../../core/utils/business_dates.dart';
 import '../../../../core/widgets/app_notification.dart';
 import '../../backup/data/csv_backup_file.dart';
@@ -213,7 +214,19 @@ class _ReportsScreenState extends State<ReportsScreen> {
         title: const Text('Detailed Reports'),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? SkeletonLoading(
+              child: ListView(
+                padding: EdgeInsets.all(16),
+                physics: NeverScrollableScrollPhysics(),
+                children: [
+                  SkeletonCard(height: 190),
+                  SizedBox(height: 16),
+                  SkeletonGrid(columns: 2, itemCount: 4),
+                  SizedBox(height: 16),
+                  SkeletonList(itemCount: 4),
+                ],
+              ),
+            )
           : _error != null
           ? _errorView()
           : ListView(

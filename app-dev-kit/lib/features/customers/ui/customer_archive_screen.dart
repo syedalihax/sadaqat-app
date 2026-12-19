@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/skeleton_loading.dart';
 import '../providers/customer_providers.dart';
 
 class CustomerArchiveScreen extends ConsumerWidget {
@@ -19,7 +20,12 @@ class CustomerArchiveScreen extends ConsumerWidget {
         title: const Text('Archived Customers'),
       ),
       body: customers.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => SkeletonLoading(
+          child: Padding(
+            padding: EdgeInsets.all(16),
+            child: SkeletonList(itemCount: 6),
+          ),
+        ),
         error: (error, stackTrace) =>
             const Center(child: Text('Archived customers load nahi hue.')),
         data: (items) => items.isEmpty

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/skeleton_loading.dart';
 import '../../../../core/utils/business_dates.dart';
 import '../../../../core/widgets/app_notification.dart';
 import '../data/delivery_repository.dart';
@@ -99,7 +100,21 @@ class _DeliveryEntryScreenState extends ConsumerState<DeliveryEntryScreen> {
         title: const Text('Add Delivery'),
       ),
       body: catalog.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => SkeletonLoading(
+          child: ListView(
+            padding: EdgeInsets.all(16),
+            physics: NeverScrollableScrollPhysics(),
+            children: [
+              SkeletonCard(height: 100, radius: 16),
+              SizedBox(height: 12),
+              SkeletonGrid(columns: 3, itemCount: 3),
+              SizedBox(height: 16),
+              SkeletonCard(height: 70, radius: 16),
+              SizedBox(height: 12),
+              SkeletonCard(height: 120, radius: 16),
+            ],
+          ),
+        ),
         error: (error, stackTrace) =>
             const Center(child: Text('Options load nahi hue.')),
         data: (data) {

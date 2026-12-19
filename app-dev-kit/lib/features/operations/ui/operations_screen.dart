@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/skeleton_loading.dart';
 import '../../../../core/widgets/app_notification.dart';
 
 class OperationsScreen extends StatefulWidget {
@@ -251,7 +252,19 @@ class _OperationsScreenState extends State<OperationsScreen>
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? SkeletonLoading(
+              child: ListView(
+                padding: EdgeInsets.all(16),
+                physics: NeverScrollableScrollPhysics(),
+                children: [
+                  SkeletonCard(height: 100, radius: 16),
+                  SizedBox(height: 12),
+                  SkeletonGrid(columns: 2, itemCount: 4),
+                  SizedBox(height: 12),
+                  SkeletonCard(height: 140, radius: 16),
+                ],
+              ),
+            )
           : _loadError != null
           ? Center(
               child: Column(

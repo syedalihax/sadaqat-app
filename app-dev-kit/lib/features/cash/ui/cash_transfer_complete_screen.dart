@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/skeleton_loading.dart';
 import '../../../../core/widgets/app_notification.dart';
 import '../data/cash_repository.dart';
 
@@ -93,7 +94,12 @@ class _CashTransferCompleteScreenState
         title: const Text('Cash Handover Receipt'),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? SkeletonLoading(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: SkeletonCard(height: 280),
+              ),
+            )
           : _error != null
           ? Center(
               child: Padding(

@@ -14,6 +14,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/stitch_header.dart';
+import '../../../../core/widgets/skeleton_loading.dart';
 import '../../../../core/utils/business_dates.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../data/business_book_repository.dart';
@@ -150,7 +151,21 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
               ),
               Expanded(
                 child: _loading
-                    ? const Center(child: CircularProgressIndicator())
+                    ? SkeletonLoading(
+                        child: ListView(
+                          padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
+                          physics: NeverScrollableScrollPhysics(),
+                          children: [
+                            SkeletonCard(height: 180),
+                            SizedBox(height: 20),
+                            SkeletonGrid(columns: 3, itemCount: 3),
+                            SizedBox(height: 20),
+                            SkeletonBox(height: 16, radius: 8),
+                            SizedBox(height: 10),
+                            SkeletonList(itemCount: 5),
+                          ],
+                        ),
+                      )
                     : _error != null
                     ? _errorView(strings)
                     : _generalContent(snapshot!, strings),
@@ -563,7 +578,21 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
                 child: ColoredBox(
                   color: AppColors.surface,
                   child: _loading
-                      ? const Center(child: CircularProgressIndicator())
+                      ? SkeletonLoading(
+                          child: ListView(
+                            padding: EdgeInsets.fromLTRB(16, 16, 16, 24),
+                            physics: NeverScrollableScrollPhysics(),
+                            children: [
+                              SkeletonCard(height: 180),
+                              SizedBox(height: 20),
+                              SkeletonGrid(columns: 3, itemCount: 3),
+                              SizedBox(height: 20),
+                              SkeletonBox(height: 16, radius: 8),
+                              SizedBox(height: 10),
+                              SkeletonList(itemCount: 5),
+                            ],
+                          ),
+                        )
                       : _error != null
                       ? _errorView(strings)
                       : _dumperContent(snapshot!, strings),

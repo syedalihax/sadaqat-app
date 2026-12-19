@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/skeleton_loading.dart';
 import '../providers/delivery_providers.dart';
 
 class RateListScreen extends ConsumerWidget {
@@ -58,7 +59,12 @@ class RateListScreen extends ConsumerWidget {
         title: const Text('Rate List'),
       ),
       body: rates.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => SkeletonLoading(
+          child: Padding(
+            padding: EdgeInsets.all(16),
+            child: SkeletonList(itemCount: 8),
+          ),
+        ),
         error: (error, stackTrace) =>
             const Center(child: Text('Rates load nahi hui.')),
         data: (items) => items.isEmpty
