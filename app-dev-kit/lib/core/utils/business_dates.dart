@@ -1,4 +1,4 @@
-final earliestBusinessDate = DateTime(2027);
+final earliestBusinessDate = DateTime(2000, 1, 1);
 
 DateTime clampToBusinessDate(DateTime value) {
   final date = DateTime(value.year, value.month, value.day);

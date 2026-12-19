@@ -41,6 +41,21 @@ Widget _localizedApp(Widget child) => ProviderScope(
 );
 
 void main() {
+  test('business dates stay dynamic and preserve yesterday', () {
+    final now = DateTime.now();
+    final today = clampToBusinessDate(now);
+    final yesterday = clampToBusinessDate(
+      now.subtract(const Duration(days: 1)),
+    );
+
+    expect(today.year, now.year);
+    expect(today.month, now.month);
+    expect(today.day, now.day);
+    expect(yesterday.year, now.subtract(const Duration(days: 1)).year);
+    expect(yesterday.month, now.subtract(const Duration(days: 1)).month);
+    expect(yesterday.day, now.subtract(const Duration(days: 1)).day);
+  });
+
   testWidgets('Home shell shows the four bilingual Stitch destinations', (
     WidgetTester tester,
   ) async {
@@ -566,9 +581,10 @@ void main() {
     expect(report.cashAccounts.single.balance, Decimal.parse('1200.00'));
   });
 
-  test('Business dates clamp pre-2027 dates to the allowed start', () {
-    expect(clampToBusinessDate(DateTime(2026, 12, 31)), earliestBusinessDate);
-    expect(clampToBusinessDate(DateTime(2027, 2, 3)), DateTime(2027, 2, 3));
+  test('Business dates preserve today and yesterday dynamically', () {
+    expect(clampToBusinessDate(DateTime(2026, 12, 31)), DateTime(2026, 12, 31));
+    expect(clampToBusinessDate(DateTime(2026, 12, 18)), DateTime(2026, 12, 18));
+    expect(clampToBusinessDate(DateTime(1999, 12, 31)), earliestBusinessDate);
   });
 
   test('Urdu money, dates, and times use approved formats', () {
