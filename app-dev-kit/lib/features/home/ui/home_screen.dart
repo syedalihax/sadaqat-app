@@ -9,6 +9,7 @@ import 'package:decimal/decimal.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/stitch_header.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../data/home_dashboard.dart';
@@ -30,7 +31,11 @@ class HomeScreen extends ConsumerWidget {
           bottom: false,
           child: Column(
             children: [
-              const _Header(),
+              StitchHeader(
+                profileName: 'Syed Ali',
+                onProfile: () => context.go('/more'),
+                actions: const [StitchNotificationButton()],
+              ),
               Expanded(
                 child: ColoredBox(
                   color: AppColors.surface,
@@ -164,94 +169,6 @@ class HomeScreen extends ConsumerWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  const _Header();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
-      decoration: const BoxDecoration(
-        color: AppColors.navyDeep,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x33141A26),
-            blurRadius: 18,
-            offset: Offset(0, 7),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Material(
-            color: Colors.white.withValues(alpha: 0.1),
-            shape: const CircleBorder(),
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () => context.go('/more'),
-              child: const SizedBox(
-                width: 40,
-                height: 40,
-                child: Icon(
-                  Icons.person_outline_rounded,
-                  size: 20,
-                  color: AppColors.goldBright,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Text(
-              'Syed Ali',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.notifications_none_rounded,
-                  size: 20,
-                  color: Colors.white,
-                ),
-              ),
-              Positioned(
-                top: 9,
-                right: 9,
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: AppColors.goldBright,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.navyDeep, width: 1.5),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }

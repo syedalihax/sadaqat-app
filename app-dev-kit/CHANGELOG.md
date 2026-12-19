@@ -74,3 +74,4 @@
 - Rebuilt Customer Book, Customer Detail, and dedicated Khata History/record detail with the new Stitch customer specifications.
 - Urduized live product/service names and improved Customer balance spacing plus header back-arrow visibility.
 - Made header back and notification icons explicitly white with stronger circular contrast on Customer, Dumper, and General Book pages.
+- Added one reusable StitchHeader component and adopted it across Home, Dumper, General, Customer, Detail, and Khata headers.

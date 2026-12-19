@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/stitch_header.dart';
 import '../../../../core/utils/formatters.dart';
 import '../providers/customer_providers.dart';
 
@@ -67,7 +68,10 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
                     children: [
-                      _CustomerHeader(
+                      StitchHeader(
+                        margin: const EdgeInsets.symmetric(horizontal: -16),
+                        title: 'Customers',
+                        urduTitle: 'کسٹمرز',
                         onBack: () {
                           if (context.canPop()) {
                             context.pop();
@@ -75,7 +79,12 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
                             context.go('/home');
                           }
                         },
-                        onRefresh: () => ref.invalidate(customerListProvider),
+                        actions: [
+                          StitchNotificationButton(
+                            onPressed: () =>
+                                ref.invalidate(customerListProvider),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 16),
                       TextField(
@@ -350,109 +359,6 @@ class _CustomerListScreenState extends ConsumerState<CustomerListScreen> {
       ),
     );
   }
-}
-
-class _CustomerHeader extends StatelessWidget {
-  const _CustomerHeader({required this.onBack, required this.onRefresh});
-
-  final VoidCallback onBack;
-  final VoidCallback onRefresh;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.fromLTRB(-16, 0, -16, 0),
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-    decoration: const BoxDecoration(
-      color: AppColors.navyDeep,
-      borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-      boxShadow: [
-        BoxShadow(
-          color: Color(0x4D141A26),
-          blurRadius: 18,
-          offset: Offset(0, 8),
-        ),
-      ],
-    ),
-    child: Row(
-      children: [
-        IconButton(
-          tooltip: 'Back',
-          onPressed: onBack,
-          style: IconButton.styleFrom(
-            foregroundColor: Colors.white,
-            backgroundColor: Colors.white.withValues(alpha: 0.1),
-            fixedSize: const Size(40, 40),
-            padding: EdgeInsets.zero,
-          ),
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 22,
-            color: Colors.white,
-          ),
-        ),
-        const Expanded(
-          child: Column(
-            children: [
-              Text(
-                'Customers',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  height: 1.15,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              Text(
-                'کسٹمرز',
-                textDirection: TextDirection.rtl,
-                style: TextStyle(
-                  color: AppColors.goldBright,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-        IconButton(
-          tooltip: 'Refresh',
-          onPressed: onRefresh,
-          style: IconButton.styleFrom(
-            foregroundColor: Colors.white,
-            backgroundColor: Colors.white.withValues(alpha: 0.1),
-            fixedSize: const Size(40, 40),
-            padding: EdgeInsets.zero,
-          ),
-          icon: const Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Center(
-                child: Icon(
-                  Icons.notifications_none_rounded,
-                  size: 22,
-                  color: Colors.white,
-                ),
-              ),
-              Positioned(
-                right: 1,
-                top: 1,
-                child: SizedBox(
-                  width: 8,
-                  height: 8,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: AppColors.goldBright,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 class _FilterChip extends StatelessWidget {

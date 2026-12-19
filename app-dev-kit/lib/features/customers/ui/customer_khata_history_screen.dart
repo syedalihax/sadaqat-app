@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/stitch_header.dart';
 import '../data/customer.dart';
 import '../providers/customer_providers.dart';
 
@@ -39,12 +40,21 @@ class _CustomerKhataHistoryScreenState
           child: Column(
             children: [
               customer.when(
-                loading: () => const _KhataHeader(name: '...', project: ''),
-                error: (error, stackTrace) =>
-                    const _KhataHeader(name: '...', project: ''),
-                data: (item) => _KhataHeader(
-                  name: item?.name ?? '',
-                  project: 'کار: گلبرگ پلازہ',
+                loading: () => const StitchHeader(
+                  title: '...',
+                  urduTitle: '',
+                  urduColor: Colors.white70,
+                ),
+                error: (error, stackTrace) => const StitchHeader(
+                  title: '...',
+                  urduTitle: '',
+                  urduColor: Colors.white70,
+                ),
+                data: (item) => StitchHeader(
+                  title: item?.name ?? '',
+                  urduTitle: 'کار: گلبرگ پلازہ',
+                  urduColor: Colors.white70,
+                  titleSize: 19,
                   onBack: () => context.pop(),
                 ),
               ),
@@ -198,82 +208,6 @@ class _CustomerKhataHistoryScreenState
       builder: (context) => _EntryDetailSheet(entry: entry),
     );
   }
-}
-
-class _KhataHeader extends StatelessWidget {
-  const _KhataHeader({required this.name, required this.project, this.onBack});
-
-  final String name;
-  final String project;
-  final VoidCallback? onBack;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-    decoration: const BoxDecoration(
-      color: AppColors.navyDeep,
-      borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-      boxShadow: [
-        BoxShadow(
-          color: Color(0x4D141A26),
-          blurRadius: 18,
-          offset: Offset(0, 8),
-        ),
-      ],
-    ),
-    child: Row(
-      children: [
-        Material(
-          color: Colors.white.withValues(alpha: 0.1),
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onBack,
-            child: const SizedBox(
-              width: 40,
-              height: 40,
-              child: Icon(
-                Icons.arrow_back_ios_new_rounded,
-                color: Colors.white,
-                size: 22,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Directionality(
-            textDirection: TextDirection.rtl,
-            child: Column(
-              children: [
-                Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 19,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                Text(
-                  project,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(width: 48),
-      ],
-    ),
-  );
 }
 
 class _MonthSelector extends StatelessWidget {

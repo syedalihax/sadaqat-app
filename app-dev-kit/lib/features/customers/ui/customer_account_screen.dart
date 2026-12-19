@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../core/widgets/stitch_header.dart';
 import '../data/customer.dart';
 import '../providers/customer_providers.dart';
 
@@ -42,11 +43,30 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
               bottom: false,
               child: Column(
                 children: [
-                  _CustomerDetailHeader(
-                    name: item.name,
+                  StitchHeader(
+                    title: item.name,
+                    urduTitle: 'کار: گلبرگ پلازہ',
+                    urduColor: Colors.white70,
+                    urduSize: 12,
+                    titleSize: 19,
                     onBack: () => context.pop(),
-                    onEdit: () =>
-                        context.push('/customers/${widget.customerId}/edit'),
+                    actions: [
+                      StitchHeaderButton(
+                        icon: Icons.edit_outlined,
+                        onPressed: () => context.push(
+                          '/customers/${widget.customerId}/edit',
+                        ),
+                      ),
+                      StitchHeaderButton(
+                        icon: Icons.chat_rounded,
+                        color: const Color(0xFF4ADE80),
+                        onPressed: () {},
+                      ),
+                      StitchHeaderButton(
+                        icon: Icons.phone_outlined,
+                        onPressed: () {},
+                      ),
+                    ],
                   ),
                   Expanded(
                     child: ListView(
@@ -117,91 +137,6 @@ class _CustomerAccountScreenState extends ConsumerState<CustomerAccountScreen> {
       ),
     );
   }
-}
-
-class _CustomerDetailHeader extends StatelessWidget {
-  const _CustomerDetailHeader({
-    required this.name,
-    required this.onBack,
-    required this.onEdit,
-  });
-
-  final String name;
-  final VoidCallback onBack;
-  final VoidCallback onEdit;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-    decoration: const BoxDecoration(
-      color: AppColors.navyDeep,
-      borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-      boxShadow: [
-        BoxShadow(
-          color: Color(0x4D141A26),
-          blurRadius: 18,
-          offset: Offset(0, 8),
-        ),
-      ],
-    ),
-    child: Row(
-      children: [
-        _HeaderButton(icon: Icons.arrow_back_ios_new_rounded, onTap: onBack),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-            textDirection: TextDirection.rtl,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 19,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-        ),
-        const SizedBox(width: 8),
-        _HeaderButton(icon: Icons.edit_outlined, onTap: onEdit),
-        const SizedBox(width: 6),
-        _HeaderButton(
-          icon: Icons.chat_rounded,
-          color: const Color(0xFF4ADE80),
-          onTap: () {},
-        ),
-        const SizedBox(width: 6),
-        _HeaderButton(icon: Icons.phone_outlined, onTap: () {}),
-      ],
-    ),
-  );
-}
-
-class _HeaderButton extends StatelessWidget {
-  const _HeaderButton({
-    required this.icon,
-    required this.onTap,
-    this.color = Colors.white,
-  });
-
-  final IconData icon;
-  final VoidCallback onTap;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.white.withValues(alpha: 0.1),
-    shape: const CircleBorder(),
-    child: InkWell(
-      customBorder: const CircleBorder(),
-      onTap: onTap,
-      child: SizedBox(
-        width: 40,
-        height: 40,
-        child: Icon(icon, color: color, size: 22),
-      ),
-    ),
-  );
 }
 
 class _BalanceCard extends StatelessWidget {

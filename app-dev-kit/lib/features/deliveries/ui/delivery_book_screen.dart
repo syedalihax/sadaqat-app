@@ -13,6 +13,7 @@ import 'package:supabase_flutter/supabase_flutter.dart'
 
 import '../../../../core/utils/formatters.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/stitch_header.dart';
 import '../../../../core/utils/business_dates.dart';
 import '../../../../l10n/generated/app_localizations.dart';
 import '../data/business_book_repository.dart';
@@ -135,7 +136,18 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
           textDirection: TextDirection.ltr,
           child: Column(
             children: [
-              _generalHeader(strings),
+              StitchHeader(
+                title: 'General Book',
+                urduTitle: 'جنرل کھاتہ',
+                onBack: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/home');
+                  }
+                },
+                actions: const [StitchNotificationButton()],
+              ),
               Expanded(
                 child: _loading
                     ? const Center(child: CircularProgressIndicator())
@@ -149,105 +161,6 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
       ),
     );
   }
-
-  Widget _generalHeader(AppLocalizations strings) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-    decoration: const BoxDecoration(
-      color: AppColors.navyDeep,
-      borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-      boxShadow: [
-        BoxShadow(
-          color: Color(0x4D141A26),
-          blurRadius: 18,
-          offset: Offset(0, 8),
-        ),
-      ],
-    ),
-    child: Row(
-      children: [
-        IconButton(
-          tooltip: 'Back',
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/home');
-            }
-          },
-          style: IconButton.styleFrom(
-            foregroundColor: Colors.white,
-            backgroundColor: Colors.white.withValues(alpha: 0.1),
-            fixedSize: const Size(40, 40),
-            padding: EdgeInsets.zero,
-          ),
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 22,
-            color: Colors.white,
-          ),
-        ),
-        const Expanded(
-          child: Column(
-            children: [
-              Text(
-                'General Book',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  height: 1.15,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              Text(
-                'جنرل کھاتہ',
-                textDirection: TextDirection.rtl,
-                style: TextStyle(
-                  color: AppColors.goldBright,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-        IconButton(
-          tooltip: 'Notifications',
-          onPressed: _loading ? null : _load,
-          style: IconButton.styleFrom(
-            foregroundColor: Colors.white,
-            backgroundColor: Colors.white.withValues(alpha: 0.1),
-            fixedSize: const Size(40, 40),
-            padding: EdgeInsets.zero,
-          ),
-          icon: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              const Center(
-                child: Icon(
-                  Icons.notifications_none_rounded,
-                  size: 20,
-                  color: Colors.white,
-                ),
-              ),
-              Positioned(
-                right: 1,
-                top: 1,
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: AppColors.goldBright,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.navyDeep, width: 2),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
 
   Widget _generalContent(
     BusinessBookSnapshot snapshot,
@@ -608,7 +521,18 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
           textDirection: TextDirection.ltr,
           child: Column(
             children: [
-              _dumperHeader(strings),
+              StitchHeader(
+                title: 'Dumper Book',
+                urduTitle: 'ڈمپر کھاتہ',
+                onBack: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go('/home');
+                  }
+                },
+                actions: const [StitchNotificationButton()],
+              ),
               Expanded(
                 child: ColoredBox(
                   color: AppColors.surface,
@@ -625,107 +549,6 @@ class _BusinessBookScreenState extends ConsumerState<BusinessBookScreen> {
       ),
     );
   }
-
-  Widget _dumperHeader(AppLocalizations strings) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-    decoration: const BoxDecoration(
-      color: AppColors.navyDeep,
-      borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-      boxShadow: [
-        BoxShadow(
-          color: Color(0x4D141A26),
-          blurRadius: 18,
-          offset: Offset(0, 8),
-        ),
-      ],
-    ),
-    child: Row(
-      children: [
-        IconButton(
-          tooltip: 'Back',
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/home');
-            }
-          },
-          style: IconButton.styleFrom(
-            foregroundColor: Colors.white,
-            backgroundColor: Colors.white.withValues(alpha: 0.1),
-            fixedSize: const Size(40, 40),
-            padding: EdgeInsets.zero,
-          ),
-          icon: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 22,
-            color: Colors.white,
-          ),
-        ),
-        const Expanded(
-          child: Column(
-            children: [
-              Text(
-                'Dumper Book',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  height: 1.15,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              Text(
-                'ڈمپر کھاتہ',
-                textDirection: TextDirection.rtl,
-                style: TextStyle(
-                  color: AppColors.goldBright,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-        SizedBox(
-          width: 40,
-          height: 40,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.notifications_none_rounded,
-                    color: Colors.white,
-                    size: 22,
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 8,
-                right: 8,
-                child: Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: AppColors.goldBright,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.navyDeep, width: 2),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
 
   Widget _dumperContent(
     BusinessBookSnapshot snapshot,
